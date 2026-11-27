@@ -111,7 +111,7 @@ Oklab 的转换采用[原作者公开的公式](https://bottosson.github.io/post
 
 ## 应用语言
 
-[AppLanguage.kt](../../app/src/main/kotlin/moe/kirakira/core/system/AppLanguage.kt) 定义可选语言（跟随系统、`en`、`zh`、`zh-Hant`、`ja`），`locales_config.xml` 同步声明。中文按书写系统区分简繁：标为 `Hant`，或未标书写系统但地区是台湾、香港、澳门的，归为繁体中文，其余归为简体中文。
+[AppLanguage.kt](../../app/src/main/kotlin/moe/kirakira/core/system/AppLanguage.kt) 定义可选语言（跟随系统、`en`、`zh`、`zh-Hant`、`ja`、`vi`），`locales_config.xml` 同步声明。中文按书写系统区分简繁：标为 `Hant`，或未标书写系统但地区是台湾、香港、澳门的，归为繁体中文，其余归为简体中文。
 
 | 系统版本 | 机制 |
 | --- | --- |

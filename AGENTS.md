@@ -36,7 +36,7 @@
 | 账号、认证、资料与隐私表单 | `AccountFlowScaffold`、`FilledTextField`、`PasswordTextField`、`OtpInputField` | [账号表单与保存](docs/ui-guidelines.md#账号表单与保存) |
 | 加载、刷新与错误 | `IndeterminateCircularProgressIndicator`、`ContentPullToRefresh`、`ContentUnavailableView`、Snackbar（禁止 Toast）；按钮用 `loading` 参数显示进度 | [加载与刷新](docs/ui-guidelines.md#加载与刷新) |
 | 应用栏与滚动 | `FrostedScaffold`、`PageTopAppBar` | [毛玻璃应用栏](docs/ui-guidelines.md#毛玻璃应用栏)、[固定页面顶栏](docs/ui-guidelines.md#固定页面顶栏) |
-| 图标、用户名、文案 | 优先使用 Cerasus 图标；错误图标用主题 `error`；用户名显示为 `@username`；英语、简体中文、繁体中文和日语四套字符串同步 | [图标与用户名](docs/ui-guidelines.md#图标与用户名)、[文案、本地化与无障碍](docs/ui-guidelines.md#文案本地化与无障碍) |
+| 图标、用户名、文案 | 优先使用 Cerasus 图标；错误图标用主题 `error`；用户名显示为 `@username`；英语、简体中文、繁体中文、日语和越南语五套字符串同步 | [图标与用户名](docs/ui-guidelines.md#图标与用户名)、[文案、本地化与无障碍](docs/ui-guidelines.md#文案本地化与无障碍) |
 | 配色、输入框与 Chip 的底色 | `rememberSeedColorScheme`、`MaterialTheme.colorScheme`、`ThemeColorDefaults.controlContainerColor`、`AppChipDefaults` | [主题配色约束](docs/ui-guidelines.md#主题配色约束) |
 
 组件的接入方式和设计原因见[共享 UI 组件](docs/implementation/components.md)。

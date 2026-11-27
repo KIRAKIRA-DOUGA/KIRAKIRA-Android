@@ -144,7 +144,7 @@
 | 注册 | `SendRegistrationVerificationCode` | `registration` |
 | 找回密码 | `SendResetPasswordVerificationCode` | `forgot-password` |
 
-- 邮件语言由 `verificationMailLanguage` 从应用 Locale 映射：中文（含繁体）为 `zh-Hans-CN`，日语为 `ja`，其余为 `en-US`。Rosales 的繁体中文邮件模板目前为空，请求 `zh-Hant-TW` 会因读不到标题而发送失败，模板补齐前不使用。
+- 邮件语言由 `verificationMailLanguage` 从应用 Locale 映射：中文（含繁体）为 `zh-Hans-CN`，日语为 `ja`，其余为 `en-US`。Rosales 的繁体中文邮件模板目前为空，请求 `zh-Hant-TW` 会因读不到标题而发送失败，模板补齐前不使用。越南语的通用验证码模板同样缺少标题和正文，因此越南语界面也使用 `en-US`。
 - Rosales 的发送冷却按邮箱跨业务共用。Repository 用单调时钟记录 60 秒的截止值并串行发送；服务端返回的冷却或每日发送／校验上限优先于 `success`。客户端倒计时只是展示，不代替服务端校验。
 - `VerificationCodeFormat` 集中定义三种格式：六位数字的邮箱验证码、六位字母数字的备用码和二十四位的恢复码。输入组件、认证、安全设置共用它的长度与字符规则。
 

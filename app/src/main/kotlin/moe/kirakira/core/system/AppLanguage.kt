@@ -25,6 +25,7 @@ internal enum class AppLanguage(val tag: String?) {
     CHINESE("zh"),
     CHINESE_TRADITIONAL("zh-Hant"),
     JAPANESE("ja"),
+    VIETNAMESE("vi"),
     ;
 
     companion object {
@@ -33,6 +34,7 @@ internal enum class AppLanguage(val tag: String?) {
             return when (locale.language) {
                 "en" -> ENGLISH
                 "ja" -> JAPANESE
+                "vi" -> VIETNAMESE
                 "zh" -> if (locale.isTraditionalChinese()) CHINESE_TRADITIONAL else CHINESE
                 else -> SYSTEM
             }

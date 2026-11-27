@@ -48,6 +48,7 @@ private val languageOptions = listOf(
         R.string.language_chinese_traditional,
     ),
     LanguageOption(AppLanguage.JAPANESE, R.string.language_native_japanese, R.string.language_japanese),
+    LanguageOption(AppLanguage.VIETNAMESE, R.string.language_native_vietnamese, R.string.language_vietnamese),
 )
 
 @Composable
@@ -146,6 +147,7 @@ private fun LanguageSettingsContent(
 @Preview(name = "Language · English", locale = "en", showBackground = true)
 @Preview(name = "语言 · 中文", locale = "zh", showBackground = true)
 @Preview(name = "言語 · 日本語", locale = "ja", showBackground = true)
+@Preview(name = "Ngôn ngữ · Tiếng Việt", locale = "vi", showBackground = true)
 @Composable
 private fun LanguageSettingsPreview() {
     KIRAKIRATheme(dynamicColor = false) {

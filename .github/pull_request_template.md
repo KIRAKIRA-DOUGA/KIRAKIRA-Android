@@ -28,7 +28,7 @@
 <!-- 只勾选已完成的检查；不适用项在上方说明。详细参数以 CONTRIBUTING.md 为准。 -->
 
 - [ ] 已遵循[技术选型与架构](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Android/blob/main/CONTRIBUTING.md#技术选型与架构)（包结构与依赖方向）和 [Kotlin 风格](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Android/blob/main/CONTRIBUTING.md#kotlin-风格与命名)，完成格式化与导入清理。
-- [ ] 界面变更已对照[界面规范](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Android/blob/main/docs/ui-guidelines.md)中涉及的小节，优先复用共享组件；新文案已同步英语、简体中文、繁体中文和日语，布局兼顾长文本、字体缩放与无障碍。
+- [ ] 界面变更已对照[界面规范](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Android/blob/main/docs/ui-guidelines.md)中涉及的小节，优先复用共享组件；新文案已同步英语、简体中文、繁体中文、日语和越南语，布局兼顾长文本、字体缩放与无障碍。
 - [ ] 读取失败保留已确认的内容，写请求不自动重放；瞬时错误使用 Snackbar，不使用 Toast；不内置演示内容。
 - [ ] 涉及认证或 API 时，已遵循[认证状态约束](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Android/blob/main/CONTRIBUTING.md#认证状态约束)和 [API 与会话接入规范](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Android/blob/main/CONTRIBUTING.md#api-与会话接入规范)；改动已保存数据的格式或位置时，在上方写明迁移方案。
 - [ ] 已按[构建与检查](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Android/blob/main/CONTRIBUTING.md#构建与检查)如实记录执行过的检查，没有把未运行的检查写成通过。
