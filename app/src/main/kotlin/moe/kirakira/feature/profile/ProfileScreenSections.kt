@@ -169,9 +169,10 @@ internal fun ProfileTabPage(
     onOpenVideo: (Int) -> Unit,
 ) {
     val videoRows = remember(videos, columns) { videos.data.orEmpty().chunked(columns) }
+    val targeted = pagerState.targetPage == page
     // The page being left keeps its cards composed while it slides away; a return to one of them
     // dissolves rather than drawing over the incoming tab.
-    CompositionLocalProvider(videoZoomSourceGroup(tab, pagerState.targetPage == page)) {
+    CompositionLocalProvider(videoZoomSourceGroup(tab, targeted)) {
         ContentStatusViewport(
             modifier = Modifier.fillMaxSize().then(viewportModifier),
             contentPadding = listContentPadding,
@@ -232,7 +233,7 @@ internal fun ProfileTabPage(
                             state = ContentUnavailableState.EMPTY,
                             title = stringResource(R.string.content_not_available_yet),
                             description = null,
-                            icon = { FavoritesLogo(isActive = pagerState.settledPage == page) },
+                            icon = { FavoritesLogo(isActive = targeted) },
                             presentation = ContentUnavailablePresentation.INLINE,
                             modifier = Modifier
                                 .fillMaxWidth()

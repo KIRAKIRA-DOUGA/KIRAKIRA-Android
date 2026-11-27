@@ -419,7 +419,7 @@ Box {
 **入场动画**由 [IllustrationEntrance](../../app/src/main/kotlin/moe/kirakira/ui/components/illustration/IllustrationEntrance.kt) 统一提供：
 
 - 页面或空态重新显示时从头播放。导航以实际的栈顶为准，预测性返回确认之后目标页才播放。
-- 保留在组合里的页签和搜索浮层按当前的显示状态触发；持续无匹配时，输入变化不会重播。
+- 保留在组合里的页签和搜索浮层按当前的显示状态触发；持续无匹配时，输入变化不会重播。分页器里的页签以 `targetPage` 为准，页面滑入时就开始播放；若等 `settledPage`，滑入时会先显示终态，停稳后再跳回起点重播。
 - 进度只在当前组合内持有，在图层和绘制阶段读取。关闭系统动画或静态预览时直接显示终态。
 
 各图形文件里带有终态预览和按固定时刻采样的动画预览，可以用 Android CLI 导出 PNG 检查路径和裁切，命令见[Compose 布局预览](../development.md#compose-布局预览)。
