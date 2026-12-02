@@ -323,10 +323,10 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 共享边界、页面显隐和视频 Zoom 的曲线集中在 [MediaZoomMotion](../../app/src/main/kotlin/moe/kirakira/ui/components/motion/MediaZoomMotion.kt)。
 
-### 返回与下拉退出
+### 返回与拖动退出
 
 - 图片页的跟手返回遵循预测性返回的开关。开启时使用独立的 `NavigationBackHandler`；关闭时由 `ActivityBackHandler` 处理完成，手势进度不传给 `NavDisplay`。处理器随开关的切换重新绑定，避免沿用旧的手势状态。
-- [ImageDismissGesture](../../app/src/main/kotlin/moe/kirakira/feature/imageviewer/ImageDismissGesture.kt) 管理下拉退出。只在原图可用、未放大、没有缩放动画和文件操作时，才接管明显向下的单指拖动。手势监听放在**静止的容器**上，图片变换放在它的子层，否则图层移动会改变输入坐标。
+- [ImageDismissGesture](../../app/src/main/kotlin/moe/kirakira/feature/imageviewer/ImageDismissGesture.kt) 管理上下拖动退出。只在原图可用、未放大、没有缩放动画和文件操作时，才接管明显纵向的单指拖动；退出距离与速度按当前拖动方向对称判断，无来源位置的图片退场时也沿释放方向继续移出。手势监听放在**静止的容器**上，图片变换放在它的子层，否则图层移动会改变输入坐标。
 - [ImageDismissNavigation](../../app/src/main/kotlin/moe/kirakira/ui/navigation/ImageDismissNavigation.kt) 用独立的 `DirectNavigationEventInput` 向 Navigation 3 提供“零进度的返回预览”，拖动和恢复期间来源 Scene 因而保留。这个输入不接收系统返回，所以不受预测性返回开关的影响。提交后由同一个共享返回转场接手，不会先复位再退出。
 
 ### 实例身份

@@ -36,10 +36,10 @@ internal class ImageDismissState(private val scope: CoroutineScope) {
     }
 
     fun drag(delta: Offset) {
-        offset = Offset(offset.x + delta.x, (offset.y + delta.y).coerceAtLeast(0f))
+        offset += delta
     }
 
-    fun fraction(height: Float): Float = (offset.y / (height * 0.5f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+    fun fraction(height: Float): Float = (abs(offset.y) / (height * 0.5f).coerceAtLeast(1f)).coerceIn(0f, 1f)
 
     fun recover(velocity: Velocity = Velocity.Zero, onRecovered: () -> Unit) {
         if (!active || settling || dismissing) return
@@ -70,7 +70,7 @@ internal class ImageDismissState(private val scope: CoroutineScope) {
     }
 }
 
-/** Claim only a downward, single-finger drag before Telephoto starts panning or zooming. */
+/** Claim only a vertical, single-finger drag before Telephoto starts panning or zooming. */
 internal fun Modifier.imageDismissGesture(
     state: ImageDismissState,
     enabled: Boolean,
@@ -105,7 +105,7 @@ internal fun Modifier.imageDismissGesture(
                 total += delta
                 if (!claimed) {
                     if (total.getDistance() <= viewConfiguration.touchSlop) continue
-                    if (total.y <= abs(total.x) * 1.2f || !canStart() || !onStarted()) break
+                    if (abs(total.y) <= abs(total.x) * 1.2f || !canStart() || !onStarted()) break
                     state.start()
                     claimed = true
                     val overSlop = total * (1f - viewConfiguration.touchSlop / total.getDistance())
@@ -117,9 +117,13 @@ internal fun Modifier.imageDismissGesture(
             }
             if (claimed) {
                 val velocity = tracker.calculateVelocity()
-                val farEnough = state.offset.y >= minOf(distanceThreshold, size.height * 0.2f)
-                val flingDown = state.offset.y > viewConfiguration.touchSlop * 2 && velocity.y >= flingThreshold
-                if (released && velocity.y > -flingThreshold && (farEnough || flingDown)) {
+                val verticalOffset = state.offset.y
+                val verticalDistance = abs(verticalOffset)
+                val direction = if (verticalOffset < 0f) -1f else 1f
+                val projectedVelocity = velocity.y * direction
+                val farEnough = verticalDistance >= minOf(distanceThreshold, size.height * 0.2f)
+                val flingDismiss = verticalDistance > viewConfiguration.touchSlop * 2 && projectedVelocity >= flingThreshold
+                if (released && verticalDistance > 0f && projectedVelocity > -flingThreshold && (farEnough || flingDismiss)) {
                     state.dismiss()
                     onDismiss()
                 } else {

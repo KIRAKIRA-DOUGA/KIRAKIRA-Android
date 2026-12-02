@@ -181,11 +181,12 @@ fun ImageViewerScreen(
                         val remaining = visibilityProgress().coerceIn(0f, 1f)
                         val fraction = dismiss.fraction(viewportHeight.toFloat())
                         if (dismiss.dismissing && !returnToSource) {
-                            // With no source to land on, carry the release pose farther downward.
+                            // With no source to land on, carry the release pose farther in the drag direction.
+                            val direction = if (dismiss.offset.y < 0f) -1f else 1f
                             scaleX = 1f - fraction * 0.25f - (1f - remaining) * 0.08f
                             scaleY = scaleX
                             translationX = dismiss.offset.x * 0.7f
-                            translationY = dismiss.offset.y + viewportHeight * 0.18f * (1f - remaining)
+                            translationY = dismiss.offset.y + direction * viewportHeight * 0.18f * (1f - remaining)
                         } else {
                             // Unwind the drag with the shared return so it lands on its source.
                             scaleX = 1f - fraction * 0.25f * remaining

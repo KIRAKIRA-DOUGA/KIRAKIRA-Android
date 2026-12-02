@@ -412,7 +412,7 @@ internal fun AppNavHost(
                 onImageDismiss = { target ->
                     if (target is ImageViewerRoute) navigation.closeImageViewer(
                         target,
-                        ImageViewerCloseReason.DRAG_DOWN,
+                        ImageViewerCloseReason.DRAG_DISMISS,
                     )
                 },
                 // Keep Haze recording away from the sibling PlaybackHost and its SurfaceView.
