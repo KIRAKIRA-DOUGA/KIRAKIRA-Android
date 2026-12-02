@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -45,6 +46,7 @@ import moe.kirakira.ui.components.status.ContentStatusViewport
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
 import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.LocalPullRefreshContentOffset
 import moe.kirakira.ui.components.status.messageRes
 import moe.kirakira.ui.components.text.LocalNumberAnimationIdentity
 import moe.kirakira.ui.components.video.VideoCardLayout
@@ -270,6 +272,7 @@ internal fun ProfileTopBarIconButton(
 internal fun ProfileCover(state: ProfileUiState, height: Dp, offset: () -> Float) {
     val background = ThemeColorDefaults.pageBackgroundColor()
     val scrimHeight = with(LocalDensity.current) { (height - 48.dp).toPx() }
+    val pull = LocalPullRefreshContentOffset.current
     Box(
         Modifier
             .fillMaxWidth()
@@ -282,6 +285,15 @@ internal fun ProfileCover(state: ProfileUiState, height: Dp, offset: () -> Float
             contentScale = rememberImageContentScale(state.bannerKey, restingContentScale = ContentScale.Crop),
             modifier = Modifier
                 .matchParentSize()
+                // Bottom-pinned zoom fills the gap a pull-to-refresh opens above the cover;
+                // outside imageSharedBounds so the transition overlay never inherits the scale.
+                .graphicsLayer {
+                    val p = pull()
+                    val scale = if (p > 0f && size.height > 0f) (size.height + p) / size.height else 1f
+                    scaleX = scale
+                    scaleY = scale
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                }
                 .imageSharedBounds(
                     state.bannerKey,
                     viewer = false,
@@ -289,11 +301,12 @@ internal fun ProfileCover(state: ProfileUiState, height: Dp, offset: () -> Float
                     sourceContentScale = ContentScale.Crop,
                 ),
         )
-        // Keep the gradient stationary as the photo scrolls beneath the system icons.
+        // Keep the gradient stationary as the photo scrolls beneath the system icons,
+        // and pinned to the screen top while a pull shifts the content down.
         Box(
             Modifier
                 .matchParentSize()
-                .graphicsLayer { translationY = offset() }
+                .graphicsLayer { translationY = offset() - pull() }
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(background.copy(alpha = 0.8f), Color.Transparent),

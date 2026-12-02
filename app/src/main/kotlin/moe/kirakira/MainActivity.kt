@@ -34,6 +34,7 @@ import moe.kirakira.core.network.sharedOkHttpClient
 import moe.kirakira.core.system.ProvideAppLanguage
 import moe.kirakira.core.system.initializeLegacyAppLanguage
 import moe.kirakira.core.system.reapplyLegacyAppLanguage
+import moe.kirakira.ui.components.motion.ProvideBounceOverscroll
 import moe.kirakira.ui.splash.SplashReveal
 import moe.kirakira.ui.splash.SplashRevealController
 import moe.kirakira.ui.theme.KIRAKIRATheme
@@ -184,33 +185,35 @@ class MainActivity : ComponentActivity() {
                     dynamicColor = themeColors.useSystemColors,
                     seedColor = Color(themeColors.seedColorArgb),
                 ) {
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .onGloballyPositioned { appContentReady = true },
-                    ) {
-                        KIRAKIRAApp(
-                            appearance = appearance,
-                            onAppearanceChange = themeViewModel::updateAppearance,
-                            modifier = if (revealInfo != null) Modifier.clearAndSetSemantics { } else Modifier,
-                            onVideoPageActiveChange = { active ->
-                                // Keep the latest page style while the launch overlay owns the bars.
-                                appDarkTheme = darkTheme
-                                videoPageActive = active
-                                applySystemBars()
-                            },
-                            onImageViewerActiveChange = { active ->
-                                appDarkTheme = darkTheme
-                                imageViewerActive = active
-                                applySystemBars()
-                            },
-                        )
-                        if (revealInfo != null) {
-                            SplashReveal(
-                                info = revealInfo,
-                                onOverlayDrawn = splashRevealController::onOverlayDrawn,
-                                onFinished = splashRevealController::finish,
+                    ProvideBounceOverscroll {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .onGloballyPositioned { appContentReady = true },
+                        ) {
+                            KIRAKIRAApp(
+                                appearance = appearance,
+                                onAppearanceChange = themeViewModel::updateAppearance,
+                                modifier = if (revealInfo != null) Modifier.clearAndSetSemantics { } else Modifier,
+                                onVideoPageActiveChange = { active ->
+                                    // Keep the latest page style while the launch overlay owns the bars.
+                                    appDarkTheme = darkTheme
+                                    videoPageActive = active
+                                    applySystemBars()
+                                },
+                                onImageViewerActiveChange = { active ->
+                                    appDarkTheme = darkTheme
+                                    imageViewerActive = active
+                                    applySystemBars()
+                                },
                             )
+                            if (revealInfo != null) {
+                                SplashReveal(
+                                    info = revealInfo,
+                                    onOverlayDrawn = splashRevealController::onOverlayDrawn,
+                                    onFinished = splashRevealController::finish,
+                                )
+                            }
                         }
                     }
                 }

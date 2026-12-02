@@ -53,6 +53,8 @@ internal fun Modifier.contentDescriptionWhenEnabled(enabled: Boolean, descriptio
 
 [ContentStatus](../../app/src/main/kotlin/moe/kirakira/ui/components/status/ContentStatus.kt) 接收共享的 [ContentState](../../app/src/main/kotlin/moe/kirakira/ui/content/ContentState.kt)，把加载、错误、空三种状态映射到 `ContentLoadingView` 或 [ContentUnavailableView](../../app/src/main/kotlin/moe/kirakira/ui/components/status/ContentUnavailableView.kt)。错误说明经 `ApiFailure.messageRes()` 本地化，重试由调用方的回调执行。
 
+`ContentLoadingView` 进入组合 300ms 后才显示加载器，300ms 内完成的读取不会闪出加载器；预览中直接显示。延迟期间用同尺寸的占位保住区域，行内状态不会在加载器出现时变高。加载器和替换它的内容都不做过渡。
+
 **读取失败是否保留内容**集中在 `ApiFailure.retainsContent`：网络、超时、限流、解析异常和通用业务拒绝保留已确认的数据，只有 `CONTENT_UNAVAILABLE` 与 `SESSION_EXPIRED` 撤下旧内容。`ContentState.readFailed` 和管理列表的 `SettingsLoad.readFailed` 都用这一条规则。账号或查询变化时的重置仍由各状态的所有者负责。
 
 三种呈现模式：
@@ -86,6 +88,9 @@ internal fun Modifier.contentDescriptionWhenEnabled(enabled: Boolean, descriptio
 - **刷新结束时**在官方状态回到隐藏位置之前保留旋转图形，用回收距离驱动整个指示器缩小淡出，退场时不会重新出现拉动箭头。退场层使用 `CompositingStrategy.ModulateAlpha`，避免透明度低于 1 时自动创建离屏缓冲，把已经位移的容器或外侧阴影裁掉。
 - 绘制区域固定为 LTR，RTL 下仍然顺时针旋转。
 - `indicatorTopPadding` 只移动覆盖式指示器，不移动滚动视口。
+- **下拉带动内容**。`PullToRefreshBox` 的 nested-scroll 在列表的 overscroll 效果之前先消费了顶部下拉，列表自己的回弹看不到这段位移，所以组件按 `state.distanceFraction` 自己平移内容。内容的位移不等于指示器的位移，而是对指示器进度再套一层有理式橡皮筋 `L·(1 − 1/(1 + x·k/L))`（`k = 0.8`、`L = 1.5`，单位为位置阈值）：起步约为指示器的八成，越拉越落后于指示器，到达阈值时约为 0.52 个阈值、拉满（2 个阈值）时约为 0.77 个，指示器始终叠在内容上方形成层级；曲线处处平滑，叠加官方阈值后的张力也没有折角。刷新期间指示器停在阈值处，内容随之停在约 0.52 个阈值。内容包在 `matchParentSize` 的内层 Box 里（直接子项的 `Modifier.align` 仍按外层尺寸对齐），平移只在位移大于 0 时挂图层、逐帧只更新图层平移，并在底部做垂直裁剪，避免移出的内容画到下方。
+- **指示器只属于下拉**。调用方的 `isRefreshing` 只表示“正在读取”；`onRefresh` 触发时记下 `pullRefresh`，传给官方组件的是 `isRefreshing && pullRefresh`。首次加载和程序化重新读取因此不弹指示器，官方状态也不会离开 0，内容位移不需要再判断刷新来源，刷新收尾时内容不会被带着下移再滑回。`pullRefresh` 在 `isRefreshing` 为假、距离归零且动画结束后复位，同时覆盖了下拉没有转成真正刷新的情况；这要求调用方在 `onRefresh` 里同步置起 loading，否则官方收起动画结束时标记已被复位。
+- **`LocalPullRefreshContentOffset`** 把当前的内容下移距离以 lambda 提供在内层 Box 里，静止时为 0。用 lambda 而不用值，是为了让读取只发生在绘制和图层块里，逐帧不触发重组；用户主页横幅据此放大填充，见[视频页与资料页分页](content.md#吸顶布局)。
 
 ## 列表、菜单与对话框
 
@@ -110,9 +115,17 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 - **使用限制**：只支持正向垂直布局；连接行必须满宽，不加外部纵向 padding、粘性标题或位移动画；每个懒列表条目只承载一行。`groupKey` 在同一列表内必须唯一且跨刷新稳定，空组不占条目。
 - **投影怎么画**：宿主在绘制阶段读取可见条目，按分组的索引范围匹配，每组复用一个只负责投影的 `GraphicsLayer`。
 - **不可见的端点**延伸到视口外一个视口高度，不估算完整的组高，也不测量屏幕外的行。否则视口边缘会出现本不存在的顶部或底部投影。
-- **边缘拉伸**：Modifier 的顺序固定为“调用方 modifier、`clipToBounds()`、`overscroll(effect)`、整组阴影”，让投影和内容一起参与系统 overscroll。内部的 `LazyColumn` 接收同一效果的 `withoutVisualEffect()` 包装，只负责传递滚动与 fling；不这样做的话，内容被拉伸时投影不会同步变形。
+- **边缘效果**：Modifier 的顺序固定为“调用方 modifier、`clipToBounds()`、`overscroll(effect)`、整组阴影”，让投影和内容一起参与 overscroll，越界回弹的平移画在这个节点上。内部的 `LazyColumn` 接收同一效果的 `withoutVisualEffect()` 包装，只负责传递滚动与 fling；不这样做的话，内容回弹时投影不会同步移动。
 
 固定的少量菜单可以作为一个普通的 `ConnectedListGroup` 放进一个懒列表条目；会增长的数据列表保留逐项懒加载和分页。
+
+### 越界回弹
+
+[ProvideBounceOverscroll](../../app/src/main/kotlin/moe/kirakira/ui/components/motion/BounceOverscroll.kt) 在 `MainActivity` 的主题内把 `LocalOverscrollFactory` 换成单例 `BounceOverscrollFactory`，全应用的 Lazy 列表、`verticalScroll`、Pager 都使用越界回弹，不再出现平台的拉伸或发光。
+
+`BounceOverscrollEffect` 把未抵消的越界量存在 `raw`（快照状态），可见位移按 iOS UIScrollView 的橡皮筋公式 `v = sign(r)·d·(1 − 1/(|r|·C/d + 1))` 换算，`C = 0.55`，`d` 为该轴视口尺寸，位移饱和于一个视口。手指回拖时在可见空间按 1:1 换算回 `raw`，回拉没有要先还完的空行程；松手后 `raw` 归零走无回弹临界阻尼弹簧（`DampingRatioNoBouncy`、`StiffnessLow`），刻意不取 `MaterialTheme.motionScheme`：回弹要拉出去再收回的长行程，motionScheme 的弹簧过快会把内容甩过边缘、在另一侧露出空隙。某根轴在动画中穿越零点时把当时的速度交还 fling 继续滚动。
+
+位移只在 `raw != 0` 时挂 `placeWithLayer`，静止时没有 RenderNode，每帧只更新图层平移；`viewport` 在 measure 里写普通变量，不写快照状态。`isInProgress` 如实反映回弹弹簧是否在跑。下拉刷新的父级在 nested-scroll 里先消费位移，顶部下拉不会进入回弹；下拉时内容的跟随移动由下拉刷新组件自己实现，见[下拉刷新](#下拉刷新)。
 
 ### 列表快滚条
 

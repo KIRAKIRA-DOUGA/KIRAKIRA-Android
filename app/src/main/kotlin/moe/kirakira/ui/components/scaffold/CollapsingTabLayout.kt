@@ -19,9 +19,9 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -84,7 +84,15 @@ internal fun CollapsingTabLayout(
     content: @Composable (topContentPadding: Dp) -> Unit,
 ) {
     Layout(
-        modifier = modifier.clipToBounds().nestedScroll(state.nestedScrollConnection),
+        // The displaced pager must not overflow the bottom, but the top stays open so a pulled-down
+        // header (pull-to-refresh in bounce mode) can draw its stretched artwork into the gap.
+        modifier = modifier
+            .drawWithContent {
+                clipRect(left = 0f, top = -CollapsingClipExtent, right = size.width, bottom = size.height) {
+                    this@drawWithContent.drawContent()
+                }
+            }
+            .nestedScroll(state.nestedScrollConnection),
         content = {
             Box { content(topPadding + tabHeight) }
             Box {
@@ -147,7 +155,15 @@ internal fun CollapsingHeaderBackground(
     modifier: Modifier = Modifier,
     expandedContent: @Composable BoxScope.() -> Unit,
 ) {
-    Box(modifier.frostedBarBackground(hazeState = hazeState, shadowElevation = BarShadowElevation)) {
+    // The artwork is a sibling, not a child of the surface: barSurfaceLayer clips its layer to the
+    // header outline, which would cut off artwork that overflows upward during a pull-to-refresh.
+    Box(modifier) {
+        Box(
+            Modifier.matchParentSize().frostedBarBackground(
+                hazeState = hazeState,
+                shadowElevation = BarShadowElevation,
+            ),
+        )
         Box(
             Modifier.matchParentSize().drawWithContent {
                 if (!state.isCollapsed) drawContent()
@@ -156,3 +172,5 @@ internal fun CollapsingHeaderBackground(
         )
     }
 }
+
+private const val CollapsingClipExtent = 1_000_000f

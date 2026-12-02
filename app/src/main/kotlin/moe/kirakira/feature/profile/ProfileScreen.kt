@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +71,7 @@ import moe.kirakira.ui.components.scaffold.appTopAppBarColors
 import moe.kirakira.ui.components.scaffold.rememberCollapsingTabState
 import moe.kirakira.ui.components.scaffold.topAppBarContentWidth
 import moe.kirakira.ui.components.status.ContentPullToRefresh
+import moe.kirakira.ui.components.status.LocalPullRefreshContentOffset
 import moe.kirakira.ui.components.video.VideoCardLayout
 import moe.kirakira.ui.content.ContentState
 import moe.kirakira.ui.theme.ThemeColorDefaults
@@ -216,16 +218,8 @@ internal fun ProfileScreen(
                                         hazeState = pinnedHazeState,
                                         modifier = Modifier.matchParentSize(),
                                     ) {
-                                        Box(
-                                            Modifier.matchParentSize()
-                                                .background(background)
-                                                .then(
-                                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.hazeSource(
-                                                        hazeState,
-                                                    )
-                                                    else Modifier,
-                                                ),
-                                        ) {
+                                        Box(Modifier.matchParentSize()) {
+                                            Box(Modifier.matchParentSize().background(background))
                                             ProfileCover(state, coverHeight) { headerState.offset }
                                         }
                                     }
@@ -327,7 +321,13 @@ internal fun ProfileScreen(
                                     .verticalScroll(infoScroll),
                             ) {
                                 Box(Modifier.fillMaxWidth()) {
-                                    ProfileCover(state, coverHeight) { infoScroll.value.toFloat() }
+                                    // The verticalScroll column clips at its own translated top edge, so
+                                    // the cover cannot stretch into the pull gap here; keep it as it was.
+                                    CompositionLocalProvider(
+                                        LocalPullRefreshContentOffset provides ZeroPullContentOffset,
+                                    ) {
+                                        ProfileCover(state, coverHeight) { infoScroll.value.toFloat() }
+                                    }
                                     Column(
                                         Modifier.padding(start = startInset, top = innerPadding.calculateTopPadding()),
                                     ) {
@@ -403,3 +403,5 @@ internal fun ProfileScreen(
         }
     }
 }
+
+private val ZeroPullContentOffset: () -> Float = { 0f }

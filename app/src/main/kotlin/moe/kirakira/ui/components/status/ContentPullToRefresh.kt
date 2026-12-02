@@ -5,6 +5,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,13 +17,16 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -32,15 +36,25 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.first
+
+/** Pixels [ContentPullToRefresh] currently shifts its content down; 0 at rest. */
+val LocalPullRefreshContentOffset = staticCompositionLocalOf<() -> Float> { { 0f } }
 
 @Composable
 internal fun ContentPullToRefresh(
@@ -52,27 +66,41 @@ internal fun ContentPullToRefresh(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val state = rememberPullToRefreshState()
-    var retainRefreshingIndicator by remember { mutableStateOf(isRefreshing) }
-    LaunchedEffect(isRefreshing, state) {
-        if (isRefreshing) {
+    val thresholdPx = with(LocalDensity.current) { PullToRefreshDefaults.PositionalThreshold.toPx() }
+    // Only a pull owns the indicator: first loads and background reloads stay with each page's own
+    // loading state, so the official state never leaves 0 and the content never moves for them.
+    var pullRefresh by remember { mutableStateOf(false) }
+    val showRefreshing = isRefreshing && pullRefresh
+    var retainRefreshingIndicator by remember { mutableStateOf(false) }
+    LaunchedEffect(showRefreshing, state) {
+        if (showRefreshing) {
             retainRefreshingIndicator = true
         } else {
-            snapshotFlow { state.distanceFraction == 0f && !state.isAnimating }.first { it }
-            retainRefreshingIndicator = false
+            snapshotFlow { state.distanceFraction == 0f && !state.isAnimating }.collect { settled ->
+                if (settled) {
+                    retainRefreshingIndicator = false
+                    // Also covers a pull whose onRefresh never turned into a real refresh.
+                    pullRefresh = false
+                }
+            }
         }
     }
+    val contentOffset = remember(state, thresholdPx) { { pullContentFraction(state.distanceFraction) * thresholdPx } }
     PullToRefreshBox(
-        isRefreshing = isRefreshing,
-        onRefresh = onRefresh,
+        isRefreshing = showRefreshing,
+        onRefresh = {
+            pullRefresh = true
+            onRefresh()
+        },
         state = state,
         enabled = enabled,
         modifier = modifier,
         indicator = {
             PullToRefreshDefaults.IndicatorBox(
                 state = state,
-                isRefreshing = isRefreshing,
+                isRefreshing = showRefreshing,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = indicatorTopPadding).graphicsLayer {
-                    val completing = retainRefreshingIndicator && !isRefreshing
+                    val completing = retainRefreshingIndicator && !showRefreshing
                     val exitProgress = if (completing) state.distanceFraction.coerceIn(0f, 1f) else 1f
                     compositingStrategy = CompositingStrategy.ModulateAlpha
                     scaleX = exitProgress
@@ -83,7 +111,7 @@ internal fun ContentPullToRefresh(
                 elevation = PullToRefreshDefaults.Elevation,
             ) {
                 Crossfade(
-                    targetState = isRefreshing || retainRefreshingIndicator,
+                    targetState = showRefreshing || retainRefreshingIndicator,
                     animationSpec = tween(durationMillis = REFRESH_CROSSFADE_DURATION_MILLIS),
                     label = "RefreshIndicator",
                 ) { refreshing ->
@@ -102,9 +130,77 @@ internal fun ContentPullToRefresh(
                 }
             }
         },
-        content = content,
+        content = {
+            // matchParentSize keeps direct children with Modifier.align laying out as before.
+            Box(Modifier.matchParentSize().pullContentOffset(contentOffset)) {
+                // A lambda local so per-frame reads stay in draw/layer blocks instead of recomposing.
+                CompositionLocalProvider(LocalPullRefreshContentOffset provides contentOffset) {
+                    content()
+                }
+            }
+        },
     )
 }
+
+/** Slides content down with a pull-to-refresh drag without re-laying out per frame. */
+private fun Modifier.pullContentOffset(offset: () -> Float): Modifier = this
+    .drawWithContent {
+        if (offset() > 0f) {
+            // Clip vertically only so the shifted content doesn't draw over what is below.
+            clipRect(
+                left = -PullContentClipExtent,
+                top = -PullContentClipExtent,
+                right = size.width + PullContentClipExtent,
+                bottom = size.height,
+            ) {
+                this@drawWithContent.drawContent()
+            }
+        } else {
+            drawContent()
+        }
+    }
+    .then(PullContentOffsetElement(offset))
+
+private data class PullContentOffsetElement(val offset: () -> Float) : ModifierNodeElement<PullContentOffsetNode>() {
+    override fun create() = PullContentOffsetNode(offset)
+
+    override fun update(node: PullContentOffsetNode) {
+        node.offset = offset
+    }
+}
+
+private class PullContentOffsetNode(var offset: () -> Float) : Modifier.Node(), LayoutModifierNode {
+    override val shouldAutoInvalidate: Boolean = false
+
+    private val displaced by derivedStateOf { offset() > 0f }
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) {
+            // Only toggling displaced re-places; per-frame updates just move the layer.
+            if (!displaced) {
+                placeable.place(0, 0)
+            } else {
+                placeable.placeWithLayer(0, 0) {
+                    translationY = offset()
+                }
+            }
+        }
+    }
+}
+
+private const val PullContentClipExtent = 1_000_000f
+
+/**
+ * Maps the indicator's pull fraction to the content's, both in thresholds. A rational rubber band
+ * starts at [PullContentSlope] of the indicator and saturates toward [PullContentLimit], so the
+ * content always trails the indicator and the gap widens the further it is pulled.
+ */
+private fun pullContentFraction(indicator: Float): Float =
+    PullContentLimit * (1f - 1f / (1f + indicator * PullContentSlope / PullContentLimit))
+
+private const val PullContentSlope = 0.8f
+private const val PullContentLimit = 1.5f
 
 @Composable
 private fun PullRefreshArrowIndicator(
