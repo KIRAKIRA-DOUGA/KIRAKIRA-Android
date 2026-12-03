@@ -2,9 +2,7 @@ package moe.kirakira.feature.settings.profile
 
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,14 +13,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerColors
@@ -50,14 +51,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -172,6 +174,7 @@ internal fun BirthdayDialog(
                         today = today,
                         dateColors = dateColors,
                         onSelectDate = { date -> selectedEpochDay = date?.toEpochDay() },
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
                     )
                     BirthdayCalendar.CHINESE -> {
                         val displayedMonth = remember(displayedMonthStartEpochDay) {
@@ -189,6 +192,7 @@ internal fun BirthdayDialog(
                                 displayedMonthStartEpochDay = month.startDate.toEpochDay()
                             },
                             onModeChange = { nextMode -> lunarMode = nextMode },
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
                         )
                     }
                 }
@@ -273,6 +277,7 @@ private fun GregorianBirthdayPicker(
     today: LocalDate,
     dateColors: DatePickerColors,
     onSelectDate: (LocalDate?) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val initialSelectedMillis = selectedDate
         ?.takeIf { it in MIN_GREGORIAN_BIRTHDAY..today }
@@ -282,19 +287,22 @@ private fun GregorianBirthdayPicker(
         min = MIN_GREGORIAN_BIRTHDAY,
         max = today,
     ).toUtcStartOfDayMillis()
-
-    val dateState = rememberDatePickerState(
-        initialSelectedDateMillis = initialSelectedMillis,
-        initialDisplayedMonthMillis = initialDisplayedMonthMillis,
-        yearRange = MIN_BIRTHDAY_YEAR..today.year,
-        selectableDates = object : SelectableDates {
+    val selectableDates = remember(today) {
+        object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                 val date = utcMillisToLocalDate(utcTimeMillis)
                 return date in MIN_GREGORIAN_BIRTHDAY..today
             }
 
             override fun isSelectableYear(year: Int): Boolean = year in MIN_BIRTHDAY_YEAR..today.year
-        },
+        }
+    }
+
+    val dateState = rememberDatePickerState(
+        initialSelectedDateMillis = initialSelectedMillis,
+        initialDisplayedMonthMillis = initialDisplayedMonthMillis,
+        yearRange = MIN_BIRTHDAY_YEAR..today.year,
+        selectableDates = selectableDates,
     )
 
     var hadSelection by remember { mutableStateOf(initialSelectedMillis != null) }
@@ -314,6 +322,7 @@ private fun GregorianBirthdayPicker(
         title = null,
         showModeToggle = true,
         colors = dateColors,
+        modifier = modifier,
     )
 }
 
@@ -343,6 +352,11 @@ private fun ChineseLunarBirthdayPicker(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "lunarModeChevron",
     )
+    val headlineStyle = MaterialTheme.typography.headlineMedium
+    val headlineAutoSize = remember(headlineStyle.fontSize) {
+        TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = headlineStyle.fontSize)
+    }
+    val gregorianSubtitle = selectedDate?.let { dateOnlyText(it) }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -352,25 +366,31 @@ private fun ChineseLunarBirthdayPicker(
         ) {
             Text(
                 text = headlineText ?: stringResource(R.string.profile_birthday_select_date),
-                style = MaterialTheme.typography.headlineMedium,
+                style = headlineStyle,
+                autoSize = headlineAutoSize,
                 color = if (headlineText != null) {
                     MaterialTheme.colorScheme.onSurface
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                maxLines = 2,
+                maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (selectedDate != null) {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = dateOnlyText(selectedDate),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = gregorianSubtitle.orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                minLines = 1,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = if (gregorianSubtitle == null) {
+                    Modifier.clearAndSetSemantics {}
+                } else {
+                    Modifier
+                },
+            )
         }
         HorizontalDivider()
         Row(
@@ -561,56 +581,54 @@ private fun LunarDaysGrid(
                         val isSelected = cellDate == selectedDate
                         val isToday = cellDate == today
                         val description = dayDescriptions[dayIndex]
+                        val containerColor = if (isSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            Color.Transparent
+                        }
+                        val contentColor = when {
+                            isSelected -> MaterialTheme.colorScheme.onPrimary
+                            isToday -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.onSurface
+                        }.let { if (enabled) it else it.copy(alpha = 0.38f) }
+                        val border = if (isToday && !isSelected) {
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                        } else {
+                            null
+                        }
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(44.dp)
-                                .clip(CircleShape)
-                                .clickable(
-                                    enabled = enabled,
-                                    role = Role.Button,
-                                    onClick = { onSelectDate(cellDate) },
-                                )
-                                .semantics {
-                                    selected = isSelected
-                                    contentDescription = description
-                                },
+                                .height(44.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .then(
-                                        when {
-                                            isSelected -> Modifier.background(MaterialTheme.colorScheme.primary)
-                                            isToday -> Modifier.border(
-                                                width = 1.dp,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                shape = CircleShape,
-                                            )
-                                            else -> Modifier
-                                        },
-                                    )
-                                    .alpha(if (enabled) 1f else 0.38f),
-                                contentAlignment = Alignment.Center,
+                            Surface(
+                                selected = isSelected,
+                                onClick = { onSelectDate(cellDate) },
+                                enabled = enabled,
+                                shape = CircleShape,
+                                color = containerColor,
+                                contentColor = contentColor,
+                                border = border,
+                                modifier = Modifier.semantics {
+                                    contentDescription = description
+                                    role = Role.Button
+                                },
                             ) {
-                                Text(
-                                    text = dayCells[dayIndex],
-                                    style = dayTextStyle,
-                                    autoSize = dayAutoSize,
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimary
-                                    } else if (isToday) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 2.dp),
-                                )
+                                Box(
+                                    modifier = Modifier.requiredSize(40.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = dayCells[dayIndex],
+                                        style = dayTextStyle,
+                                        autoSize = dayAutoSize,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 2.dp),
+                                    )
+                                }
                             }
                         }
                     } else {
