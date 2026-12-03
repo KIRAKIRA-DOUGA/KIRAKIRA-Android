@@ -222,7 +222,7 @@
   - 字段校验保留输入框的错误状态和 supporting text。
 - **首次加载与刷新要区分**：已有内容刷新时保留内容与布局，不在列表顶部插入占位的加载指示器。已加载的空结果也算已有状态，刷新时保留空状态。刷新指示器只反馈用户的下拉：`ContentPullToRefresh` 只在下拉开始的刷新期间显示覆盖式指示器，首次加载由页面自己的加载状态反馈，进入页面、操作之后或返回页面时的程序化重新读取保留内容、静默更新。指示器不与列表内的加载指示器同时出现。调用 `ContentStatus` 时检查传入的 `loading`，不要把刷新状态直接映射为列表内加载状态。
 - **首次加载的出现时机**：页面与列表的首次加载用 `ContentLoadingView`（或经 `ContentStatus`），不直接放置加载器。它延迟 300ms 后出现，读取更快时不显示；加载器与加载完成的内容都不加过渡。
-- **圆形加载器**：页面、列表、媒体与条目内的不确定进度复用 `IndeterminateCircularProgressIndicator`。它封装的是官方 Material 2 的圆形加载器——这是 Material 3 Expressive 界面中有意保留的例外，不使用 Expressive 形变加载器。默认颜色为主题 `primary`，媒体区域为白色。
+- **圆形加载器**：页面、列表、媒体与条目内的不确定进度复用 `IndeterminateCircularProgressIndicator`。它封装的是官方 Material 2 的圆形加载器——这是 Material 3 Expressive 界面中有意保留的例外，不使用 Expressive 形变加载器。默认颜色为主题 `primary`。
 
   | 场景 | 直径／线宽 |
   | --- | --- |

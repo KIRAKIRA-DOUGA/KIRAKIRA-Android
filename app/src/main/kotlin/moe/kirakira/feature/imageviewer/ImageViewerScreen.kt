@@ -239,7 +239,7 @@ fun ImageViewerScreen(
                     .padding(top = 80.dp, bottom = 96.dp),
             )
         } else if (!imageState.isImageDisplayed && !transitioning) {
-            IndeterminateCircularProgressIndicator(color = Color.White)
+            IndeterminateCircularProgressIndicator()
         }
         AnimatedVisibility(
             visible = controlsVisible,
