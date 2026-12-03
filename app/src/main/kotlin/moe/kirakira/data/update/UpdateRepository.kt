@@ -9,6 +9,7 @@ import androidx.core.content.pm.PackageInfoCompat
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -41,9 +42,19 @@ internal class UpdateRepository(
         ignoredVersionCode = preferences.getLong(KEY_IGNORED_VERSION, 0),
     )
 
-    fun setChannel(channel: UpdateChannel) = preferences.edit { putString(KEY_CHANNEL, channel.key) }
+    fun setChannel(channel: UpdateChannel) = preferences.edit {
+        putString(KEY_CHANNEL, channel.key)
+        remove(KEY_LAST_CHECK_AT)
+    }
 
     fun setAutoCheck(enabled: Boolean) = preferences.edit { putBoolean(KEY_AUTO_CHECK, enabled) }
+
+    fun shouldAutoCheck(now: Long = System.currentTimeMillis()): Boolean {
+        val last = preferences.getLong(KEY_LAST_CHECK_AT, 0L)
+        return last <= 0L || now < last || now - last >= AUTO_CHECK_INTERVAL_MS
+    }
+
+    fun recordCheck(now: Long = System.currentTimeMillis()) = preferences.edit { putLong(KEY_LAST_CHECK_AT, now) }
 
     fun ignore(versionCode: Long) = preferences.edit { putLong(KEY_IGNORED_VERSION, versionCode) }
 
@@ -58,7 +69,11 @@ internal class UpdateRepository(
                 UpdateChannel.entries.map { async { source.latest(it) } }.awaitAll().filterNotNull()
             }
         }
-        return candidates.maxByOrNull { it.versionCode }?.takeIf { it.versionCode > installedVersionCode }
+        val winner = candidates.maxByOrNull { it.update.versionCode }
+            ?.takeIf { it.update.versionCode > installedVersionCode }
+            ?: return null
+        val notes = if (winner.update.channel == UpdateChannel.STABLE) source.releaseNotes(winner.tag) else null
+        return winner.update.copy(notes = notes)
     }
 
     /** Downloads into the cache and returns the APK only after its digest, package, version and signer match. */
@@ -120,6 +135,8 @@ internal class UpdateRepository(
         const val KEY_CHANNEL = "update_channel"
         const val KEY_AUTO_CHECK = "update_auto_check"
         const val KEY_IGNORED_VERSION = "update_ignored_version_code"
+        const val KEY_LAST_CHECK_AT = "update_last_check_at"
+        val AUTO_CHECK_INTERVAL_MS = 6.hours.inWholeMilliseconds
 
         @Suppress("DEPRECATION")
         val SIGNATURE_FLAGS = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

@@ -7,11 +7,11 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import moe.kirakira.core.network.sharedOkHttpClient
 import moe.kirakira.core.serialization.AppJson
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -20,38 +20,67 @@ import okhttp3.Response
 
 /** Reads the releases published by .github/scripts/publish-android.sh; see docs/release.md, 应用内更新. */
 internal class GitHubReleaseSource(private val client: OkHttpClient = defaultUpdateClient()) {
-    suspend fun latest(channel: UpdateChannel): AppUpdate? {
-        val path = when (channel) {
-            UpdateChannel.STABLE -> "releases/latest"
-            UpdateChannel.CI -> "releases/tags/ci"
+    internal data class Release(val update: AppUpdate, val tag: String)
+
+    /** Reads the channel manifest directly from GitHub Release downloads without consuming REST API quota. */
+    suspend fun latest(channel: UpdateChannel): Release? {
+        val manifestUrl = when (channel) {
+            UpdateChannel.STABLE -> "https://github.com/$REPOSITORY/releases/latest/download/$MANIFEST_NAME"
+            UpdateChannel.CI -> "https://github.com/$REPOSITORY/releases/download/ci/$MANIFEST_NAME"
         }
-        val release = fetch(API_BASE.newBuilder().addPathSegments(path).build().toString(), MAX_API_BYTES) {
-            header("Accept", "application/vnd.github+json")
-            header("X-GitHub-Api-Version", "2022-11-28")
-        }?.let { decode<ReleaseDto>(it) } ?: return null
-        val assets = release.assets.filter { it.state == "uploaded" }
-        // A release without the manifest predates the updater or is still being published.
-        val manifestAsset = assets.firstOrNull { it.name == MANIFEST_NAME } ?: return null
-        val manifest = fetch(manifestAsset.downloadUrl.trusted(), MAX_MANIFEST_BYTES)
-            ?.let { decode<UpdateManifestDto>(it) } ?: return null
-        val apk = assets.firstOrNull { it.name == manifest.apk }
+        val fetched = fetchManifest(manifestUrl) ?: return null
+        val manifest = decode<UpdateManifestDto>(fetched.body)
+        val tag = when (channel) {
+            UpdateChannel.STABLE -> fetched.tag ?: manifest.versionName
+            UpdateChannel.CI -> "ci"
+        }
         if (manifest.schema != 1 || manifest.channel != channel.key || manifest.versionCode <= 0 ||
-            !APK_NAME.matches(manifest.apk) || !SHA256.matches(manifest.sha256) || manifest.size !in 1..MAX_APK_BYTES ||
-            apk == null || apk.size != manifest.size ||
-            (apk.digest != null && apk.digest != "sha256:${manifest.sha256}")
+            !RELEASE_TAG.matches(tag) || !APK_NAME.matches(manifest.apk) ||
+            !SHA256.matches(manifest.sha256) || manifest.size !in 1..MAX_APK_BYTES
         ) {
             throw UpdateException(UpdateFailure.INVALID_RELEASE)
         }
-        return AppUpdate(
-            channel = channel,
-            versionCode = manifest.versionCode,
-            versionName = manifest.versionName,
-            commit = manifest.commit,
-            notes = release.body?.trim()?.takeIf { channel == UpdateChannel.STABLE && it.isNotEmpty() },
-            apkUrl = apk.downloadUrl.trusted(),
-            sha256 = manifest.sha256,
-            size = manifest.size,
+        val apkUrl = HttpUrl.Builder()
+            .scheme("https")
+            .host("github.com")
+            .addPathSegments("$REPOSITORY/releases/download")
+            .addPathSegment(tag)
+            .addPathSegment(manifest.apk)
+            .build()
+            .toString()
+            .trusted()
+        return Release(
+            update = AppUpdate(
+                channel = channel,
+                versionCode = manifest.versionCode,
+                versionName = manifest.versionName,
+                commit = manifest.commit,
+                notes = null,
+                apkUrl = apkUrl,
+                sha256 = manifest.sha256,
+                size = manifest.size,
+            ),
+            tag = tag,
         )
+    }
+
+    /** Best-effort lookup of stable release notes; degrades to null when the API is unavailable or rate-limited. */
+    suspend fun releaseNotes(tag: String): String? {
+        if (!RELEASE_TAG.matches(tag)) return null
+        return try {
+            val url = API_BASE.newBuilder()
+                .addPathSegments("releases/tags")
+                .addPathSegment(tag)
+                .build()
+                .toString()
+            val release = fetch(url, MAX_API_BYTES) {
+                header("Accept", "application/vnd.github+json")
+                header("X-GitHub-Api-Version", "2022-11-28")
+            }?.let { decode<ReleaseDto>(it) } ?: return null
+            release.body?.trim()?.takeIf { it.isNotEmpty() }
+        } catch (_: UpdateException) {
+            null
+        }
     }
 
     /** Streams a release asset to [consume] on the IO dispatcher; cancellation cancels the HTTP call. */
@@ -60,6 +89,36 @@ internal class GitHubReleaseSource(private val client: OkHttpClient = defaultUpd
             if (!response.isSuccessful) throw response.failure()
             consume(response)
         }
+
+    private suspend fun fetchManifest(url: String): FetchedManifest? =
+        call(url, {}) { response ->
+            if (response.code == 404) return@call null
+            if (!response.isSuccessful) throw response.failure()
+            // When no published stable release exists, /releases/latest/download/... redirects to /releases HTML.
+            val finalUrl = response.request.url
+            if (finalUrl.host == "github.com" && !finalUrl.encodedPath.endsWith("/$MANIFEST_NAME")) {
+                return@call null
+            }
+            val source = response.body.source()
+            if (source.request(MAX_MANIFEST_BYTES + 1)) throw UpdateException(UpdateFailure.INVALID_RELEASE)
+            FetchedManifest(body = source.readUtf8(), tag = extractReleaseTag(response))
+        }
+
+    private fun extractReleaseTag(response: Response): String? =
+        generateSequence(response) { it.priorResponse }
+            .map { it.request.url }
+            .firstNotNullOfOrNull { url ->
+                val segments = url.pathSegments
+                if (url.isHttps && url.host == "github.com" && segments.size == 6 &&
+                    segments[0] == OWNER && segments[1] == REPO &&
+                    segments[2] == "releases" && segments[3] == "download" &&
+                    segments[5] == MANIFEST_NAME
+                ) {
+                    segments[4]
+                } else {
+                    null
+                }
+            }
 
     private suspend fun fetch(url: String, limit: Long, headers: Request.Builder.() -> Unit = {}): String? =
         call(url, headers) { response ->
@@ -102,17 +161,10 @@ internal class GitHubReleaseSource(private val client: OkHttpClient = defaultUpd
         else UpdateFailure.INVALID_RELEASE,
     )
 
-    @Serializable
-    private class ReleaseDto(val body: String? = null, val assets: List<AssetDto> = emptyList())
+    private class FetchedManifest(val body: String, val tag: String?)
 
     @Serializable
-    private class AssetDto(
-        val name: String,
-        val state: String,
-        val size: Long,
-        @SerialName("browser_download_url") val downloadUrl: String,
-        val digest: String? = null,
-    )
+    private class ReleaseDto(val body: String? = null)
 
     @Serializable
     private class UpdateManifestDto(
@@ -133,12 +185,15 @@ internal class GitHubReleaseSource(private val client: OkHttpClient = defaultUpd
         const val MAX_MANIFEST_BYTES = 16_384L
         const val MAX_APK_BYTES = 512L * 1024 * 1024
         val API_BASE = "https://api.github.com/repos/$REPOSITORY/".toHttpUrl()
+        val RELEASE_TAG = Regex("[0-9A-Za-z][0-9A-Za-z._-]*")
         val APK_NAME = Regex("""KIRAKIRA-[0-9A-Za-z.-]+\.apk""")
         val SHA256 = Regex("[0-9a-f]{64}")
     }
 }
 
-private const val REPOSITORY = "KIRAKIRA-DOUGA/KIRAKIRA-Android"
+private const val OWNER = "KIRAKIRA-DOUGA"
+private const val REPO = "KIRAKIRA-Android"
+private const val REPOSITORY = "$OWNER/$REPO"
 
 /** Release assets must come from this repository; anything else is treated as a tampered release. */
 private fun String.trusted(): String {

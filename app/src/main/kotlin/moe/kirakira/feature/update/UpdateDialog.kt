@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
+import moe.kirakira.data.update.UpdateChannel
 import moe.kirakira.data.update.UpdateFailure
 import moe.kirakira.ui.components.button.FlatTextButton
 import moe.kirakira.ui.components.button.ShadowButton
@@ -49,12 +50,20 @@ internal fun UpdateDialog(
                     stringResource(R.string.about_version, update.versionName, update.versionCode),
                     style = MaterialTheme.typography.titleSmall,
                 )
-                Text(
-                    update.notes ?: stringResource(R.string.update_ci_build, update.commit.take(7)),
-                    modifier = Modifier
-                        .heightIn(max = 240.dp)
-                        .verticalScroll(rememberScrollState()),
-                )
+                val body = update.notes
+                    ?: if (update.channel == UpdateChannel.CI) {
+                        stringResource(R.string.update_ci_build, update.commit.take(7))
+                    } else {
+                        null
+                    }
+                if (body != null) {
+                    Text(
+                        body,
+                        modifier = Modifier
+                            .heightIn(max = 240.dp)
+                            .verticalScroll(rememberScrollState()),
+                    )
+                }
                 when (status) {
                     is UpdateStatus.Downloading -> LinearProgressIndicator(
                         progress = { status.progress },

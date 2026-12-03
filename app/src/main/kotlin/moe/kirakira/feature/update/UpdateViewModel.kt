@@ -62,11 +62,13 @@ internal class UpdateViewModel(application: Application) : AndroidViewModel(appl
     init {
         installedUpdateChannel?.let { channel ->
             viewModelScope.launch {
-                val settings = withContext(Dispatchers.IO) { repository.readSettings(channel) }
+                val (settings, shouldAutoCheck) = withContext(Dispatchers.IO) {
+                    repository.readSettings(channel) to repository.shouldAutoCheck()
+                }
                 mutableState.value = UpdateUiState(settings)
                 launch { installer.results.collect(::onInstallResult) }
                 repository.clearDownloads()
-                if (settings.autoCheck) check(userInitiated = false)
+                if (settings.autoCheck && shouldAutoCheck) check(userInitiated = false)
             }
         }
     }
@@ -79,7 +81,9 @@ internal class UpdateViewModel(application: Application) : AndroidViewModel(appl
         job = viewModelScope.launch {
             setStatus(UpdateStatus.Checking)
             val status = try {
-                repository.check(current.settings.channel)?.let(UpdateStatus::Available) ?: UpdateStatus.UpToDate
+                val update = repository.check(current.settings.channel)
+                repository.recordCheck()
+                update?.let(UpdateStatus::Available) ?: UpdateStatus.UpToDate
             } catch (error: UpdateException) {
                 // A failed launch check stays silent; the About page offers a manual retry.
                 if (userInitiated) UpdateStatus.Failed(error.failure, null) else UpdateStatus.Idle
