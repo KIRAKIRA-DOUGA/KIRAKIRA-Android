@@ -96,6 +96,14 @@
     <string name="privacy_discard">Rời đi</string>
     <string name="profile_bio">Giới thiệu</string>
     <string name="profile_birthday">Ngày sinh</string>
+    <string name="profile_birthday_calendar_gregorian">Dương lịch</string>
+    <string name="profile_birthday_calendar_chinese">Âm lịch</string>
+    <string name="profile_birthday_lunar_display">Âm lịch %1$s</string>
+    <string name="profile_birthday_select_date">Chọn ngày</string>
+    <string name="profile_birthday_previous_month">Tháng trước</string>
+    <string name="profile_birthday_next_month">Tháng sau</string>
+    <string name="profile_birthday_choose_year">Chọn năm</string>
+    <string name="profile_birthday_back_to_calendar">Quay lại lịch</string>
     <string name="profile_gender">Giới tính</string>
     <string name="profile_not_set">Chưa đặt</string>
     <string name="profile_male">Nam</string>

@@ -96,6 +96,14 @@
     <string name="privacy_discard">離開</string>
     <string name="profile_bio">簡介</string>
     <string name="profile_birthday">生日</string>
+    <string name="profile_birthday_calendar_gregorian">公曆</string>
+    <string name="profile_birthday_calendar_chinese">農曆</string>
+    <string name="profile_birthday_lunar_display">農曆 %1$s</string>
+    <string name="profile_birthday_select_date">選擇日期</string>
+    <string name="profile_birthday_previous_month">上個月</string>
+    <string name="profile_birthday_next_month">下個月</string>
+    <string name="profile_birthday_choose_year">選擇年份</string>
+    <string name="profile_birthday_back_to_calendar">返回日曆</string>
     <string name="profile_gender">性別</string>
     <string name="profile_not_set">未設定</string>
     <string name="profile_male">男</string>

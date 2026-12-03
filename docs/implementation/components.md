@@ -137,7 +137,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 - 动画层使用 `LayerOutsets` 为面板的外阴影预留绘制空间，同时不改变菜单的测量和点击边界。见 [Compose 图层外扩说明](https://developer.android.com/develop/ui/compose/graphics/draw/modifiers#layer-outsets)。
 - 条目使用共享的 `menuItemShapes()` 和 `menuItemColors`；只在两个可见的选项组之间放 `MenuDivider`。
-- **毛玻璃的采样源**：Android 12+ 由 `HazeInput.Sources` 采样。普通页面的菜单从 `ActivityNavDisplay` 采样导航内容，视频页的菜单用 `VideoScreen` 的独立状态采样简介和详情，配色格式菜单从所在对话框采样。**驻留播放器和应用内小窗的 `SurfaceView` 不在这些采样节点里**，否则菜单录制 Compose 图层时会扰动视频合成。Haze 会自动对齐跨窗口的坐标，见 [Haze 跨窗口采样说明](https://chrisbanes.github.io/haze/2.1.0/core-concepts/)。
+- **毛玻璃的采样源**：Android 12+ 由 `HazeInput.Sources` 采样。普通页面的菜单从 `ActivityNavDisplay` 采样导航内容，视频页的菜单用 `VideoScreen` 的独立状态采样简介和详情，配色格式菜单和生日历法菜单从所在对话框采样。**驻留播放器和应用内小窗的 `SurfaceView` 不在这些采样节点里**，否则菜单录制 Compose 图层时会扰动视频合成。Haze 会自动对齐跨窗口的坐标，见 [Haze 跨窗口采样说明](https://chrisbanes.github.io/haze/2.1.0/core-concepts/)。
 - Android 8.1–11 和没有采样源的预览使用半透明的主题底色。
 
 ### 普通对话框

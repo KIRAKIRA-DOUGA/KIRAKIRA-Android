@@ -18,9 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,7 +26,6 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -37,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -45,12 +40,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -61,9 +58,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 import moe.kirakira.R
 import moe.kirakira.data.auth.AccountProfile
 import moe.kirakira.feature.settings.SettingsColumn
@@ -293,9 +287,10 @@ private fun ProfileTextField(
 @Composable
 private fun PersonalInformation(state: ProfileEditorState, onEdit: (String, String) -> Unit) {
     val draft = state.draft ?: return
-    var showBirthday by remember { mutableStateOf(false) }
+    var showBirthday by rememberSaveable { mutableStateOf(false) }
     var showGender by remember { mutableStateOf(false) }
-    val birthday = runCatching { LocalDate.parse(draft.birthday) }.getOrNull()
+    val locale = LocalConfiguration.current.locales[0]
+    val birthday = remember(draft.birthday) { parseProfileBirthday(draft.birthday) }
     val genderValues = listOf("", "male", "female", "other")
     val genderLabels = listOf(R.string.profile_not_set, R.string.profile_male, R.string.profile_female, R.string.profile_other)
     if (showBirthday) BirthdayDialog(draft.birthday, onDismiss = { showBirthday = false }, onSelect = {
@@ -308,10 +303,15 @@ private fun PersonalInformation(state: ProfileEditorState, onEdit: (String, Stri
             modifier = Modifier.settingsSearchAnchor(stringResource(R.string.profile_birthday)),
             leadingContent = { ProfileListIcon(R.drawable.ic_icon_calendar) },
             supportingContent = {
-                Text(
-                    birthday?.let { dateOnlyText(it) }
-                        ?: draft.birthday.ifBlank { stringResource(R.string.profile_not_set) },
-                )
+                val displayText = when (birthday?.calendar) {
+                    BirthdayCalendar.GREGORIAN -> dateOnlyText(birthday.date)
+                    BirthdayCalendar.CHINESE -> stringResource(
+                        R.string.profile_birthday_lunar_display,
+                        ChineseLunarCalendar.formatDate(birthday.date, locale),
+                    )
+                    null -> draft.birthday.ifBlank { stringResource(R.string.profile_not_set) }
+                }
+                Text(displayText)
             },
             trailingContent = { ProfileListIcon(R.drawable.ic_icon_chevron_right) },
             content = { Text(stringResource(R.string.profile_birthday)) },
@@ -377,34 +377,6 @@ private fun PersonalInformation(state: ProfileEditorState, onEdit: (String, Stri
                 }
             },
             content = { Text(stringResource(R.string.profile_gender)) },
-        )
-    }
-}
-
-@Composable
-private fun BirthdayDialog(value: String, onDismiss: () -> Unit, onSelect: (String) -> Unit) {
-    val initial = runCatching { LocalDate.parse(value).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrNull()
-    val today = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    val dateState = rememberDatePickerState(initialSelectedDateMillis = initial,
-        yearRange = 1900..LocalDate.now().year,
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= today
-        })
-    val dateColors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surface)
-    DatePickerDialog(onDismissRequest = onDismiss,
-        colors = dateColors,
-        confirmButton = { FlatTextButton(onClick = {
-            dateState.selectedDateMillis?.let { onSelect(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()) }
-        }, enabled = dateState.selectedDateMillis != null) { Text(stringResource(R.string.profile_done)) } },
-        dismissButton = { Row {
-            FlatTextButton(onClick = { onSelect("") }) { Text(stringResource(R.string.profile_clear)) }
-            FlatTextButton(onClick = onDismiss) { Text(stringResource(R.string.account_cancel)) }
-        } },
-    ) {
-        DatePicker(
-            state = dateState,
-            showModeToggle = true,
-            colors = dateColors,
         )
     }
 }

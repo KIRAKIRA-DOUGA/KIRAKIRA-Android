@@ -95,6 +95,14 @@
     <string name="privacy_discard">Leave</string>
     <string name="profile_bio">Bio</string>
     <string name="profile_birthday">Birthday</string>
+    <string name="profile_birthday_calendar_gregorian">Gregorian</string>
+    <string name="profile_birthday_calendar_chinese">Chinese</string>
+    <string name="profile_birthday_lunar_display">Chinese: %1$s</string>
+    <string name="profile_birthday_select_date">Select date</string>
+    <string name="profile_birthday_previous_month">Previous month</string>
+    <string name="profile_birthday_next_month">Next month</string>
+    <string name="profile_birthday_choose_year">Choose year</string>
+    <string name="profile_birthday_back_to_calendar">Back to calendar</string>
     <string name="profile_gender">Gender</string>
     <string name="profile_not_set">Not set</string>
     <string name="profile_male">Male</string>

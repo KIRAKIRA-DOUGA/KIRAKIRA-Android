@@ -96,6 +96,14 @@
     <string name="privacy_discard">移動する</string>
     <string name="profile_bio">自己紹介</string>
     <string name="profile_birthday">誕生日</string>
+    <string name="profile_birthday_calendar_gregorian">西暦</string>
+    <string name="profile_birthday_calendar_chinese">旧暦</string>
+    <string name="profile_birthday_lunar_display">旧暦 %1$s</string>
+    <string name="profile_birthday_select_date">日付を選択</string>
+    <string name="profile_birthday_previous_month">前の月</string>
+    <string name="profile_birthday_next_month">次の月</string>
+    <string name="profile_birthday_choose_year">年を選択</string>
+    <string name="profile_birthday_back_to_calendar">カレンダーに戻る</string>
     <string name="profile_gender">性別</string>
     <string name="profile_not_set">未設定</string>
     <string name="profile_male">男性</string>
