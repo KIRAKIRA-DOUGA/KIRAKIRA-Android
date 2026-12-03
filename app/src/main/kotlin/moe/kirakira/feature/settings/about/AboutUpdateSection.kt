@@ -64,7 +64,6 @@ internal fun AboutUpdateSection(
         SettingsSwitchItem(
             title = stringResource(R.string.update_auto_check),
             icon = R.drawable.ic_icon_history,
-            supporting = stringResource(R.string.update_auto_check_summary),
             checked = state.settings.autoCheck,
             onCheckedChange = onAutoCheckChange,
             index = 1,

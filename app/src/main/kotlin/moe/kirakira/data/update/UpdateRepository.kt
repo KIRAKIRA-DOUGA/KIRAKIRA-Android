@@ -136,7 +136,7 @@ internal class UpdateRepository(
         const val KEY_AUTO_CHECK = "update_auto_check"
         const val KEY_IGNORED_VERSION = "update_ignored_version_code"
         const val KEY_LAST_CHECK_AT = "update_last_check_at"
-        val AUTO_CHECK_INTERVAL_MS = 6.hours.inWholeMilliseconds
+        val AUTO_CHECK_INTERVAL_MS = 24.hours.inWholeMilliseconds
 
         @Suppress("DEPRECATION")
         val SIGNATURE_FLAGS = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

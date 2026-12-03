@@ -203,8 +203,7 @@
     <string name="update_downloading">正在下載… %1$d%%</string>
     <string name="update_installing">等待安裝</string>
     <string name="update_needs_permission">需要允許 KIRAKIRA 安裝不明應用程式</string>
-    <string name="update_auto_check">自動檢查更新</string>
-    <string name="update_auto_check_summary">啟動應用程式時檢查</string>
+    <string name="update_auto_check">每天自動檢查更新</string>
     <string name="update_channel">更新管道</string>
     <string name="update_channel_stable">正式版</string>
     <string name="update_channel_stable_summary">已發布的正式版本</string>

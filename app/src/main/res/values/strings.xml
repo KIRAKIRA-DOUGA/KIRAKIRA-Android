@@ -211,8 +211,7 @@
     <string name="update_downloading">Downloading… %1$d%%</string>
     <string name="update_installing">Waiting for installation</string>
     <string name="update_needs_permission">Allow KIRAKIRA to install unknown apps to continue</string>
-    <string name="update_auto_check">Check for updates automatically</string>
-    <string name="update_auto_check_summary">Check when the app starts</string>
+    <string name="update_auto_check">Check for updates daily</string>
     <string name="update_channel">Update channel</string>
     <string name="update_channel_stable">Stable</string>
     <string name="update_channel_stable_summary">Published releases</string>

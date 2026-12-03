@@ -203,8 +203,7 @@
     <string name="update_downloading">Đang tải xuống… %1$d%%</string>
     <string name="update_installing">Đang chờ cài đặt</string>
     <string name="update_needs_permission">Hãy cho phép KIRAKIRA cài đặt ứng dụng không rõ nguồn gốc để tiếp tục</string>
-    <string name="update_auto_check">Tự động kiểm tra cập nhật</string>
-    <string name="update_auto_check_summary">Kiểm tra khi mở ứng dụng</string>
+    <string name="update_auto_check">Tự động kiểm tra cập nhật hằng ngày</string>
     <string name="update_channel">Kênh cập nhật</string>
     <string name="update_channel_stable">Ổn định</string>
     <string name="update_channel_stable_summary">Các bản phát hành chính thức</string>

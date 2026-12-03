@@ -81,13 +81,13 @@ internal class UpdateViewModel(application: Application) : AndroidViewModel(appl
         job = viewModelScope.launch {
             setStatus(UpdateStatus.Checking)
             val status = try {
-                val update = repository.check(current.settings.channel)
-                repository.recordCheck()
-                update?.let(UpdateStatus::Available) ?: UpdateStatus.UpToDate
+                repository.check(current.settings.channel)?.let(UpdateStatus::Available) ?: UpdateStatus.UpToDate
             } catch (error: UpdateException) {
                 // A failed launch check stays silent; the About page offers a manual retry.
                 if (userInitiated) UpdateStatus.Failed(error.failure, null) else UpdateStatus.Idle
             }
+            // Failures start the cooldown too, so a rate-limited network is not retried on every launch.
+            repository.recordCheck()
             mutableState.update { state ->
                 val update = status.update
                 state?.copy(

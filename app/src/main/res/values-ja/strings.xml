@@ -203,8 +203,7 @@
     <string name="update_downloading">ダウンロード中… %1$d%%</string>
     <string name="update_installing">インストール待ち</string>
     <string name="update_needs_permission">KIRAKIRA に不明なアプリのインストールを許可してください</string>
-    <string name="update_auto_check">自動でアップデートを確認</string>
-    <string name="update_auto_check_summary">アプリの起動時に確認します</string>
+    <string name="update_auto_check">毎日自動でアップデートを確認</string>
     <string name="update_channel">アップデートチャンネル</string>
     <string name="update_channel_stable">安定版</string>
     <string name="update_channel_stable_summary">公開済みのリリース</string>
