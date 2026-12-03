@@ -1,3 +1,4 @@
+import com.android.build.api.variant.BuildConfigField
 import java.net.URI
 
 plugins {
@@ -25,6 +26,8 @@ val appVersionName = "0.5"
 val distributionVersionCode = providers.gradleProperty("kirakira.distributionVersionCode").map { it.toInt() }
 val ciRunNumber = providers.gradleProperty("kirakira.ciRunNumber").map { it.toInt() }
 val releaseVersionName = providers.gradleProperty("kirakira.releaseVersionName")
+// Builds for stores that forbid self-updating (Google Play) pass false to drop the updater and its permission.
+val selfUpdate = providers.gradleProperty("kirakira.selfUpdate").orElse("true").map { it.toBooleanStrict() }
 
 android {
     namespace = "moe.kirakira"
@@ -43,6 +46,8 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         buildConfigField("String", "IMAGE_DELIVERY_BASE_URL", "\"$imageDeliveryBaseUrl\"")
         buildConfigField("boolean", "SYSTEM_CREDENTIALS_ENABLED", (apiBaseUrl == "https://rosales.kirakira.moe/").toString())
+        // Only signed distribution builds can update in place; see onVariants below.
+        buildConfigField("String", "UPDATE_CHANNEL", "\"none\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -103,6 +108,16 @@ androidComponents {
             output.versionName.set(it)
         }
         output.outputFileName.set(output.versionName.map { "KIRAKIRA-$it-release.apk" })
+        val updateChannel = when {
+            !selfUpdate.get() -> null
+            releaseVersionName.isPresent -> "stable"
+            ciRunNumber.isPresent -> "ci"
+            else -> null
+        }
+        if (updateChannel != null) {
+            variant.buildConfigFields?.put("UPDATE_CHANNEL", BuildConfigField("String", "\"$updateChannel\"", null))
+            variant.sources.manifests.addStaticManifestFile("src/updater/AndroidManifest.xml")
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 package moe.kirakira.navigation
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -82,6 +84,8 @@ import moe.kirakira.feature.video.KaomojiViewModel
 import moe.kirakira.feature.video.RetainedVideoPageViewModel
 import moe.kirakira.feature.video.RetainedVideoPages
 import moe.kirakira.feature.video.VideoPage
+import moe.kirakira.feature.update.UpdateDialog
+import moe.kirakira.feature.update.UpdateViewModel
 import moe.kirakira.ui.adaptive.LocalAppWindowLayout
 import moe.kirakira.ui.adaptive.WindowPane
 import moe.kirakira.ui.adaptive.rememberAppWindowLayout
@@ -138,6 +142,21 @@ internal fun AppNavHost(
     val danmakuSettingsModel = if (LocalInspectionMode.current) null else viewModel<DanmakuSettingsViewModel>()
     val danmakuSettings = if (LocalInspectionMode.current) DanmakuSettings()
     else danmakuSettingsModel?.settings?.collectAsStateWithLifecycle()?.value
+    val updateModel = if (LocalInspectionMode.current) null else viewModel<UpdateViewModel>()
+    val updateState = updateModel?.state?.collectAsStateWithLifecycle()?.value
+    LaunchedEffect(updateModel) {
+        updateModel?.settingsRequests?.collect { intent ->
+            try {
+                context.startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+                updateModel.onResume()
+            }
+        }
+    }
+    LifecycleResumeEffect(updateModel) {
+        updateModel?.onResume()
+        onPauseOrDispose {}
+    }
     val backStack = rememberNavBackStack(MainRoute)
     val navigation = remember(backStack) { AppNavigationState(backStack) }
     val mainTabs = rememberMainTabState()
@@ -242,6 +261,14 @@ internal fun AppNavHost(
             if (source != null && source !is AuthRoute) navigation.openFrom(source, AuthRoute(email))
         },
     )
+    if (updateModel != null && updateState?.promptVisible == true && accountState.error == null) {
+        UpdateDialog(
+            status = updateState.status,
+            onUpdate = updateModel::install,
+            onIgnore = updateModel::ignore,
+            onDismiss = updateModel::dismissPrompt,
+        )
+    }
 
     // Keep the host opaque under translated pages and the predictive back preview.
     val windowLayout = rememberAppWindowLayout(viewportState.windowOrigin)
@@ -430,6 +457,7 @@ internal fun AppNavHost(
                         this, navigation, dependencies, accountState, onLogout,
                         appearance, onAppearanceChange,
                         playbackSettingsModel, playbackSettings, danmakuSettingsModel, danmakuSettings,
+                        updateModel, updateState,
                     )
                     registerAccountEntries(
                         this, navigation, authRepository, accountState, onSelectAccount, onRemoveAccount,

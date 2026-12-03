@@ -13,3 +13,4 @@
 | [共享组件接入](implementation/components.md) | 内容状态、连接列表、刷新、顶栏、搜索栏与账号流程布局 |
 | [认证与会话](implementation/auth.md) | 认证状态、系统凭据、接口契约、错误处理与本机会话存储 |
 | [账号设置](implementation/account-settings.md) | 资料编辑、安全与二步验证、隐私、屏蔽规则及邀请码 |
+| [应用更新](implementation/update.md) | 更新渠道、版本比较、发布清单、下载校验与系统安装 |

@@ -115,6 +115,15 @@ jobs:
             exit 1
           fi
 
+          channel=$([[ "$GITHUB_REF_TYPE" == tag ]] && echo stable || echo ci)
+          # The in-app updater reads this manifest; see docs/release.md, 应用内更新.
+          jq -n --arg channel "$channel" --argjson code "$version_code" --arg name "$version_name" \
+            --arg apk "$apk" --arg sha256 "$(sha256sum "dist/$apk" | cut -d' ' -f1)" \
+            --argjson size "$(stat -c %s "dist/$apk")" --arg commit "$commit" '
+            {schema: 1, channel: $channel, versionCode: $code, versionName: $name,
+             apk: $apk, sha256: $sha256, size: $size, commit: $commit}
+          ' > dist/update.json
+
           cp app/build/outputs/mapping/release/mapping.txt dist/
           printf 'apk=%s\ncommit=%s\n' "$apk" "$commit" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

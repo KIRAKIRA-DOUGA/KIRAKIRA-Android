@@ -56,15 +56,24 @@ elif jq -e '.draft == false' <<< "$release" >/dev/null; then
     exit 0
 fi
 
-asset=$(jq -c --arg name "$APK_NAME" 'first(.assets[] | select(.name == $name)) // null' <<< "$release")
-if ! jq -e '.state == "uploaded"' <<< "$asset" >/dev/null; then
+# Keeps an uploaded asset only when it matches this build, so the APK and update.json always agree.
+upload_asset() {
+    local name=$1 asset digest
+    digest="sha256:$(sha256sum "dist/$name" | cut -d' ' -f1)"
+    asset=$(jq -c --arg name "$name" 'first(.assets[] | select(.name == $name)) // null' <<< "$release")
+    if jq -e --arg digest "$digest" '.state == "uploaded" and .digest == $digest' <<< "$asset" >/dev/null; then
+        return
+    fi
     # GitHub can leave a starter asset after an interrupted upload.
     if [[ "$asset" != null ]]; then
-        asset_id=$(jq -er '.id' <<< "$asset")
-        gh api --method DELETE "$repository/releases/assets/$asset_id"
+        gh api --method DELETE "$repository/releases/assets/$(jq -er '.id' <<< "$asset")"
     fi
-    gh release upload "$tag" "dist/$APK_NAME"
-fi
+    gh release upload "$tag" "dist/$name"
+}
+
+# The updater follows update.json, so it goes up only after the APK it names.
+upload_asset "$APK_NAME"
+upload_asset update.json
 
 if [[ "$tag" != ci ]]; then
     exit 0

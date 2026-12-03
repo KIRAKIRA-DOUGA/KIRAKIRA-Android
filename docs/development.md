@@ -138,9 +138,10 @@ app/src/
 │   │   │   ├── AppDesktopRail.kt     # 宽窗口侧栏
 │   │   │   └── *Entries.kt           # 按功能拆分的页面注册
 │   │   ├── core/                     # 网络、凭据、颜色、分享与系统桥接等跨功能基础设施
-│   │   ├── data/                     # 认证、内容、历史、资料、安全、图片导出与设置的数据访问
+│   │   ├── data/                     # 认证、内容、历史、资料、安全、图片导出、设置与应用更新的数据访问
 │   │   ├── feature/                  # 主界面、视频、播放器、账户、认证与设置等功能
 │   │   │   ├── main/MainScreen.kt    # 四栏切换、顶栏与底栏
+│   │   │   ├── update/               # 应用更新的状态与启动时的更新弹窗
 │   │   │   ├── gallery/              # 关于页长按进入的组件库
 │   │   │   └── settings/             # 设置首页与共享设置组件，其余按 about、appearance、playback、
 │   │   │                             # search、privacy、profile、security、management 分包
@@ -154,6 +155,7 @@ app/src/
 │   ├── res/                          # 四种语言字符串、图标、系统配置
 │   ├── keepRules/                    # R8 保留规则
 │   └── AndroidManifest.xml
+├── updater/AndroidManifest.xml       # 安装权限与安装回执，只合入可自更新的分发包
 ├── test/kotlin/                      # 本机 JUnit 4 单元测试与测试替身（moe.kirakira.testing）
 └── androidTest/kotlin/               # Compose UI 设备测试
 baselineprofile/                      # Baseline Profile 采集模块（com.android.test），不含应用代码

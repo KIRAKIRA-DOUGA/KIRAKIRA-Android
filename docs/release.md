@@ -10,6 +10,23 @@
 
 正式版与 CI 版共享应用 ID 和签名。分发包使用 `3 + GITHUB_RUN_NUMBER` 作为 `versionCode`，其中 3 是已发布的 `0.3` APK 的版本号。正式版的版本名取自 tag，工作流通过 `kirakira.releaseVersionName` 传给 Gradle；[应用构建配置](../app/build.gradle.kts)中的 `appVersionName` 表示开发中的下一个版本，只用于 CI 和本地构建。CI 的版本名为 `appVersionName` 加运行序号，例如 `0.4-ci.12`。如果手机已安装构建序号更高的 CI，需要等序号更高的正式版才能覆盖更新。两个渠道使用同一个工作流计数。迁移工作流前应确保新计数生成的版本号高于已分发的 APK。
 
+## 应用内更新
+
+分发包内置更新检查，原理见[应用更新](implementation/update.md)。构建任务为每个 APK 生成 `update.json`，发布任务把它和 APK 一起附加到 Release：
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema` | 清单格式版本，当前为 `1` |
+| `channel` | `stable` 或 `ci` |
+| `versionCode`、`versionName` | 与 APK 的 `aapt2 dump badging` 一致 |
+| `apk`、`size`、`sha256` | 同一 Release 中 APK 附件的文件名、字节数和 SHA-256 |
+| `commit` | 构建所用的提交 |
+
+- 客户端只读取已发布的 Release：正式版取 GitHub 的 latest release，草稿和预发行不参与。**点击 Publish release 即向所有正式版用户推送更新**，发布前先核对 APK。
+- 附件与本次构建的 SHA-256 不一致时，发布任务删除并重新上传；APK 先于 `update.json` 上传，客户端不会读到指向尚未上传的 APK 的清单。CI 预发行的 `update.json` 每次替换，旧 APK 在新清单上传后才删除。
+- 修改清单字段或附件命名时，同时修改客户端的校验，并提升 `schema`；已分发的客户端只接受它认识的格式。
+- 不允许自更新的商店（如 Google Play）的构建传入 `-Pkirakira.selfUpdate=false`，构建中不包含安装权限，也不显示更新设置。
+
 ## 首次配置
 
 1. 保护 `main`，要求通过审核的 PR 才能合并。在仓库 **Settings → Rules → Rulesets** 启用独立的 tag 规则集，匹配 `[0-9]*.[0-9]*`，限制创建、更新和删除，仅允许发布维护者绕过。`ci` 不属于正式版本规则；不要给发布工作流绕过正式版本规则的权限。
@@ -35,5 +52,5 @@
    git push origin refs/tags/0.4
    ```
 
-2. 在 Releases 打开生成的草稿，核对 `KIRAKIRA-0.4-release.apk`，补充中文说明并点击 **Publish release**。从对应 Actions 产物长期保存同一 APK 的 `mapping.txt`，可用 APK 的 SHA-256 对照 Release 附件和构建产物。重跑会补齐缺失的草稿附件，保留已有 APK 和说明。
+2. 在 Releases 打开生成的草稿，核对 `KIRAKIRA-0.4-release.apk`，补充中文说明并点击 **Publish release**。从对应 Actions 产物长期保存同一 APK 的 `mapping.txt`，可用 APK 的 SHA-256 对照 Release 附件和构建产物。重跑会补齐缺失的草稿附件，替换与本次构建不一致的 APK 和 `update.json`，保留说明；替换后以最近一次运行的 `mapping.txt` 为准。
 3. 把 `appVersionName` 改为下一个计划版本，例如 `0.5`，让之后的 CI 包不沿用已发布的版本名。这一步不影响已发布的版本，可以随下一个 PR 合入。

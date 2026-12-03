@@ -53,19 +53,29 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
 import moe.kirakira.R
+import moe.kirakira.data.update.UpdateChannel
+import moe.kirakira.data.update.UpdateSettings
 import moe.kirakira.feature.settings.SettingsNavigationItem
 import moe.kirakira.feature.settings.SettingsPage
 import moe.kirakira.feature.settings.SettingsSection
+import moe.kirakira.feature.update.UpdateStatus
+import moe.kirakira.feature.update.UpdateUiState
+import moe.kirakira.feature.update.previewStableUpdate
 import moe.kirakira.ui.theme.BrandTitleFontFamily
 import moe.kirakira.ui.theme.KIRAKIRATheme
 import moe.kirakira.ui.theme.cardColorShadow
 
 @Composable
-fun AboutScreen(
+internal fun AboutScreen(
     onBack: () -> Unit,
     onNavigateToLicenses: () -> Unit,
     modifier: Modifier = Modifier,
     onNavigateToComponentGallery: () -> Unit = {},
+    update: UpdateUiState? = null,
+    onCheckUpdate: () -> Unit = {},
+    onOpenUpdate: () -> Unit = {},
+    onAutoCheckUpdateChange: (Boolean) -> Unit = {},
+    onUpdateChannelChange: (UpdateChannel) -> Unit = {},
 ) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -85,6 +95,15 @@ fun AboutScreen(
             versionCode = PackageInfoCompat.getLongVersionCode(packageInfo),
             onLogoLongClick = onNavigateToComponentGallery,
         )
+        if (update != null) {
+            AboutUpdateSection(
+                state = update,
+                onCheck = onCheckUpdate,
+                onOpenUpdate = onOpenUpdate,
+                onAutoCheckChange = onAutoCheckUpdateChange,
+                onChannelChange = onUpdateChannelChange,
+            )
+        }
         SettingsSection {
             SettingsNavigationItem(
                 title = stringResource(R.string.about_github),
@@ -259,5 +278,21 @@ private fun AlphaSplash(modifier: Modifier = Modifier) {
 private fun AboutPreview() {
     KIRAKIRATheme(dynamicColor = false) {
         AboutScreen(onBack = {}, onNavigateToLicenses = {})
+    }
+}
+
+@Preview(name = "About · Update available", locale = "en", heightDp = 1400, showBackground = true)
+@Preview(name = "关于 · 发现新版本", locale = "zh", heightDp = 1400, showBackground = true)
+@Composable
+private fun AboutWithUpdatePreview() {
+    KIRAKIRATheme(dynamicColor = false) {
+        AboutScreen(
+            onBack = {},
+            onNavigateToLicenses = {},
+            update = UpdateUiState(
+                settings = UpdateSettings(channel = UpdateChannel.STABLE),
+                status = UpdateStatus.Available(previewStableUpdate),
+            ),
+        )
     }
 }

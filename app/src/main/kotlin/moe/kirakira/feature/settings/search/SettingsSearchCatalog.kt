@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import moe.kirakira.R
+import moe.kirakira.data.update.installedUpdateChannel
 import moe.kirakira.ui.theme.ThemePresetColor
 
 internal enum class SettingsSearchPage {
@@ -20,6 +21,7 @@ internal data class SettingsSearchEntry(
     val requiresAccount: Boolean = false,
     val topLevel: Boolean = false,
     val minimumSdk: Int = 27,
+    val requiresUpdater: Boolean = false,
 )
 
 internal data class SettingsSearchResult(val entry: SettingsSearchEntry, val title: String, val path: List<String>)
@@ -115,12 +117,21 @@ internal val settingsSearchCatalog: List<SettingsSearchEntry> = buildList {
         "about.github" to R.string.about_github,
         "about.licenses" to R.string.about_licenses,
     )
+    listOf(
+        "about.update_check" to R.string.update_check,
+        "about.update_auto_check" to R.string.update_auto_check,
+        "about.update_channel" to R.string.update_channel,
+    ).forEach { (id, title) ->
+        add(SettingsSearchEntry(id, title, SettingsSearchPage.ABOUT, R.string.settings_about, R.drawable.ic_icon_info,
+            requiresUpdater = true))
+    }
     page("account", R.string.settings_switch_account, SettingsSearchPage.ACCOUNT, R.drawable.ic_symbol_switch_account)
     page("logout", R.string.settings_log_out, SettingsSearchPage.HOME, R.drawable.ic_icon_logout, true)
 }
 
 internal fun SettingsSearchEntry.isVisible(signedIn: Boolean): Boolean =
-    (!requiresAccount || signedIn) && Build.VERSION.SDK_INT >= minimumSdk
+    (!requiresAccount || signedIn) && Build.VERSION.SDK_INT >= minimumSdk &&
+        (!requiresUpdater || installedUpdateChannel != null)
 
 internal fun searchSettings(resources: Resources, query: String, signedIn: Boolean): List<SettingsSearchResult> {
     val rootTitle = resources.getString(R.string.me_settings)

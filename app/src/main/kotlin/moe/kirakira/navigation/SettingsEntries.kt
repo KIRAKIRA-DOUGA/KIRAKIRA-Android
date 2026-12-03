@@ -49,6 +49,8 @@ import moe.kirakira.feature.settings.search.settingsSearchCatalog
 import moe.kirakira.feature.settings.security.SecuritySettingsPage
 import moe.kirakira.feature.settings.security.SecuritySettingsViewModel
 import moe.kirakira.feature.settings.security.SecurityStep
+import moe.kirakira.feature.update.UpdateUiState
+import moe.kirakira.feature.update.UpdateViewModel
 import moe.kirakira.ui.components.form.TextFieldEdits
 import moe.kirakira.ui.navigation.LocalDestinationActive
 import moe.kirakira.ui.navigation.LocalSettingsPane
@@ -77,6 +79,8 @@ internal fun registerSettingsEntries(
     playbackSettings: PlaybackSettings?,
     danmakuSettingsModel: DanmakuSettingsViewModel?,
     danmakuSettings: DanmakuSettings?,
+    updateModel: UpdateViewModel?,
+    updateState: UpdateUiState?,
 ) {
     val contentRepository = dependencies?.content
     val settingsRepository = dependencies?.settings
@@ -194,6 +198,11 @@ internal fun registerSettingsEntries(
                         onNavigateToLicenses = { navigation.openFrom(currentRoute, LicensesRoute) },
                         onNavigateToComponentGallery = { navigation.openFrom(currentRoute, ComponentGalleryRoute) },
                         onBack = { navigation.popFrom(currentRoute) },
+                        update = updateState,
+                        onCheckUpdate = { updateModel?.check() },
+                        onOpenUpdate = { updateModel?.openPrompt() },
+                        onAutoCheckUpdateChange = { updateModel?.setAutoCheck(it) },
+                        onUpdateChannelChange = { updateModel?.setChannel(it) },
                     )
                 }
             }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged only into signed distribution builds with kirakira.selfUpdate enabled; see app/build.gradle.kts. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <receiver
+            android:name="moe.kirakira.core.system.PackageInstallReceiver"
+            android:exported="false" />
+    </application>
+
+</manifest>
