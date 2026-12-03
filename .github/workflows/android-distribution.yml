@@ -12,7 +12,11 @@ permissions:
 
 jobs:
   build:
-    if: ${{ !github.event.deleted }}
+    # A branch push whose head commit carries the CI-Build: skip trailer publishes no CI build; tags always build.
+    # GitHub's own [skip ci] would also skip the tag push of the same commit. See docs/release.md, 发布正式版.
+    if: >-
+      ${{ !github.event.deleted &&
+      (github.ref_type == 'tag' || !contains(github.event.head_commit.message, 'CI-Build: skip')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Before adding secrets, protect main and every tag allowed by this environment.

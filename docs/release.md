@@ -52,5 +52,7 @@
    git push origin refs/tags/0.4
    ```
 
+   直接为发版推送到 `main` 的提交，如果不需要另出一个内容相同的 CI 包，可以在最后一个提交的 trailer 中写 `CI-Build: skip`：这次分支推送不构建，也不更新 CI 预发行，tag 推送照常构建正式版。CI 渠道的用户会经由正式版收到这次更新。不能用 GitHub 自带的 `[skip ci]`：它同样会跳过指向该提交的 tag 推送。
+
 2. 在 Releases 打开生成的草稿，核对 `KIRAKIRA-0.4-release.apk`，补充中文说明并点击 **Publish release**。从对应 Actions 产物长期保存同一 APK 的 `mapping.txt`，可用 APK 的 SHA-256 对照 Release 附件和构建产物。重跑会补齐缺失的草稿附件，替换与本次构建不一致的 APK 和 `update.json`，保留说明；替换后以最近一次运行的 `mapping.txt` 为准。
 3. 把 `appVersionName` 改为下一个计划版本，例如 `0.5`，让之后的 CI 包不沿用已发布的版本名。这一步不影响已发布的版本，可以随下一个 PR 合入。
