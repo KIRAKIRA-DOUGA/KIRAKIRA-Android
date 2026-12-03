@@ -152,6 +152,7 @@ app/src/
 │   │       ├── navigation/           # ActivityNavDisplay、转场、预测性返回与播放视口等导航宿主
 │   │       ├── splash/               # 启动揭示动画
 │   │       └── theme/                # Expressive 主题、语义配色与共享投影
+│   ├── assets/                       # 关于页的黄字列表
 │   ├── res/                          # 四种语言字符串、图标、系统配置
 │   ├── keepRules/                    # R8 保留规则
 │   └── AndroidManifest.xml
