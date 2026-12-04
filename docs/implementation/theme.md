@@ -20,9 +20,11 @@
 
 主题偏好由 [ThemeSettingsStore](../../app/src/main/kotlin/moe/kirakira/data/settings/ThemeSettingsStore.kt) 读写，[ThemeViewModel](../../app/src/main/kotlin/moe/kirakira/ui/theme/ThemeViewModel.kt) 把存储结果映射为一个 `AppearanceSettings`（明暗模式、配色、预测性返回、背景纵深），沿宿主一路传给外观页；外观页回传修改后的整份设置，`ThemeViewModel` 只写入变化的字段，各字段沿用原来的偏好键。首次读取在后台进行，读取完成前系统启动屏不退出（见[启动动画](navigation.md#启动动画)）；明暗模式缺失或无效时回退为跟随系统。
 
-### 品牌标题字体
+### 品牌标题与等宽字体
 
 [Type.kt](../../app/src/main/kotlin/moe/kirakira/ui/theme/Type.kt) 在 `BrandTitleFontFamily` 中注册两份随 APK 打包的 Montserrat 正体：SemiBold（600）用于静态页面的顶栏标题和关于页的 `for Android`，Bold（700）用于账号流程的大标题。来源与校验值见 [Montserrat 来源记录](../../third_party/montserrat/README.md)，OFL 许可全文可在应用的[开源组件](../../third_party/aboutlibraries/README.md)页离线查看。
+
+`MonoFontFamily` 注册随 APK 打包的 Paper Mono Regular，用于所有原先使用 `FontFamily.Monospace` 的界面文本。字体文件来自用户提供的 `PaperMono-Regular_freeze-dehint.ttf`。
 
 - 字体只含拉丁字符。中文等字形由系统字体回退显示，不按界面语言切换字体，也不拆分字符串。
 - 全局 `Typography()` 仍是 Material 3 的默认排版。正文、普通控件、用户昵称、视频标题、评论和统计数字不使用品牌字体。

@@ -6,9 +6,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import moe.kirakira.ui.theme.MonoFontFamily
 
 /** Displays a raw username; blank values emit no text or layout. */
 @Composable
@@ -25,7 +25,7 @@ internal fun UsernameText(
         text = "@$username",
         modifier = modifier,
         style = style,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = MonoFontFamily,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = textAlign,
         maxLines = maxLines,

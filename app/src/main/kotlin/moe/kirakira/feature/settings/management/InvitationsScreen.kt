@@ -44,7 +44,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -70,6 +69,7 @@ import moe.kirakira.ui.components.status.ContentUnavailableState
 import moe.kirakira.ui.components.status.ContentUnavailableView
 import moe.kirakira.ui.components.text.AnimatedNumberText
 import moe.kirakira.ui.theme.KIRAKIRATheme
+import moe.kirakira.ui.theme.MonoFontFamily
 
 @Composable
 internal fun InvitationsPage(model: InvitationsViewModel, onBack: () -> Unit, onLogin: () -> Unit) {
@@ -259,7 +259,7 @@ private fun InvitationList(
                             Icon(painterResource(R.drawable.ic_icon_copy), stringResource(R.string.invitation_copy_named, invitation.code), Modifier.size(24.dp))
                         }
                     },
-                    content = { Text(invitation.code, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium) },
+                    content = { Text(invitation.code, fontFamily = MonoFontFamily, style = MaterialTheme.typography.titleMedium) },
                 )
             }
             if (error != null) item {

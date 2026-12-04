@@ -51,7 +51,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -70,6 +69,7 @@ import moe.kirakira.ui.components.selection.SegmentedItemHorizontalPadding
 import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.video.DanmakuColors
 import moe.kirakira.ui.theme.KIRAKIRATheme
+import moe.kirakira.ui.theme.MonoFontFamily
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -206,7 +206,7 @@ internal fun DanmakuStyleContent(
                     Text(
                         "#${style.colorHex}",
                         style = MaterialTheme.typography.labelSmall,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = MonoFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

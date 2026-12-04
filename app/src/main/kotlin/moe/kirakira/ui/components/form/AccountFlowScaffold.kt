@@ -51,7 +51,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -65,6 +64,7 @@ import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.appTopAppBarColors
 import moe.kirakira.ui.theme.BarShadowElevation
 import moe.kirakira.ui.theme.BrandTitleFontFamily
+import moe.kirakira.ui.theme.MonoFontFamily
 
 internal object AccountFlowDefaults {
     val MaxContentWidth = 480.dp
@@ -78,7 +78,7 @@ internal object AccountFlowDefaults {
 
 @Composable
 internal fun accountFlowCodeTextStyle(): TextStyle = MaterialTheme.typography.titleMedium.copy(
-    fontFamily = FontFamily.Monospace,
+    fontFamily = MonoFontFamily,
     letterSpacing = 1.sp,
 )
 
