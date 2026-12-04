@@ -250,6 +250,16 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 - 与滑杆不同，进度来自外部状态，所以首次显示之后的每次变化都走动画；首次显示直接是目标值。
 - 动画值只在指示器的绘制阶段读取，不触发重组。系统关闭动画时直接显示目标值。
 
+### 经典单选框
+
+[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 的几何取自 AppCompat `abc_btn_radio_material_anim`：外径 20dp、2dp 宽的圆环和半径 5dp 的圆点。动画顺序沿用原资源，曲线改用 `MaterialTheme.motionScheme` 的弹簧。绘制分为三层：最底层投影，其上是全透明配色的官方 `RadioButton`，最上层绘制。官方单选框的涟漪不取配色，透明配色不影响水波纹。
+
+- 状态是三个弹簧值：圆环填充（0 为圆环，1 为实心圆）、圆点半径和整体缩放。
+- 选中：圆环按 `fastEffects` 缩到 0.9 倍并填成实心；圆点在实心圆下方换成 1.5 倍大小，随后按 `defaultSpatial` 回弹到 5dp，圆环按 `defaultEffects` 从中心镂空、按 `defaultSpatial` 回弹到原大小，露出两者之间的空隙。
+- 取消：圆环按 `fastEffects` 缩到 0.9 倍，圆点胀到 1.4 倍，几乎填满圆环；随后在不可见的情况下换成实心圆，再从中心镂空并回弹到原大小。
+- 换成实心圆或放大圆点的那一步发生在被完全覆盖的区域，所以没有可见跳变。中途再次切换时从当前值继续；选中中途改回取消、圆点尚未出现时，不再换实心圆，直接从当前填充镂空。
+- 填充用效果弹簧而不用空间弹簧，因为超过端点会让圆环内径变为负值。
+
 ## 页面骨架
 
 ### 毛玻璃应用栏

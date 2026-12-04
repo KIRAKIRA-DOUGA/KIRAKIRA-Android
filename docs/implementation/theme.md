@@ -203,10 +203,11 @@ Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在�
 
 ## 单选框动态阴影
 
-[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 保留官方 `RadioButton`，参数与官方一致，与按钮共用 `materialColorShadow` 的几何与高度插值；它传入 `opacityScale = 0.5f`，把强度降为按钮的一半。
+[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 的投影由 [SelectionShadow](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionShadow.kt) 绘制，与按钮共用 `materialColorShadow` 的几何与高度插值，强度为按钮的一半。投影层与圆环共用缩放动画。
 
 - **投影层依赖一个未公开的尺寸**。居中的 20dp 圆形轮廓对应官方内部的 `RadioButtonTokens.IconSize`，这个 token 没有公开，所以尺寸记录在封装内。**更新 Material 3 时需要核对它。**
 - **差集裁剪只作用于阴影层**。它防止投影染进空心单选框的内部；官方组件的布局、触摸目标、涟漪和绘制不被裁剪。
+- **单选框投影按选中状态淡入淡出**，用 `defaultEffects`，颜色取当前圆环颜色。
 - **整行点击时共用交互源**。每行创建一个 `MutableInteractionSource`，同时传给 `SegmentedListItem` 和 `ShadowRadioButton`，单选框的 `onClick` 为 `null`；按压、悬停或聚焦整行，就会驱动单选框的阴影。`SettingsRadioItem` 已经这样接好。
 
 ## 彩色卡片阴影
