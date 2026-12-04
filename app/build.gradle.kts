@@ -22,7 +22,7 @@ val imageDeliveryBaseUrl = when (providers.gradleProperty("kirakira.imageProvide
     else -> error("kirakira.imageProvider must be cloudflare-prod or cloudflare-stg")
 }
 
-val appVersionName = "0.5"
+val appVersionName = "0.6"
 val distributionVersionCode = providers.gradleProperty("kirakira.distributionVersionCode").map { it.toInt() }
 val ciRunNumber = providers.gradleProperty("kirakira.ciRunNumber").map { it.toInt() }
 val releaseVersionName = providers.gradleProperty("kirakira.releaseVersionName")
