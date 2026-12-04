@@ -84,7 +84,10 @@ internal fun rememberSlidingSelection(selectedIndex: Int?): SlidingSelection {
     LaunchedEffect(motion, target, followingPointer, dragging, settlement, leading, trailing, exitSpec) {
         if (followingPointer) {
             motion.preparePointerVisibility()
-            motion.animateVisibility(visible = true, enterSpec)
+            coroutineScope {
+                launch { motion.animateVisibility(visible = true, enterSpec) }
+                motion.followPointer()
+            }
         } else {
             val releasedPointer = motion.finishPointerFollow()
             if (target == null) {
@@ -115,6 +118,9 @@ internal class SlidingSelection(initialIndex: Int?) {
     private val end = Animatable(start.value, visibilityThreshold = 0.001f)
     private val visibility = Animatable(if (initialIndex != null) 1f else 0f, visibilityThreshold = 0.001f)
     private var pointerPosition by mutableStateOf<Float?>(null)
+
+    /** Whether the edge animations draw the pointer target; until then it is drawn directly. */
+    private var pointerTracked by mutableStateOf(false)
     val visibilityScale: Float
         get() = visibility.value.coerceIn(if (pointerPosition != null) PointerEntryScale else 0f, 1.02f)
     private var dragPosition by mutableFloatStateOf(0f)
@@ -175,11 +181,29 @@ internal class SlidingSelection(initialIndex: Int?) {
         if (visibility.value < PointerEntryScale) visibility.snapTo(PointerEntryScale)
     }
 
+    /**
+     * Draw the pointer-following indicator through the edge animations, so a detent glides into
+     * the next item instead of jumping with the pointer target.
+     */
+    suspend fun followPointer() {
+        pointerPosition?.let { snapTo(it) }
+        pointerTracked = true
+        val followSpec = detentSpring(visibilityThreshold = 0.001f)
+        coroutineScope {
+            snapshotFlow { pointerPosition }.collect { position ->
+                if (position == null) return@collect
+                launch { start.animateTo(position, followSpec) }
+                launch { end.animateTo(position, followSpec) }
+            }
+        }
+    }
+
     suspend fun finishPointerFollow(): Boolean {
         val position = pointerPosition ?: return false
-        // Keep drawing at the last touch position until the settling animation can take over.
+        // Keep drawing where the indicator is until the settling animation can take over.
         preparePointerVisibility()
-        snapTo(position)
+        if (!pointerTracked) snapTo(position)
+        pointerTracked = false
         if (!isFollowingPointer) pointerPosition = null
         return true
     }
@@ -215,7 +239,7 @@ internal class SlidingSelection(initialIndex: Int?) {
     fun bounds(lastIndex: Int, pressProgress: Float, slot: (Float) -> Rect?): Rect? {
         val visibility = visibilityScale
         if (visibility == 0f) return null
-        val pointer = pointerPosition
+        val pointer = pointerPosition?.takeUnless { pointerTracked }
         val startPosition = (pointer ?: start.value).coerceIn(0f, lastIndex.toFloat())
         val endPosition = (pointer ?: end.value).coerceIn(startPosition, lastIndex.toFloat())
         val first = slot(startPosition) ?: return null

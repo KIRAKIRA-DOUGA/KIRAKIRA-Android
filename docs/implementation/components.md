@@ -218,7 +218,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 [Segmented](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/Segmented.kt) 通过 `items` 接收互不相同的选项值，`selected` 由调用方持有，传 `null` 时隐藏指示块。`content` 为每项提供文字和可选的图标，组件负责等宽布局和单选语义。交互参考 [Cerasus Segmented](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Cerasus/blob/03047bcec32cc5007a47440c590d643a2e0db04b/components/Segmented/Segmented.vue)。
 
-- 已有选择时，滑块使用与底栏相同的按压收缩、弹性滑动和拖动吸附（共用 `SlidingSelection`）；空选后拖动跟手时同样逐段吸附。
+- 已有选择时，滑块使用与底栏相同的按压收缩、弹性滑动和拖动吸附（共用 `SlidingSelection`）；空选后拖动跟手时同样逐段吸附。空选跟手也经由两条边缘的弹簧绘制，而不是直接画在手指目标上，否则越过中点时目标一跳，滑块就跟着瞬移。
 - 空选时，按下即在手指处显示滑块并跟手；键盘、无障碍和程序设置则从目标分段的中心展开。
 - 超过横向触摸阈值后才接管手势，选中新分段时只提交一次。接管后手指移出轨道仍继续跟手，松手提交离手指最近的分段；多指介入或手势取消时回到原选择。
 - 轨道直接放在灰色页面上时，通过 `parentContainerColor` 传入页面底色。内阴影画在轨道背景与指示块之间。
