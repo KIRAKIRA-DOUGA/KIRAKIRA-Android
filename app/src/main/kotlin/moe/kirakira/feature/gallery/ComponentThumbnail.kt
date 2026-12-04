@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +47,7 @@ import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.components.selection.ShadowRadioButton
+import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.cardColorShadow
 
@@ -161,8 +161,8 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
             ) {
                 PreviewIcon(R.drawable.ic_icon_palette, tint = colors.onPrimary)
             }
-            GalleryComponent.PROGRESS -> LinearProgressIndicator(
-                progress = { 0.6f },
+            GalleryComponent.PROGRESS -> SmoothLinearProgressIndicator(
+                progress = 0.6f,
                 modifier = Modifier.width(92.dp),
                 trackColor = colors.surface,
             )

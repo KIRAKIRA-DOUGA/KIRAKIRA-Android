@@ -30,7 +30,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,6 +61,7 @@ import moe.kirakira.ui.components.button.pressToRoundButtonShapes
 import moe.kirakira.ui.components.scaffold.FrostedScaffold
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.appTopAppBarColors
+import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.theme.BarShadowElevation
 import moe.kirakira.ui.theme.BrandTitleFontFamily
 import moe.kirakira.ui.theme.MonoFontFamily
@@ -239,8 +239,8 @@ internal fun AccountFlowProgress(currentStep: Int, stepCount: Int, modifier: Mod
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
-        LinearProgressIndicator(
-            progress = { progress },
+        SmoothLinearProgressIndicator(
+            progress = progress,
             modifier = Modifier
                 .weight(1f)
                 .height(4.dp),

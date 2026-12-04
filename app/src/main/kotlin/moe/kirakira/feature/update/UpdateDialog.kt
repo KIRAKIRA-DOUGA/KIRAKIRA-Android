@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import moe.kirakira.data.update.UpdateFailure
 import moe.kirakira.ui.components.button.FlatTextButton
 import moe.kirakira.ui.components.button.ShadowButton
 import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
 /** Release details and the install action; the download keeps running when the dialog is dismissed. */
@@ -65,8 +65,8 @@ internal fun UpdateDialog(
                     )
                 }
                 when (status) {
-                    is UpdateStatus.Downloading -> LinearProgressIndicator(
-                        progress = { status.progress },
+                    is UpdateStatus.Downloading -> SmoothLinearProgressIndicator(
+                        progress = status.progress,
                         modifier = Modifier.fillMaxWidth(),
                     )
 

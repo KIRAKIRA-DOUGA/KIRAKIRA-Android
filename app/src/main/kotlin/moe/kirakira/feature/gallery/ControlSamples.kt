@@ -17,10 +17,8 @@ import androidx.compose.foundation.text.input.byValue
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SuggestionChip
@@ -63,6 +61,8 @@ import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.selection.SmoothSlider
 import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
 import moe.kirakira.ui.components.status.IndeterminateLinearProgressIndicator
+import moe.kirakira.ui.components.status.SmoothCircularProgressIndicator
+import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.theme.ThemeColorDefaults
 
 @Composable
@@ -244,8 +244,8 @@ internal fun ProgressSamples() {
     }
     SampleSection(R.string.component_gallery_variant_determinate) {
         SamplePercent(progress)
-        CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(40.dp))
-        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+        SmoothCircularProgressIndicator(progress = progress, modifier = Modifier.size(40.dp))
+        SmoothLinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
         SampleSlider(
             value = progress,
             onValueChange = { progress = it },

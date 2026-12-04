@@ -243,6 +243,13 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 首次显示、外部状态更新、键盘和无障碍调节不走动画，直接同步。
 
+### 确定进度动画
+
+[SmoothLinearProgressIndicator 与 SmoothCircularProgressIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/status/SmoothProgressIndicators.kt) 包装官方的确定进度指示器，数值改变时滑到新值，不瞬间跳过去。时长与曲线和滑杆的点击动画相同，都取自 [rememberValueChangeAnimationSpec](../../app/src/main/kotlin/moe/kirakira/ui/components/motion/ValueChangeMotion.kt)。
+
+- 与滑杆不同，进度来自外部状态，所以首次显示之后的每次变化都走动画；首次显示直接是目标值。
+- 动画值只在指示器的绘制阶段读取，不触发重组。系统关闭动画时直接显示目标值。
+
 ## 页面骨架
 
 ### 毛玻璃应用栏

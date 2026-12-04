@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +94,7 @@ import moe.kirakira.ui.components.status.ContentUnavailableAction
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
 import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.components.status.messageRes
 import moe.kirakira.ui.components.text.UsernameText
 import moe.kirakira.ui.components.text.dateOnlyText
@@ -393,8 +393,8 @@ private fun HistoryRow(
                         onPainterChange = { zoomSource?.painter = it },
                     )
                     entry.progress?.let { progress ->
-                        LinearProgressIndicator(
-                            progress = { progress },
+                        SmoothLinearProgressIndicator(
+                            progress = progress,
                             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp),
                             drawStopIndicator = {},
                         )
