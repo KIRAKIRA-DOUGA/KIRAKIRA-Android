@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -35,11 +36,15 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import moe.kirakira.ui.components.motion.detentPosition
+import moe.kirakira.ui.components.motion.detentSpring
+import moe.kirakira.ui.components.motion.rememberDetentFeedback
 import moe.kirakira.ui.components.motion.rememberEmphasizedEasing
 import moe.kirakira.ui.components.scaffold.TabIndicatorLeadingEasing
 import moe.kirakira.ui.components.scaffold.TabIndicatorTrailingEasing
 import moe.kirakira.ui.components.scaffold.tabTransitionDurationMillis
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private const val PointerEntryScale = 0.72f
 
@@ -65,6 +70,8 @@ internal suspend fun AwaitPointerEventScope.awaitSlidingSelectionChange(
 @Composable
 internal fun rememberSlidingSelection(selectedIndex: Int?): SlidingSelection {
     val motion = remember { SlidingSelection(selectedIndex) }
+    val detentFeedback = rememberDetentFeedback()
+    SideEffect { motion.onDetent = detentFeedback }
     val emphasized = rememberEmphasizedEasing()
     val leading = remember(emphasized) { Easing { TabIndicatorLeadingEasing.transform(emphasized.transform(it)) } }
     val trailing = remember(emphasized) { Easing { TabIndicatorTrailingEasing.transform(emphasized.transform(it)) } }
@@ -120,20 +127,32 @@ internal class SlidingSelection(initialIndex: Int?) {
     var dragSettlement by mutableStateOf<Int?>(null)
         private set
 
+    var onDetent: () -> Unit = {}
+    private var dragSlot: Int? = null
+
     fun press(position: Float, fromEmptySelection: Boolean = false) {
         pressedPosition = position
         dragSettlement = null
+        dragSlot = null
         isFollowingPointer = fromEmptySelection
         updatePointerPreview(position)
     }
 
     fun updatePointerPreview(position: Float) {
-        if (isFollowingPointer) pointerPosition = position
+        if (isFollowingPointer) pointerPosition = if (isDragging) detent(position) else position
     }
 
     fun dragTo(position: Float) {
-        if (isFollowingPointer) updatePointerPreview(position) else dragPosition = position
         isDragging = true
+        if (isFollowingPointer) updatePointerPreview(position) else dragPosition = detent(position)
+    }
+
+    /** A drag rests in the nearest item and clicks into the next one past the midpoint. */
+    private fun detent(position: Float): Float {
+        val slot = position.roundToInt()
+        if (dragSlot != null && dragSlot != slot) onDetent()
+        dragSlot = slot
+        return detentPosition(position, slot)
     }
 
     fun release(settleIndex: Int?) {
@@ -172,7 +191,7 @@ internal class SlidingSelection(initialIndex: Int?) {
 
     suspend fun animate(target: Float, dragging: Boolean, settle: Boolean, leading: Easing, trailing: Easing) {
         if (dragging) {
-            val followSpec = spring<Float>(dampingRatio = 1f, stiffness = 1600f, visibilityThreshold = 0.001f)
+            val followSpec = detentSpring(visibilityThreshold = 0.001f)
             coroutineScope {
                 snapshotFlow { dragPosition }.collect { position ->
                     launch { start.animateTo(position, followSpec) }

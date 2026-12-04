@@ -2,8 +2,6 @@ package moe.kirakira.ui.components.selection
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.DragInteraction
@@ -41,13 +39,11 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.disabled
@@ -66,6 +62,9 @@ import kotlin.math.sign
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import moe.kirakira.ui.components.motion.detentPosition
+import moe.kirakira.ui.components.motion.detentSpring
+import moe.kirakira.ui.components.motion.rememberDetentFeedback
 import moe.kirakira.ui.components.motion.rememberValueChangeAnimationSpec
 
 /** Animates track presses without interpolating input values or delaying completion callbacks. */
@@ -98,7 +97,7 @@ internal fun SmoothSlider(
     val animationSpec = rememberValueChangeAnimationSpec()
     // The standard scheme settles about as fast as the tap tween without the expressive overshoot.
     val stepSpec = remember { MotionScheme.standard().fastSpatialSpec<Float>() }
-    val haptics = LocalHapticFeedback.current
+    val detentFeedback = rememberDetentFeedback()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val density = LocalDensity.current
     val thumbTrackGap = with(density) { ThumbTrackGap.toPx() }
@@ -107,7 +106,7 @@ internal fun SmoothSlider(
 
     SideEffect {
         motion.rtl = rtl
-        motion.onDetent = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) }
+        motion.onDetent = detentFeedback
         motion.thumbTrackGap = thumbTrackGap
         motion.trackInsideCorner = trackInsideCorner
         motion.trackHeight = trackHeight
@@ -478,12 +477,13 @@ private class SliderClickMotion(
         val finger = fingerValue
         if (!stepDrag || finger == null) return targetValue
         val range = state.trackRange
-        val halfStep = (range.endInclusive - range.start) / (state.steps + 1) / 2f
-        if (halfStep <= 0f) return dragTick
-        // The slot holds the thumb near its tick and lets it stretch only as the finger nears the
-        // midpoint, so crossing releases that tension as a pop into the next slot.
-        val reach = ((finger - dragTick) / halfStep).coerceIn(-1f, 1f)
-        return dragTick + halfStep * DetentStretch * reach * abs(reach)
+        val span = range.endInclusive - range.start
+        if (span <= 0f) return dragTick
+        // Detents work in slot units, where each tick is a whole number.
+        val intervals = state.steps + 1
+        fun slotOf(value: Float) = (value - range.start) / span * intervals
+        val drawn = detentPosition(slotOf(finger), slotOf(dragTick).roundToInt())
+        return range.start + span * drawn / intervals
     }
 
     private fun nearestTick(value: Float): Float {
@@ -560,11 +560,7 @@ private fun SliderState.accessibleValue(target: Float): Float {
         .coerceIn(trackRange)
 }
 
-/** The thumb stretches at most this share of half a step out of its slot. */
-private const val DetentStretch = 0.3f
-
-// Stiff and critically damped: the pop lands in about 100ms and stops in the slot without bouncing.
-private val DetentSpring = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 3800f)
+private val DetentSpring = detentSpring<Float>()
 
 // Compose's mouse slop is 0.125dp against an 18dp touch slop.
 private const val MouseToTouchSlopRatio = 0.125f / 18f
