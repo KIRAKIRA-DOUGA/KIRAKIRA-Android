@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.byValue
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +56,7 @@ import moe.kirakira.ui.components.form.PasswordTextField
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.components.selection.AppChipDefaults
+import moe.kirakira.ui.components.selection.ClassicCheckbox
 import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.selection.SmoothSlider
 import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
@@ -87,12 +87,12 @@ internal fun SwitchSamples() {
 internal fun CheckboxSamples() {
     var checked by rememberSaveable { mutableStateOf(false) }
     SampleRow {
-        Checkbox(
+        ClassicCheckbox(
             checked = checked,
             onCheckedChange = { checked = it },
             modifier = Modifier.semantics { contentDescription = "复选框" },
         )
-        Checkbox(
+        ClassicCheckbox(
             checked = true,
             onCheckedChange = {},
             enabled = false,
@@ -281,7 +281,7 @@ internal fun ConnectedListSamples() {
                                 switched, { switched = it },
                                 modifier = Modifier.semantics { contentDescription = "列表开关" },
                             )
-                            1 -> Checkbox(
+                            1 -> ClassicCheckbox(
                                 checked, { checked = it },
                                 modifier = Modifier.semantics { contentDescription = "列表复选框" },
                             )

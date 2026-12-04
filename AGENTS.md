@@ -32,6 +32,7 @@
 | --- | --- | --- |
 | 按钮、FAB、单选框、彩色卡片、危险操作 | `ShadowButtons`、`ShadowFloatingActionButton`、`FollowButton`、`ShadowRadioButton`、`cardColorShadow`、`ShadowButton(destructive = true)` | [按钮、单选框与阴影](docs/ui-guidelines.md#按钮单选框与阴影) |
 | 带滑动指示块的分段单选 | `Segmented` | 同上 |
+| 复选框 | `ClassicCheckbox` | [复选框](docs/ui-guidelines.md#复选框) |
 | 列表、分组、菜单、对话框、数量标题 | 官方 `ListItem`／`SegmentedListItem`、`ConnectedListGroup`、`ConnectedLazyColumn`、`MenuPopup`（组间用 `MenuDivider`）、`ActionDialog`、`DestructiveActionIcon` | [列表、开关与弹层](docs/ui-guidelines.md#列表开关与弹层) |
 | 账号、认证、资料与隐私表单 | `AccountFlowScaffold`、`FilledTextField`、`PasswordTextField`、`OtpInputField` | [账号表单与保存](docs/ui-guidelines.md#账号表单与保存) |
 | 加载、刷新与错误 | `IndeterminateCircularProgressIndicator`、确定进度用 `SmoothLinearProgressIndicator`／`SmoothCircularProgressIndicator`、`ContentPullToRefresh`、`ContentUnavailableView`、Snackbar（禁止 Toast）；按钮用 `loading` 参数显示进度 | [加载与刷新](docs/ui-guidelines.md#加载与刷新) |

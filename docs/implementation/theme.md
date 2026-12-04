@@ -2,7 +2,7 @@
 
 [实现索引](../implementation.md) · [功能现状](../features.md) · [开发指南](../development.md) · [贡献规范](../../CONTRIBUTING.md)
 
-本文记录配色的生成方式、颜色与语言偏好的保存、弹层背景的选择，以及三类投影（栏面、按钮与单选框、卡片）的绘制方式和取舍。必须遵守的规则见[主题配色约束](../ui-guidelines.md#主题配色约束)和[按钮、单选框与阴影](../ui-guidelines.md#按钮单选框与阴影)。
+本文记录配色的生成方式、颜色与语言偏好的保存、弹层背景的选择，以及三类投影（栏面、按钮与选择控件、卡片）的绘制方式和取舍。必须遵守的规则见[主题配色约束](../ui-guidelines.md#主题配色约束)和[按钮、单选框与阴影](../ui-guidelines.md#按钮单选框与阴影)。
 
 - [主题实现](#主题实现)
 - [配色生成](#配色生成)
@@ -11,7 +11,7 @@
 - [应用语言](#应用语言)
 - [栏面阴影](#栏面阴影)
 - [按钮动态阴影](#按钮动态阴影)
-- [单选框动态阴影](#单选框动态阴影)
+- [单选框与复选框动态阴影](#单选框与复选框动态阴影)
 - [彩色卡片阴影](#彩色卡片阴影)
 
 ## 主题实现
@@ -201,13 +201,14 @@ Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在�
 
 `ContentComposer` 的输入框与发送按钮使用固定高度，每个表面只走一条阴影路径：输入框、禁用的发送按钮和中性色的可用发送按钮走原生阴影，彩色的可用发送按钮走 `materialColorShadow`。禁用时把官方的禁用容器色与主题 `surface` 合成为不透明的灰色，这样滚动内容不会从按钮下面透出来。
 
-## 单选框动态阴影
+## 单选框与复选框动态阴影
 
-[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 的投影由 [SelectionShadow](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionShadow.kt) 绘制，与按钮共用 `materialColorShadow` 的几何与高度插值，强度为按钮的一半。投影层与圆环共用缩放动画。
+[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 与 [ClassicCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ClassicCheckbox.kt) 的投影都由 [SelectionShadow](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionShadow.kt) 绘制，与按钮共用 `materialColorShadow` 的几何与高度插值。两者共用交互高度、`SelectionShadowOpacityScale`（0.5，即按钮强度的一半）和 `clipShadowOutside`，投影层与绘制共用缩放动画。
 
 - **投影层依赖一个未公开的尺寸**。居中的 20dp 圆形轮廓对应官方内部的 `RadioButtonTokens.IconSize`，这个 token 没有公开，所以尺寸记录在封装内。**更新 Material 3 时需要核对它。**
-- **差集裁剪只作用于阴影层**。它防止投影染进空心单选框的内部；官方组件的布局、触摸目标、涟漪和绘制不被裁剪。
+- **差集裁剪只作用于阴影层**。它防止投影染进空心单选框的内部，以及复选框镂空的勾里；官方组件的布局、触摸目标、涟漪和绘制不被裁剪。
 - **单选框投影按选中状态淡入淡出**，用 `defaultEffects`，颜色取当前圆环颜色。
+- **复选框投影跟随方框的绘制**。投影层是居中的 18dp、2dp 圆角方框；透明度乘以方框的填充进度，取消时在勾收拢期间保持，随方框镂空淡出。颜色取当前方框颜色，所以取消后转为中性色投影。
 - **整行点击时共用交互源**。每行创建一个 `MutableInteractionSource`，同时传给 `SegmentedListItem` 和 `ShadowRadioButton`，单选框的 `onClick` 为 `null`；按压、悬停或聚焦整行，就会驱动单选框的阴影。`SettingsRadioItem` 已经这样接好。
 
 ## 彩色卡片阴影

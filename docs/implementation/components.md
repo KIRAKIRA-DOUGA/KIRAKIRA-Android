@@ -250,9 +250,25 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 - 与滑杆不同，进度来自外部状态，所以首次显示之后的每次变化都走动画；首次显示直接是目标值。
 - 动画值只在指示器的绘制阶段读取，不触发重组。系统关闭动画时直接显示目标值。
 
+### 经典复选框
+
+[ClassicCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ClassicCheckbox.kt) 的方框、方孔和勾形取自 AppCompat `abc_btn_check_material_anim` 的动画矢量（Material Components 1.6 之前的 `MaterialCheckBox` 沿用这套资源）。勾改成了圆角描边，动画改为按笔顺写出，曲线改用 `MaterialTheme.motionScheme` 的弹簧：
+
+- 动画状态是四个弹簧值：方框填充、勾的书写进度、勾的收拢程度和整体缩放。绘制只读这些值，不读 `checked`，所以状态切换后、效应运行前的那一帧仍是旧状态的静止帧，不会闪。
+- 选中：方框按 `defaultEffects` 向内填满（方孔收成一点），随后勾按 `defaultSpatial` 写出：从左端沿短边写到底部拐点，再沿长边写到右上端。弹簧回弹时长边沿原方向略微伸出再收回。
+- 取消：勾按 `fastEffects` 收向方框中心，收成半径 1dp 的圆点；之后方框按 `defaultEffects` 从中心镂空，两段在圆点处衔接。
+- 每次真实切换时整体先按 `fastEffects` 缩到 0.9 倍，再按 `defaultSpatial` 回弹。首次显示不播放。
+- 中途再次切换会从当前值继续，不从头播放。取消中途改回选中时，收拢的勾直接长回，不重新书写。
+- 填充、收拢不用空间弹簧，因为超过端点会让方孔或勾的形状反转。
+- 勾沿用原资源 2dp 宽勾形的中线，改为圆头、圆角描边。两端各缩进 1dp 的圆头半径，外沿范围与原勾一致。
+- 勾仍是方框上的镂空，透出下层背景：画布放在离屏图层里，勾用 `BlendMode.Clear` 擦除。颜色随状态立即切换，因为原控件通过状态列表着色。
+- 投影见[单选框与复选框动态阴影](theme.md#单选框与复选框动态阴影)。
+- **交互交给官方 `Checkbox`**：最底层是投影，其上是全透明配色的官方复选框，保留触摸目标、涟漪、焦点环和语义，最上层只负责绘制，做法与 `ShadowRadioButton` 相同。不自建 `toggleable`，因为涟漪颜色随选中状态变化时会重建 indication，进行中的水波纹会被截断。官方在 `isCheckboxStylingFixEnabled` 关闭（默认）时涟漪不取方框色，所以透明配色不影响水波纹；开启这个标志前需要重新处理。
+- 进度只在绘制阶段读取，动画期间不触发重组。
+
 ### 经典单选框
 
-[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 的几何取自 AppCompat `abc_btn_radio_material_anim`：外径 20dp、2dp 宽的圆环和半径 5dp 的圆点。动画顺序沿用原资源，曲线改用 `MaterialTheme.motionScheme` 的弹簧。绘制分为三层：最底层投影，其上是全透明配色的官方 `RadioButton`，最上层绘制。官方单选框的涟漪不取配色，透明配色不影响水波纹。
+[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 的几何取自 AppCompat `abc_btn_radio_material_anim`：外径 20dp、2dp 宽的圆环和半径 5dp 的圆点。动画顺序沿用原资源，曲线改用 `MaterialTheme.motionScheme` 的弹簧。结构与[经典复选框](#经典复选框)相同：最底层投影，其上是全透明配色的官方 `RadioButton`，最上层绘制。官方单选框的涟漪不取配色，透明配色不影响水波纹。
 
 - 状态是三个弹簧值：圆环填充（0 为圆环，1 为实心圆）、圆点半径和整体缩放。
 - 选中：圆环按 `fastEffects` 缩到 0.9 倍并填成实心；圆点在实心圆下方换成 1.5 倍大小，随后按 `defaultSpatial` 回弹到 5dp，圆环按 `defaultEffects` 从中心镂空、按 `defaultSpatial` 回弹到原大小，露出两者之间的空隙。

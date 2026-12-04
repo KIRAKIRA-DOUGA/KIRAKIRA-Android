@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
@@ -46,6 +45,7 @@ import moe.kirakira.ui.components.icon.IconBadge
 import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
+import moe.kirakira.ui.components.selection.ClassicCheckbox
 import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.theme.ThemeColorDefaults
@@ -120,8 +120,8 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
             }
             GalleryComponent.SWITCH -> Switch(checked = true, onCheckedChange = null)
             GalleryComponent.CHECKBOX -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Checkbox(checked = true, onCheckedChange = null)
-                Checkbox(checked = false, onCheckedChange = null)
+                ClassicCheckbox(checked = true, onCheckedChange = null)
+                ClassicCheckbox(checked = false, onCheckedChange = null)
             }
             GalleryComponent.RADIO -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ShadowRadioButton(selected = true, onClick = null)
