@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -63,6 +62,7 @@ import moe.kirakira.ui.components.scaffold.FrostedScaffold
 import moe.kirakira.ui.components.scaffold.PageTopAppBar
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.centeredTopAppBarContent
+import moe.kirakira.ui.components.selection.DraggableSwitch
 import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.selection.SmoothSlider
 import moe.kirakira.ui.theme.ThemeColorDefaults
@@ -299,7 +299,9 @@ internal fun SettingsSwitchItem(
             toggleableState = ToggleableState(checked)
         },
         onClick = { onCheckedChange(!checked) },
-        trailing = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+        trailing = {
+            DraggableSwitch(checked, onCheckedChange = null, enabled = enabled, onDragCheckedChange = onCheckedChange)
+        },
     )
 }
 
@@ -327,7 +329,9 @@ internal fun SettingsMasterSwitchItem(
                 Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(24.dp))
             }
         },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
+        trailingContent = {
+            DraggableSwitch(checked, onCheckedChange = null, enabled = enabled, onDragCheckedChange = onCheckedChange)
+        },
         content = { Text(title, style = MaterialTheme.typography.titleMedium) },
     )
 }

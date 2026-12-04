@@ -50,7 +50,6 @@ import androidx.compose.material3.Scrim
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
@@ -100,6 +99,7 @@ import moe.kirakira.data.settings.PlaybackSettings
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.components.selection.AppChipDefaults
+import moe.kirakira.ui.components.selection.DraggableSwitch
 import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.selection.SmoothSlider
 import moe.kirakira.ui.theme.KIRAKIRATheme
@@ -549,7 +549,7 @@ private fun SpeedSwitch(
             toggleableState = ToggleableState(checked)
         },
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        trailingContent = { DraggableSwitch(checked, onCheckedChange = null, onDragCheckedChange = onChange) },
         content = { Text(stringResource(label)) },
     )
 }

@@ -251,6 +251,16 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 - 与滑杆不同，进度来自外部状态，所以首次显示之后的每次变化都走动画；首次显示直接是目标值。
 - 动画值只在指示器的绘制阶段读取，不触发重组。系统关闭动画时直接显示目标值。
 
+### 可拖动开关
+
+[DraggableSwitch](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/DraggableSwitch.kt) 是自绘的 Material 3 开关，因为官方 `Switch` 不支持拖动（滑块位置由内部的布局节点按 `checked` 决定，无法跟手）。尺寸取官方令牌：轨道 52×32dp、描边 2dp，滑块未选中 16dp、选中或带图标 24dp、按下或拖动时 28dp；颜色仍通过 `SwitchDefaults.colors()` 传入。
+
+- 位置是 0 到 1 的单个进度。滑块中心距两端各 16dp，所以无论尺寸如何都只平移 20dp；轨道、描边、滑块颜色按进度插值，图标颜色过半时切换。进度只在布局和绘制阶段读取，拖动中只在图标颜色切换时重组一次。
+- 超过横向触摸阈值才接管手势，所以整行点击和纵向滚动不受影响。松手时速度超过 400dp/s 按方向落位，否则落在较近的一侧；只有落位与 `checked` 不同时回调一次。按布局方向镜像。
+- 松手后滑块先滑到落位，不等调用方写回（设置项经过 ViewModel 和存储）。动画结束时如果调用方没有接受，滑回实际的 `checked`。拖动中外部改变 `checked` 不打断手指。
+- 点击和语义由 `onCheckedChange` 控制，拖动由 `onDragCheckedChange` 控制，后者默认与前者相同。整行切换的列表项把前者设为 `null`，只保留拖动，避免点击和语义重复。
+- 拖动交互写入同一个交互源，按压和拖动都让滑块放大到 28dp；涟漪画在滑块上，半径 20dp。
+
 ### 经典复选框
 
 [ClassicCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ClassicCheckbox.kt) 的方框、方孔和勾形取自 AppCompat `abc_btn_check_material_anim` 的动画矢量（Material Components 1.6 之前的 `MaterialCheckBox` 沿用这套资源）。勾改成了圆角描边，动画改为按笔顺写出，曲线改用 `MaterialTheme.motionScheme` 的弹簧：

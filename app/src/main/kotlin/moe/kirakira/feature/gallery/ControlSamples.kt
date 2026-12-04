@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
@@ -57,6 +56,7 @@ import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.components.selection.AppChipDefaults
 import moe.kirakira.ui.components.selection.ClassicCheckbox
+import moe.kirakira.ui.components.selection.DraggableSwitch
 import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.selection.SmoothSlider
 import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
@@ -69,12 +69,12 @@ import moe.kirakira.ui.theme.ThemeColorDefaults
 internal fun SwitchSamples() {
     var checked by rememberSaveable { mutableStateOf(false) }
     SampleRow {
-        Switch(
+        DraggableSwitch(
             checked = checked,
             onCheckedChange = { checked = it },
             modifier = Modifier.semantics { contentDescription = "开关" },
         )
-        Switch(
+        DraggableSwitch(
             checked = true,
             onCheckedChange = {},
             enabled = false,
@@ -224,7 +224,7 @@ private fun InputErrorToggle(checked: Boolean, onCheckedChange: (Boolean) -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.component_gallery_show_error), Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null)
+        DraggableSwitch(checked, onCheckedChange = null, onDragCheckedChange = onCheckedChange)
     }
 }
 
@@ -277,7 +277,7 @@ internal fun ConnectedListSamples() {
                     supportingContent = { Text("连接列表说明") },
                     trailingContent = {
                         when (index) {
-                            0 -> Switch(
+                            0 -> DraggableSwitch(
                                 switched, { switched = it },
                                 modifier = Modifier.semantics { contentDescription = "列表开关" },
                             )

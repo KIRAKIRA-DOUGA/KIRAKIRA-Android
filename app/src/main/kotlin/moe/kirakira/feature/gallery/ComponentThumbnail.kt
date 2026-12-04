@@ -21,7 +21,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.components.selection.ClassicCheckbox
+import moe.kirakira.ui.components.selection.DraggableSwitch
 import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.theme.ThemeColorDefaults
@@ -118,7 +118,7 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
                     tint = colors.onSurfaceVariant,
                 )
             }
-            GalleryComponent.SWITCH -> Switch(checked = true, onCheckedChange = null)
+            GalleryComponent.SWITCH -> DraggableSwitch(checked = true, onCheckedChange = null)
             GalleryComponent.CHECKBOX -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ClassicCheckbox(checked = true, onCheckedChange = null)
                 ClassicCheckbox(checked = false, onCheckedChange = null)

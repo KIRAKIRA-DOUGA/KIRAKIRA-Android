@@ -15,7 +15,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +42,7 @@ import moe.kirakira.ui.components.button.ShadowFilledTonalIconButton
 import moe.kirakira.ui.components.button.ShadowFloatingActionButton
 import moe.kirakira.ui.components.button.ShadowToggleButton
 import moe.kirakira.ui.components.button.pressToRoundButtonShapes
+import moe.kirakira.ui.components.selection.DraggableSwitch
 import moe.kirakira.ui.components.selection.Segmented
 
 @Composable
@@ -272,7 +272,7 @@ internal fun SegmentedSample(parentContainerColor: Color, modifier: Modifier = M
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("启用选择组")
-                Switch(checked = enabled, onCheckedChange = { enabled = it })
+                DraggableSwitch(checked = enabled, onCheckedChange = { enabled = it })
             }
             FlatTextButton(onClick = { selected = null }, enabled = selected != null) { Text("清空选择") }
         }

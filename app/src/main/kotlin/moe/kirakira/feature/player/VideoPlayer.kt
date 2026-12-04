@@ -34,7 +34,6 @@ import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -89,6 +88,7 @@ import moe.kirakira.data.settings.PlaybackSettings
 import moe.kirakira.ui.components.icon.AnimatedSlashIcon
 import moe.kirakira.ui.components.icon.SlashIconType
 import moe.kirakira.ui.components.icon.rememberSlashIconProgress
+import moe.kirakira.ui.components.selection.DraggableSwitch
 import moe.kirakira.ui.components.selection.SmoothSlider
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
@@ -505,7 +505,7 @@ internal fun VideoPlayer(
                                         itemVerticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         val danmakuLabel = stringResource(R.string.danmaku_display)
-                                        Switch(
+                                        DraggableSwitch(
                                             checked = danmakuSettings?.enabled == true,
                                             onCheckedChange = { enabled -> controlAction { onDanmakuEnabled(enabled) } },
                                             enabled = active && danmakuSettings != null,

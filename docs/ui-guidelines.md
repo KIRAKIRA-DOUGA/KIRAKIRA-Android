@@ -114,8 +114,11 @@
 
 ### 开关
 
-- 普通开关只通过 Switch 表达开启状态，整行背景和形状不随状态变化。整行点击切换，并提供 `Role.Switch` 与 `toggleableState` 语义；尾部 Switch 的 `onCheckedChange` 为 `null`。
+- 开关统一使用 `DraggableSwitch`，不直接使用官方 `Switch`。它保留 Material 3 的外观、配色参数、触摸目标和语义，滑块还可以用手指横向拖动。
+- 普通开关只通过开关表达开启状态，整行背景和形状不随状态变化。整行点击切换，并提供 `Role.Switch` 与 `toggleableState` 语义；尾部开关的 `onCheckedChange` 为 `null`，同一个回调传给 `onDragCheckedChange`，让滑块仍可拖动。
 - 只有功能总开关（如“显示弹幕”）使用 `checked` 重载保留整行强调样式。
+
+实现见[可拖动开关](implementation/components.md#可拖动开关)。
 
 ### 复选框
 

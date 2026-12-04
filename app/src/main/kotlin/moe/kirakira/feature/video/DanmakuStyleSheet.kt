@@ -26,7 +26,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -64,6 +63,7 @@ import moe.kirakira.data.content.DanmakuStyle
 import moe.kirakira.ui.components.button.FlatTextButton
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
+import moe.kirakira.ui.components.selection.DraggableSwitch
 import moe.kirakira.ui.components.selection.Segmented
 import moe.kirakira.ui.components.selection.SegmentedItemHorizontalPadding
 import moe.kirakira.ui.components.selection.ShadowRadioButton
@@ -227,7 +227,13 @@ internal fun DanmakuStyleContent(
                             toggleableState = ToggleableState(style.enableRainbow)
                         },
                     leadingContent = { CreatorGradientSample() },
-                    trailingContent = { Switch(style.enableRainbow, onCheckedChange = null) },
+                    trailingContent = {
+                        DraggableSwitch(
+                            style.enableRainbow,
+                            onCheckedChange = null,
+                            onDragCheckedChange = { onStyle(style.copy(enableRainbow = it)) },
+                        )
+                    },
                     content = { Text(stringResource(R.string.danmaku_style_rainbow)) },
                 )
             }
