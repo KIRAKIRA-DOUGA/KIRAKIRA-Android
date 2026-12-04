@@ -43,9 +43,13 @@ import kotlin.math.abs
 
 private const val PointerEntryScale = 0.72f
 
-/** Read a single-pointer update. The navigation bar owns its entire touch stream. */
+/**
+ * Read a single-pointer update. The navigation bar owns its entire touch stream.
+ * A press leaves the container vertically to cancel, while a drag keeps following the pointer outside it.
+ */
 internal suspend fun AwaitPointerEventScope.awaitSlidingSelectionChange(
     pointerId: PointerId,
+    dragging: Boolean,
     consumeEvent: Boolean = false,
 ): PointerInputChange? {
     val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -53,7 +57,7 @@ internal suspend fun AwaitPointerEventScope.awaitSlidingSelectionChange(
     val slop = viewConfiguration.touchSlop
     val cancelled = change.isConsumed ||
         event.changes.any { it.id != pointerId && it.pressed } ||
-        change.position.y < -slop || change.position.y > size.height + slop
+        !dragging && (change.position.y < -slop || change.position.y > size.height + slop)
     if (consumeEvent) event.changes.forEach { it.consume() }
     return change.takeUnless { cancelled }
 }

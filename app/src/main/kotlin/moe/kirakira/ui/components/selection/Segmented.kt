@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import moe.kirakira.ui.components.button.rememberButtonShadowElevation
 import moe.kirakira.ui.components.form.textFieldInnerShadow
 import moe.kirakira.ui.components.list.connectedListItemShapes
@@ -119,17 +120,16 @@ fun <T : Any> Segmented(
                 var settlement = selectedIndex
                 try {
                     while (true) {
-                        val change = awaitSlidingSelectionChange(down.id) ?: break
+                        val change = awaitSlidingSelectionChange(down.id, motion.isDragging) ?: break
 
                         if (!change.pressed) {
                             if (motion.isDragging) {
                                 change.consume()
-                                motion.updatePointerPreview(positionAt(change.position.x))
-                                val index = indexAt(change.position.x)
-                                if (index != null && itemBounds[index]?.contains(change.position) == true) {
-                                    settlement = index
-                                    if (index != selectedIndex) latestOnSelectedChange(items[index])
-                                }
+                                val position = positionAt(change.position.x)
+                                motion.updatePointerPreview(position)
+                                val index = position.roundToInt()
+                                settlement = index
+                                if (index != selectedIndex) latestOnSelectedChange(items[index])
                             }
                             break
                         }

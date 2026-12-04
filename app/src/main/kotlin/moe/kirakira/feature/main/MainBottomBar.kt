@@ -120,7 +120,7 @@ internal fun MainBottomBar(
             var settlement: Int? = null
             try {
                 while (true) {
-                    val change = awaitSlidingSelectionChange(down.id, consumeEvent = true) ?: break
+                    val change = awaitSlidingSelectionChange(down.id, motion.isDragging, consumeEvent = true) ?: break
 
                     val position = positionFor(change.position.x)
                     if (motion.isDragging || abs(logicalX(change.position.x) - downX) > viewConfiguration.touchSlop) {
