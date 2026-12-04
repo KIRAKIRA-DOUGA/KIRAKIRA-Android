@@ -116,7 +116,10 @@ internal fun BirthdayDialog(
     val selectedDate = selectedEpochDay?.let(LocalDate::ofEpochDay)
     val activeMin = if (calendar == BirthdayCalendar.CHINESE) minLunarDate else MIN_GREGORIAN_BIRTHDAY
     val canConfirm = selectedDate != null && selectedDate in activeMin..today
-    val dateColors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surface)
+    val dateColors = DatePickerDefaults.colors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        dividerColor = Color.Transparent,
+    )
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
@@ -392,7 +395,7 @@ private fun ChineseLunarBirthdayPicker(
                 },
             )
         }
-        HorizontalDivider()
+        HorizontalDivider(color = Color.Transparent)
         Row(
             modifier = Modifier
                 .fillMaxWidth()

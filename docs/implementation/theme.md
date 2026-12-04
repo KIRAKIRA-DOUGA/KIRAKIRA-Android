@@ -104,7 +104,7 @@ Oklab 的转换采用[原作者公开的公式](https://bottosson.github.io/post
 规则见[列表、开关与弹层](../ui-guidelines.md#列表开关与弹层)：弹层里有连接列表条目时用灰底，否则用 `surface`。实现上有三点需要注意。
 
 - **按内容状态判断**，不读取懒列表的可见条目，也不探测组件树。空分组不算条目；刷新时保留着已有条目则继续用灰底。
-- **日期选择器的内外容器要用同一份配色**。把同一个 `DatePickerDefaults.colors(containerColor = surface)` 同时传给 `DatePickerDialog` 和内部的 `DatePicker`，否则日历、年份选择和输入模式会与外层颜色不一致。
+- **日期选择器的内外容器要用同一份配色**，否则日历、年份选择和输入模式会与外层颜色不一致。公历和农历的标题下方均隐藏分隔线。公历通过官方配色隐藏分隔线，该配色也作用于年份列表底部，保留组件用分隔线处理键盘焦点的逻辑。
 - **第三方组件用它公开的颜色参数**。开源组件页通过 `LibraryDefaults.m3VariantColors(sheetSurface = surface)` 配置详情 Sheet，通过 `libraryColors(dialogBackgroundColor = surface)` 配置许可证对话框。
 
 弹幕样式面板包含“样式页”和“自定义颜色编辑”两个子页，前者用灰底，后者用 `surface`。子页状态提升到 `ModalBottomSheet` 的调用之前，才能在创建弹层时就选对背景。
