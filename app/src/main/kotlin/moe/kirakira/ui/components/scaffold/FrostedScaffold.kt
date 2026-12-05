@@ -73,7 +73,7 @@ private fun Modifier.barHaze(hazeState: HazeState, surface: Color): Modifier {
     val style = remember(surface) {
         HazeBlurStyle {
             backgroundColor(surface)
-            blurRadius(20.dp)
+            blurRadius(16.dp)
             noiseFactor(0f)
             colorEffects(listOf(HazeColorEffect.tint(surface.copy(alpha = 0.8f))))
         }

@@ -26,7 +26,7 @@ private object BackdropButtonDefaults {
     val disabledContentColor = Color.White.copy(alpha = 0.38f)
     val blurStyle = HazeBlurStyle {
         backgroundColor(Color.Transparent)
-        blurRadius(20.dp)
+        blurRadius(12.dp)
         noiseFactor(0f)
         colorEffects(emptyList())
     }
