@@ -10,7 +10,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Slider
@@ -29,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
@@ -36,6 +36,9 @@ import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -52,7 +55,7 @@ import androidx.compose.ui.semantics.requestFocus
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -103,6 +106,7 @@ internal fun SmoothSlider(
     val thumbTrackGap = with(density) { ThumbTrackGap.toPx() }
     val trackInsideCorner = with(density) { TrackInsideCorner.toPx() }
     val trackHeight = with(density) { TrackHeight.roundToPx() }
+    val edgeThumb = rememberGraphicsLayer()
 
     SideEffect {
         motion.rtl = rtl
@@ -156,7 +160,11 @@ internal fun SmoothSlider(
                     if (hidden == null) {
                         drawContent()
                     } else {
+                        // The thumb records itself while the content is drawn, then goes on top of
+                        // the mask, so no track shows through beside a narrowed thumb.
                         clipPath(hidden, ClipOp.Difference) { this@drawWithContent.drawContent() }
+                        val topLeft = motion.edgeThumbTopLeft(size, layoutDirection)
+                        translate(topLeft.x, topLeft.y) { drawLayer(edgeThumb) }
                     }
                 },
             enabled = false,
@@ -164,8 +172,15 @@ internal fun SmoothSlider(
             thumb = {
                 Box(
                     Modifier
-                        .onSizeChanged { size -> motion.resizeThumb(size.width) }
-                        .offset { IntOffset(motion.edge?.thumbShift?.roundToInt() ?: 0, 0) },
+                        .onSizeChanged { size -> motion.resizeThumb(size) }
+                        .drawWithContent {
+                            // Shifted in drawing: a placement-only offset is not always redrawn.
+                            if (motion.edge == null) {
+                                drawContent()
+                            } else {
+                                edgeThumb.record { this@drawWithContent.drawContent() }
+                            }
+                        },
                 ) { thumb(it) }
             },
             track = track,
@@ -266,6 +281,7 @@ private class SliderClickMotion(
 
     private var sliderWidth = 0
     private var displayThumbWidth = 0
+    private var displayThumbHeight = 0
     private var shown = displayState.value
 
     private val position = Animatable(displayState.value)
@@ -389,22 +405,36 @@ private class SliderClickMotion(
         show(shown)
     }
 
-    fun resizeThumb(width: Int) {
-        displayThumbWidth = width
+    fun resizeThumb(size: IntSize) {
+        displayThumbWidth = size.width
+        displayThumbHeight = size.height
         show(shown)
+    }
+
+    /** The shifted thumb's centre from the start of the slider, before mirroring. */
+    private fun edgeThumbCenter(edge: SliderEdge): Float {
+        val trackWidth = sliderWidth - displayThumbWidth
+        val pixel = if (edge.start) edge.thumbShift else trackWidth + edge.thumbShift
+        return displayThumbWidth / 2f + pixel
+    }
+
+    fun edgeThumbTopLeft(size: Size, layoutDirection: LayoutDirection): Offset {
+        val center = edge?.let(::edgeThumbCenter) ?: return Offset.Zero
+        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - center else center
+        return Offset(
+            (x - displayThumbWidth / 2f).roundToInt().toFloat(),
+            ((size.height - displayThumbHeight) / 2f).roundToInt().toFloat(),
+        )
     }
 
     /**
      * The part of the end-step track that the stepped track would leave empty beside the shifted
      * thumb: up to the far side of the thumb gap, ending in the official inside corner. The thumb
-     * itself is kept out of the mask.
+     * is not drawn in the content and goes on top of the mask separately.
      */
     fun edgeTrackMask(size: Size, layoutDirection: LayoutDirection): Path? {
         val edge = edge ?: return null
-        val trackStart = displayThumbWidth / 2f
-        val trackWidth = sliderWidth - displayThumbWidth
-        val pixel = if (edge.start) edge.thumbShift else trackWidth + edge.thumbShift
-        val center = trackStart + pixel
+        val center = edgeThumbCenter(edge)
         val gap = displayThumbWidth / 2f + thumbTrackGap
         val corner = trackInsideCorner
         val top = (size.height - trackHeight) / 2f
@@ -419,12 +449,8 @@ private class SliderClickMotion(
             val to = center - gap
             rect(to - corner, size.width + 1f) to rect(to - corner * 4f, to)
         }
-        val thumbRect = (if (rtl) size.width - center else center).let {
-            Rect(it - displayThumbWidth / 2f, 0f, it + displayThumbWidth / 2f, size.height)
-        }
         val mask = Path().apply { addRect(band) }
         mask.op(mask, Path().apply { addRoundRect(RoundRect(kept, CornerRadius(corner))) }, PathOperation.Difference)
-        mask.op(mask, Path().apply { addRect(thumbRect) }, PathOperation.Difference)
         return mask
     }
 
