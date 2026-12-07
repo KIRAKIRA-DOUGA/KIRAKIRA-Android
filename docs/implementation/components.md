@@ -531,4 +531,5 @@ Box {
 
 - [ComponentCatalog.kt](../../app/src/main/kotlin/moe/kirakira/feature/gallery/ComponentCatalog.kt) 登记组件的稳定 ID、分组和标题；详情页使用 `ComponentDetailRoute`。
 - 详情页的普通选择用 `rememberSaveable`，输入、密码显隐和弹层用 `remember`。“重置”会重建本页的组合及其协程作用域，从而取消模拟加载和 Snackbar 任务。
-- 示例正文是面向开发者的中文，入口、标题和无障碍文案仍然同步四种语言。
+- 示例正文是面向开发者的中文，入口、标题和无障碍文案仍然同步五种语言。
+- “阴影与插画”分组对照视觉基础：高度阴影页列出各级高度、彩色与中性色、不同轮廓、半透明表面的 `knockout` 对比，并用局部覆盖的 `LocalElevationShadow` 实时调节 `ElevationShadowStyle` 的三个旋钮，调好的数值再写回 `Theme.kt` 的默认值；插画 Logo 页集中展示 `ui/components/illustration` 中的全部 Logo，可重播入场动画。新增插画 Logo 时同步加到这一页。

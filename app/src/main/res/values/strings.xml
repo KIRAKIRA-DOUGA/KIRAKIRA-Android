@@ -668,6 +668,16 @@
     <string name="component_gallery_menu">Popup menu</string>
     <string name="component_gallery_sheet">Bottom sheet</string>
     <string name="component_gallery_snackbar">Snackbar</string>
+    <string name="component_gallery_group_visuals">Shadows and illustrations</string>
+    <string name="component_gallery_shadow">Elevation shadows</string>
+    <string name="component_gallery_logo">Illustration logos</string>
+    <string name="component_gallery_variant_elevations">Elevations</string>
+    <string name="component_gallery_variant_shadow_colors">Shadow colors</string>
+    <string name="component_gallery_variant_shapes">Shapes</string>
+    <string name="component_gallery_variant_translucent">Translucent surfaces</string>
+    <string name="component_gallery_variant_inset">Inset shadows</string>
+    <string name="component_gallery_variant_live_tuning">Live tuning</string>
+    <string name="component_gallery_variant_all_logos">All logos</string>
     <string name="component_gallery_variant_styles">Styles</string>
     <string name="component_gallery_variant_icon_and_text">Icon and text</string>
     <string name="component_gallery_variant_icon_only">Icon only</string>

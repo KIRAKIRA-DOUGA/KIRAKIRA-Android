@@ -208,6 +208,8 @@ private fun ComponentExample(
             )
             GalleryComponent.SHEET -> SheetSample { onOpenOverlay(ComponentOverlay.SHEET) }
             GalleryComponent.SNACKBAR -> SnackbarSamples(onFeedback, onSnackbarAction)
+            GalleryComponent.SHADOW -> ShadowSamples()
+            GalleryComponent.LOGO -> LogoSamples()
         }
     }
 }

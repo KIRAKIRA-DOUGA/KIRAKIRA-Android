@@ -41,6 +41,7 @@ import moe.kirakira.ui.components.form.FilledTextFieldContainer
 import moe.kirakira.ui.components.form.FilledTextFieldDefaults
 import moe.kirakira.ui.components.icon.IconBadge
 import moe.kirakira.ui.components.icon.IconBadgeTone
+import moe.kirakira.ui.components.illustration.FavoritesLogo
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.components.selection.ClassicCheckbox
@@ -49,6 +50,7 @@ import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.cardColorShadow
+import moe.kirakira.ui.theme.elevationShadow
 import moe.kirakira.ui.theme.insetShadow
 
 @Composable
@@ -237,6 +239,19 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
                     PreviewIcon(R.drawable.ic_icon_close, tint = colors.inverseOnSurface)
                 }
             }
+            GalleryComponent.SHADOW -> Row(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                listOf(1, 4, 8).forEach { elevation ->
+                    Box(
+                        Modifier.size(28.dp)
+                            .elevationShadow(MaterialTheme.shapes.small, elevation.dp)
+                            .background(colors.surface, MaterialTheme.shapes.small),
+                    )
+                }
+            }
+            GalleryComponent.LOGO -> FavoritesLogo(Modifier.size(72.dp), isActive = false)
         }
     }
 }

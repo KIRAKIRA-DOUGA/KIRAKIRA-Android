@@ -65,7 +65,7 @@ internal fun lerp(start: ShadowTint, stop: ShadowTint, fraction: Float): ShadowT
 
 @Immutable
 internal class ElevationShadowTheme(
-    private val style: ElevationShadowStyle,
+    val style: ElevationShadowStyle,
     private val darkTheme: Boolean,
     private val accent: Color,
 ) {
@@ -114,6 +114,8 @@ internal class ElevationShadowTheme(
     val range: Float get() = style.range
     val offset: Float get() = style.offset
 
+    /** Same theme colours with different knobs, for previews that tune the shadow locally. */
+    fun withStyle(style: ElevationShadowStyle): ElevationShadowTheme = ElevationShadowTheme(style, darkTheme, accent)
 }
 
 private const val LIGHT_NEUTRAL_SHADOW_TONE = 12.0

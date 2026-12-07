@@ -345,7 +345,7 @@ private fun SamplePercent(value: Float) {
 }
 
 @Composable
-private fun SampleSlider(
+internal fun SampleSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,

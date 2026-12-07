@@ -640,6 +640,16 @@
     <string name="component_gallery_menu">Menu bật lên</string>
     <string name="component_gallery_sheet">Trang dưới cùng</string>
     <string name="component_gallery_snackbar">Snackbar</string>
+    <string name="component_gallery_group_visuals">Bóng đổ và hình minh họa</string>
+    <string name="component_gallery_shadow">Bóng đổ theo độ cao</string>
+    <string name="component_gallery_logo">Logo minh họa</string>
+    <string name="component_gallery_variant_elevations">Độ cao</string>
+    <string name="component_gallery_variant_shadow_colors">Màu bóng đổ</string>
+    <string name="component_gallery_variant_shapes">Hình dạng</string>
+    <string name="component_gallery_variant_translucent">Bề mặt bán trong suốt</string>
+    <string name="component_gallery_variant_inset">Bóng đổ bên trong</string>
+    <string name="component_gallery_variant_live_tuning">Điều chỉnh trực tiếp</string>
+    <string name="component_gallery_variant_all_logos">Tất cả logo</string>
     <string name="component_gallery_variant_styles">Kiểu</string>
     <string name="component_gallery_variant_icon_and_text">Biểu tượng và văn bản</string>
     <string name="component_gallery_variant_icon_only">Chỉ biểu tượng</string>

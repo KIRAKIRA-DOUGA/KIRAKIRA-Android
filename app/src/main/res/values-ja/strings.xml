@@ -640,6 +640,16 @@
     <string name="component_gallery_menu">ポップアップメニュー</string>
     <string name="component_gallery_sheet">ボトムシート</string>
     <string name="component_gallery_snackbar">スナックバー</string>
+    <string name="component_gallery_group_visuals">影とイラスト</string>
+    <string name="component_gallery_shadow">高さの影</string>
+    <string name="component_gallery_logo">イラストロゴ</string>
+    <string name="component_gallery_variant_elevations">高さ</string>
+    <string name="component_gallery_variant_shadow_colors">影の色</string>
+    <string name="component_gallery_variant_shapes">形状</string>
+    <string name="component_gallery_variant_translucent">半透明の面</string>
+    <string name="component_gallery_variant_inset">内側の影</string>
+    <string name="component_gallery_variant_live_tuning">リアルタイム調整</string>
+    <string name="component_gallery_variant_all_logos">すべてのロゴ</string>
     <string name="component_gallery_variant_styles">スタイル</string>
     <string name="component_gallery_variant_icon_and_text">アイコンとテキスト</string>
     <string name="component_gallery_variant_icon_only">アイコンのみ</string>

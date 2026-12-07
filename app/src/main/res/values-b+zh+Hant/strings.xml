@@ -640,6 +640,16 @@
     <string name="component_gallery_menu">彈出式選單</string>
     <string name="component_gallery_sheet">底部面板</string>
     <string name="component_gallery_snackbar">Snackbar</string>
+    <string name="component_gallery_group_visuals">陰影與插畫</string>
+    <string name="component_gallery_shadow">高度陰影</string>
+    <string name="component_gallery_logo">插畫 Logo</string>
+    <string name="component_gallery_variant_elevations">高度</string>
+    <string name="component_gallery_variant_shadow_colors">陰影顏色</string>
+    <string name="component_gallery_variant_shapes">形狀</string>
+    <string name="component_gallery_variant_translucent">半透明表面</string>
+    <string name="component_gallery_variant_inset">內陰影</string>
+    <string name="component_gallery_variant_live_tuning">即時調整</string>
+    <string name="component_gallery_variant_all_logos">全部 Logo</string>
     <string name="component_gallery_variant_styles">樣式</string>
     <string name="component_gallery_variant_icon_and_text">圖示和文字</string>
     <string name="component_gallery_variant_icon_only">僅圖示</string>

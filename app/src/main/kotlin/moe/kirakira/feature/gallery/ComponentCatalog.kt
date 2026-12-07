@@ -10,6 +10,7 @@ internal enum class GalleryGroup(@param:StringRes val title: Int) {
     CONTENT(R.string.component_gallery_group_content),
     LISTS(R.string.component_gallery_group_lists),
     OVERLAYS(R.string.component_gallery_group_overlays),
+    VISUALS(R.string.component_gallery_group_visuals),
 }
 
 /** Entry names are stable IDs for navigation and grid state. */
@@ -46,6 +47,9 @@ internal enum class GalleryComponent(val group: GalleryGroup, @param:StringRes v
     MENU(GalleryGroup.OVERLAYS, R.string.component_gallery_menu),
     SHEET(GalleryGroup.OVERLAYS, R.string.component_gallery_sheet),
     SNACKBAR(GalleryGroup.OVERLAYS, R.string.component_gallery_snackbar),
+
+    SHADOW(GalleryGroup.VISUALS, R.string.component_gallery_shadow),
+    LOGO(GalleryGroup.VISUALS, R.string.component_gallery_logo),
 }
 
 internal val galleryComponentsByGroup = GalleryComponent.entries.groupBy { it.group }
