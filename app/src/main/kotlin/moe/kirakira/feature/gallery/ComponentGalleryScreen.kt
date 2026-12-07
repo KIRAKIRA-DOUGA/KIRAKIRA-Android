@@ -1,5 +1,6 @@
 package moe.kirakira.feature.gallery
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -40,7 +42,7 @@ import moe.kirakira.R
 import moe.kirakira.feature.settings.SettingsDefaults
 import moe.kirakira.feature.settings.SettingsScaffold
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
-import moe.kirakira.ui.theme.cardColorShadow
+import moe.kirakira.ui.theme.interactiveCardShadow
 
 @Composable
 internal fun ComponentGalleryScreen(
@@ -106,11 +108,19 @@ private fun ComponentGalleryCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.large
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().cardColorShadow(shape, colors.surface),
+        modifier = modifier.fillMaxWidth().interactiveCardShadow(shape, colors.surface, interactionSource),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = colors.surface),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 0.dp,
+            pressedElevation = 0.dp,
+            focusedElevation = 0.dp,
+            hoveredElevation = 0.dp,
+        ),
+        interactionSource = interactionSource,
     ) {
         ComponentThumbnail(
             component = component,
