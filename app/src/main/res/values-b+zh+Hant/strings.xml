@@ -648,8 +648,9 @@
     <string name="component_gallery_menu">彈出式選單</string>
     <string name="component_gallery_sheet">底部面板</string>
     <string name="component_gallery_snackbar">Snackbar</string>
-    <string name="component_gallery_group_visuals">陰影與插畫</string>
+    <string name="component_gallery_group_visuals">陰影、圖示與插畫</string>
     <string name="component_gallery_shadow">高度陰影</string>
+    <string name="component_gallery_icon">圖示庫</string>
     <string name="component_gallery_logo">插畫 Logo</string>
     <string name="component_gallery_variant_elevations">高度</string>
     <string name="component_gallery_variant_shadow_colors">陰影顏色</string>

@@ -648,8 +648,9 @@
     <string name="component_gallery_menu">ポップアップメニュー</string>
     <string name="component_gallery_sheet">ボトムシート</string>
     <string name="component_gallery_snackbar">スナックバー</string>
-    <string name="component_gallery_group_visuals">影とイラスト</string>
+    <string name="component_gallery_group_visuals">影、アイコン、イラスト</string>
     <string name="component_gallery_shadow">高さの影</string>
+    <string name="component_gallery_icon">アイコン一覧</string>
     <string name="component_gallery_logo">イラストロゴ</string>
     <string name="component_gallery_variant_elevations">高さ</string>
     <string name="component_gallery_variant_shadow_colors">影の色</string>

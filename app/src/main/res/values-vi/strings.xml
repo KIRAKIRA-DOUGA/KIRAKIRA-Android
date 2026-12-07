@@ -648,8 +648,9 @@
     <string name="component_gallery_menu">Menu bật lên</string>
     <string name="component_gallery_sheet">Trang dưới cùng</string>
     <string name="component_gallery_snackbar">Snackbar</string>
-    <string name="component_gallery_group_visuals">Bóng đổ và hình minh họa</string>
+    <string name="component_gallery_group_visuals">Bóng đổ, biểu tượng và hình minh họa</string>
     <string name="component_gallery_shadow">Bóng đổ theo độ cao</string>
+    <string name="component_gallery_icon">Thư viện biểu tượng</string>
     <string name="component_gallery_logo">Logo minh họa</string>
     <string name="component_gallery_variant_elevations">Độ cao</string>
     <string name="component_gallery_variant_shadow_colors">Màu bóng đổ</string>

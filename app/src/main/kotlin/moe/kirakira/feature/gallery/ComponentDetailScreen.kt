@@ -100,50 +100,54 @@ private fun ComponentDetailPage(
         modifier = modifier,
         imePadding = component == GalleryComponent.TEXT_FIELD ||
             component == GalleryComponent.PASSWORD || component == GalleryComponent.OTP ||
-            component == GalleryComponent.COLOR_PICKER,
+            component == GalleryComponent.COLOR_PICKER || component == GalleryComponent.ICON,
         actions = { FlatTextButton(onClick = onReset) { Text(stringResource(R.string.component_gallery_reset)) } },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        StatusBarScrollToTopEffect(listState, enabled = overlay == null)
-        val direction = LocalLayoutDirection.current
-        Box(
-            modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            LazyColumn(
-                modifier = Modifier.widthIn(max = SettingsDefaults.MaxContentWidth).fillMaxSize(),
-                state = listState,
-                contentPadding = PaddingValues(
-                    start = padding.calculateStartPadding(direction) + SettingsDefaults.HorizontalPadding,
-                    end = padding.calculateEndPadding(direction) + SettingsDefaults.HorizontalPadding,
-                    top = padding.calculateTopPadding() + SettingsDefaults.TopPadding,
-                    bottom = padding.calculateBottomPadding() + SettingsDefaults.BottomPadding,
-                ),
+        if (component == GalleryComponent.ICON) {
+            IconLibraryContent(padding = padding, onFeedback = feedback)
+        } else {
+            StatusBarScrollToTopEffect(listState, enabled = overlay == null)
+            val direction = LocalLayoutDirection.current
+            Box(
+                modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                item(key = component.name) {
-                    ComponentExample(
-                        component = component,
-                        overlay = overlay,
-                        option = option,
-                        onOpenOverlay = { overlay = it },
-                        onChooseMenu = {
-                            option = it
-                            overlay = null
-                            feedback("已选择选项 ${it + 1}")
-                        },
-                        onFeedback = feedback,
-                        onSnackbarAction = {
-                            scope.launch {
-                                snackbar.currentSnackbarData?.dismiss()
-                                val result = snackbar.showSnackbar(
-                                    "操作已完成",
-                                    actionLabel = "撤销",
-                                    withDismissAction = true,
-                                )
-                                if (result == SnackbarResult.ActionPerformed) feedback("已撤销")
-                            }
-                        },
-                    )
+                LazyColumn(
+                    modifier = Modifier.widthIn(max = SettingsDefaults.MaxContentWidth).fillMaxSize(),
+                    state = listState,
+                    contentPadding = PaddingValues(
+                        start = padding.calculateStartPadding(direction) + SettingsDefaults.HorizontalPadding,
+                        end = padding.calculateEndPadding(direction) + SettingsDefaults.HorizontalPadding,
+                        top = padding.calculateTopPadding() + SettingsDefaults.TopPadding,
+                        bottom = padding.calculateBottomPadding() + SettingsDefaults.BottomPadding,
+                    ),
+                ) {
+                    item(key = component.name) {
+                        ComponentExample(
+                            component = component,
+                            overlay = overlay,
+                            option = option,
+                            onOpenOverlay = { overlay = it },
+                            onChooseMenu = {
+                                option = it
+                                overlay = null
+                                feedback("已选择选项 ${it + 1}")
+                            },
+                            onFeedback = feedback,
+                            onSnackbarAction = {
+                                scope.launch {
+                                    snackbar.currentSnackbarData?.dismiss()
+                                    val result = snackbar.showSnackbar(
+                                        "操作已完成",
+                                        actionLabel = "撤销",
+                                        withDismissAction = true,
+                                    )
+                                    if (result == SnackbarResult.ActionPerformed) feedback("已撤销")
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -209,6 +213,7 @@ private fun ComponentExample(
             GalleryComponent.SHEET -> SheetSample { onOpenOverlay(ComponentOverlay.SHEET) }
             GalleryComponent.SNACKBAR -> SnackbarSamples(onFeedback, onSnackbarAction)
             GalleryComponent.SHADOW -> ShadowSamples()
+            GalleryComponent.ICON -> Unit
             GalleryComponent.LOGO -> LogoSamples()
         }
     }

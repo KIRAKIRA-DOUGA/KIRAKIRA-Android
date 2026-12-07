@@ -49,6 +49,7 @@ internal enum class GalleryComponent(val group: GalleryGroup, @param:StringRes v
     SNACKBAR(GalleryGroup.OVERLAYS, R.string.component_gallery_snackbar),
 
     SHADOW(GalleryGroup.VISUALS, R.string.component_gallery_shadow),
+    ICON(GalleryGroup.VISUALS, R.string.component_gallery_icon),
     LOGO(GalleryGroup.VISUALS, R.string.component_gallery_logo),
 }
 

@@ -678,8 +678,9 @@
     <string name="component_gallery_menu">Popup menu</string>
     <string name="component_gallery_sheet">Bottom sheet</string>
     <string name="component_gallery_snackbar">Snackbar</string>
-    <string name="component_gallery_group_visuals">Shadows and illustrations</string>
+    <string name="component_gallery_group_visuals">Shadows, icons, and illustrations</string>
     <string name="component_gallery_shadow">Elevation shadows</string>
+    <string name="component_gallery_icon">Icon library</string>
     <string name="component_gallery_logo">Illustration logos</string>
     <string name="component_gallery_variant_elevations">Elevations</string>
     <string name="component_gallery_variant_shadow_colors">Shadow colors</string>

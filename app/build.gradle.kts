@@ -1,5 +1,15 @@
 import com.android.build.api.variant.BuildConfigField
+import java.io.File
 import java.net.URI
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
 
 plugins {
     alias(libs.plugins.aboutlibraries.android)
@@ -119,6 +129,39 @@ androidComponents {
             variant.sources.manifests.addStaticManifestFile("src/updater/AndroidManifest.xml")
         }
     }
+    onVariants { variant ->
+        val generateGalleryIcons = tasks.register(
+            "generate${variant.name.replaceFirstChar(Char::uppercase)}GalleryIcons",
+            GenerateGalleryIconsTask::class.java,
+        ) {
+            drawableFiles.from(
+                fileTree("src/main/res/drawable") {
+                    include("ic_icon_*.xml", "ic_custom_*.xml", "ic_symbol_*.xml")
+                },
+            )
+            kotlinSourceFiles.from(
+                fileTree("src/main/kotlin") {
+                    include("**/*.kt")
+                    exclude("moe/kirakira/feature/gallery/**")
+                },
+            )
+            xmlSourceFiles.from(
+                fileTree("src/main/res") {
+                    include("**/*.xml")
+                },
+                file("src/main/AndroidManifest.xml"),
+                fileTree("src/updater") {
+                    include("**/*.xml")
+                },
+            )
+        }
+        checkNotNull(variant.sources.kotlin) {
+            "Kotlin source directories unavailable for variant ${variant.name}"
+        }.addGeneratedSourceDirectory(
+            generateGalleryIcons,
+            GenerateGalleryIconsTask::outputDir,
+        )
+    }
 }
 
 dependencies {
@@ -198,5 +241,83 @@ aboutLibraries {
         includePlatform = false
         fetchRemoteLicense = false
         fetchRemoteFunding = false
+    }
+}
+
+@CacheableTask
+abstract class GenerateGalleryIconsTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val drawableFiles: ConfigurableFileCollection
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val kotlinSourceFiles: ConfigurableFileCollection
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val xmlSourceFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val available = drawableFiles.files
+            .asSequence()
+            .filter(File::isFile)
+            .mapTo(linkedSetOf()) { it.nameWithoutExtension }
+
+        val referenced = linkedSetOf<String>()
+        kotlinSourceFiles.files
+            .asSequence()
+            .filter(File::isFile)
+            .forEach { file ->
+                val text = file.readText()
+                KotlinIconReferencePattern.findAll(text).forEach { match ->
+                    val name = match.groupValues[1]
+                    if (name.isNotEmpty()) referenced += name
+                }
+            }
+        xmlSourceFiles.files
+            .asSequence()
+            .filter(File::isFile)
+            .forEach { file ->
+                val text = file.readText()
+                XmlIconReferencePattern.findAll(text).forEach { match ->
+                    val name = match.groupValues[1]
+                    if (name.isNotEmpty()) referenced += name
+                }
+            }
+
+        val icons = (referenced intersect available).sorted()
+        val outputFile = outputDir.file("moe/kirakira/feature/gallery/GeneratedGalleryIcons.kt").get().asFile
+        outputFile.parentFile.mkdirs()
+        outputFile.writeText(
+            buildString {
+                appendLine("package moe.kirakira.feature.gallery")
+                appendLine()
+                if (icons.isEmpty()) {
+                    appendLine("internal val GalleryIconResIds: IntArray = intArrayOf()")
+                } else {
+                    appendLine("import moe.kirakira.R")
+                    appendLine()
+                    appendLine("internal val GalleryIconResIds: IntArray = intArrayOf(")
+                    icons.forEach { name ->
+                        appendLine("    R.drawable.$name,")
+                    }
+                    appendLine(")")
+                }
+            },
+        )
+    }
+
+    private companion object {
+        private val KotlinIconReferencePattern = Regex(
+            "\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\])*\"|/\\*[\\s\\S]*?\\*/|//[^\\n]*|\\bR\\.drawable\\.(ic_(?:icon|custom|symbol)_[a-z0-9_]+)\\b",
+        )
+        private val XmlIconReferencePattern = Regex(
+            "<!--[\\s\\S]*?-->|@drawable/(ic_(?:icon|custom|symbol)_[a-z0-9_]+)\\b",
+        )
     }
 }

@@ -251,6 +251,16 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
                     )
                 }
             }
+            GalleryComponent.ICON -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PreviewIcon(R.drawable.ic_icon_home, tint = colors.primary)
+                    PreviewIcon(R.drawable.ic_icon_search, tint = colors.onSurfaceVariant)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PreviewIcon(R.drawable.ic_icon_star, tint = colors.onSurfaceVariant)
+                    PreviewIcon(R.drawable.ic_icon_settings, tint = colors.onSurfaceVariant)
+                }
+            }
             GalleryComponent.LOGO -> FavoritesLogo(Modifier.size(72.dp), isActive = false)
         }
     }
