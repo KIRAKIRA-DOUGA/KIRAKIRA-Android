@@ -32,8 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
-import moe.kirakira.ui.components.form.textFieldInnerShadow
 import moe.kirakira.ui.theme.ThemeColorDefaults
+import moe.kirakira.ui.theme.insetShadow
 
 @Composable
 internal fun QuerySearchBar(
@@ -122,7 +122,7 @@ internal fun SearchFieldContainer(
             Box(
                 Modifier.matchParentSize().then(backgroundModifier)
                     .background(containerColor, shape)
-                    .textFieldInnerShadow(shape),
+                    .insetShadow(shape),
             )
             Box(contentModifier, propagateMinConstraints = true) {
                 inputField(containerColor)

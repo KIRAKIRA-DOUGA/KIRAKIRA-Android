@@ -12,6 +12,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.innerShadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -30,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.shadow.DropShadowPainter
@@ -88,6 +91,18 @@ internal class ElevationShadowTheme(
             keyAlpha = 0.50f * style.intensity * containerColor.alpha,
             haloAlpha = 0.25f * style.intensity * containerColor.alpha,
         )
+    }
+
+    /** Single-layer inset tint; [ShadowTint.haloAlpha] is unused because inset shadows have no halo. */
+    fun insetTint(containerColor: Color): ShadowTint {
+        val neutralContainer = containerColor.isUnspecified ||
+            maxOf(containerColor.red, containerColor.green, containerColor.blue) -
+            minOf(containerColor.red, containerColor.green, containerColor.blue) <= 0.02f
+        return if (neutralContainer) {
+            ShadowTint(neutral.color, (if (darkTheme) 0.12f else 0.06f) * style.intensity, 0f)
+        } else {
+            ShadowTint(containerColor.shadowShade(0.5f).copy(alpha = 1f), 0.16f * style.intensity, 0f)
+        }
     }
 
     fun customTint(color: Color): ShadowTint = ShadowTint(
@@ -497,6 +512,36 @@ internal fun Modifier.materialColorShadow(
         elevation = elevation,
     ),
 )
+
+/** Default depth of inset shadows on input wells, segmented tracks and other recessed containers. */
+internal val InsetShadowDepth = 4.dp
+
+/**
+ * Inset shadow for recessed surfaces, sharing the drop shadows' colour rules and global knobs.
+ *
+ * The shadow falls onto the container itself, so it must be darker than that container: neutral
+ * containers take the theme's neutral shadow, coloured ones their own colour deepened with
+ * [shadowShade]. Depth `d` gives a single layer offset `d·offset` down with a `1.25·d·range` blur,
+ * matching the previous 4dp text-field shadow at the defaults.
+ */
+@Composable
+internal fun Modifier.insetShadow(
+    shape: Shape,
+    containerColor: Color = Color.Unspecified,
+    depth: Dp = InsetShadowDepth,
+): Modifier {
+    val theme = LocalElevationShadow.current
+    val tint = theme.insetTint(containerColor)
+    return innerShadow(shape) {
+        val depthPx = depth.toPx()
+        radius = cssShadowRadius(INSET_SHADOW_BLUR * depthPx * theme.range).coerceAtLeast(0f)
+        offset = Offset(0f, depthPx * theme.offset)
+        color = tint.color
+        alpha = tint.keyAlpha.coerceIn(0f, 1f)
+    }
+}
+
+private const val INSET_SHADOW_BLUR = 1.25f
 
 internal val BarShadowElevation = 4.dp
 

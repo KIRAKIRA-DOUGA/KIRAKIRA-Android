@@ -283,7 +283,7 @@
   | 浅灰或深灰（如灰色隐私页面、播放设置弹层） | `surfaceContainerHigh` |
 
   默认以主题 `surface` 为父背景；控件直接放在其他底色上时，传入实际颜色。
-- **输入框**：普通输入框复用 `FilledTextField`，默认配色、圆角、内阴影和错误过渡由组件提供，不在调用处重复配置。验证码格、主搜索、标签选择器和收起的搜索栏复用同一套底色与内阴影。评论／弹幕编辑器使用自己的容器配色与阴影。
+- **输入框**：普通输入框复用 `FilledTextField`，默认配色、圆角、内阴影和错误过渡由组件提供，不在调用处重复配置。验证码格、主搜索、标签选择器和收起的搜索栏复用同一套底色与内阴影。内阴影统一使用 `insetShadow`，不直接调用 `innerShadow` 或自定阴影颜色；彩色凹陷容器传入 `containerColor`，阴影随容器色压暗。评论／弹幕编辑器使用自己的容器配色与阴影。
 - **Chip**：官方 `FilterChip`、`InputChip`、`AssistChip` 和 `SuggestionChip` 使用无描边的 `CircleShape`。普通态文字为 `onSurface`、图标为 `onSurfaceVariant`；可用且选中时为 `primary` 实底与 `onPrimary` 前景。`FilterChip` 和 `InputChip` 通过 `AppChipDefaults` 取配色，另外两种直接使用各自的官方配色 API。
 - **共享入口**：`ThemeColorDefaults` 提供栏面颜色、普通页面背景、设置页面背景和控件底色。对比度与 HCT 工具是主题生成器的私有实现，不对外使用。
 - **自定义颜色**：草稿只在确认后保存，取消不改变主题。自定义色值与当前生效的色值分开存储，并保存“预设／自定义”的选择状态，不能只凭色值相等判断选中项。

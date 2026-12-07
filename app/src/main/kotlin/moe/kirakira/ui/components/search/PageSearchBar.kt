@@ -98,10 +98,10 @@ import moe.kirakira.ui.adaptive.LocalWindowPane
 import moe.kirakira.ui.adaptive.WindowPane
 import moe.kirakira.ui.adaptive.pageContentWidth
 import moe.kirakira.ui.components.form.dismissKeyboardOnBlankTap
-import moe.kirakira.ui.components.form.textFieldInnerShadow
 import moe.kirakira.ui.components.scaffold.LocalPageBackButtonVisible
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopPauseEffect
 import moe.kirakira.ui.theme.ThemeColorDefaults
+import moe.kirakira.ui.theme.insetShadow
 
 /** Dialog-backed search for pages whose results navigate without a shared media source. */
 @Composable
@@ -174,7 +174,7 @@ internal fun PageSearchBarAnchor(
                         text,
                         state,
                         placeholder,
-                        modifier = Modifier.textFieldInnerShadow(shape),
+                        modifier = Modifier.insetShadow(shape),
                         enabled = enabled,
                     )
                 },
@@ -308,7 +308,7 @@ private fun ExpandedPageSearchInput(progress: () -> Float, content: @Composable 
             Modifier.matchParentSize()
                 .graphicsLayer { alpha = 1f - progress() }
                 .background(containerColor, shape)
-                .textFieldInnerShadow(shape),
+                .insetShadow(shape),
         )
         content()
     }

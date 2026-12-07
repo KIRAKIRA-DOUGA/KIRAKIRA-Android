@@ -25,23 +25,20 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 import moe.kirakira.ui.components.icon.ErrorIcon
 import moe.kirakira.ui.theme.ThemeColorDefaults
+import moe.kirakira.ui.theme.insetShadow
 
 internal object FilledTextFieldDefaults {
     val IndicatorThickness = 2.dp
@@ -57,21 +54,6 @@ internal object FilledTextFieldDefaults {
             unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant,
         )
     }
-}
-
-@Composable
-internal fun Modifier.textFieldInnerShadow(shape: Shape): Modifier {
-    val scheme = MaterialTheme.colorScheme
-    val darkTheme = scheme.surface.luminance() < scheme.onSurface.luminance()
-    return innerShadow(
-        shape = shape,
-        shadow = Shadow(
-            radius = 4.dp,
-            spread = 0.dp,
-            color = scheme.scrim.copy(alpha = if (darkTheme) 0.12f else 0.06f),
-            offset = DpOffset(0.dp, 4.dp),
-        ),
-    )
 }
 
 /** Keep the inset shadow below the official indicator and the editor's foreground content. */
@@ -107,7 +89,7 @@ internal fun FilledTextFieldContainer(
             unfocusedIndicatorLineThickness = 0.dp,
         )
         // innerShadow draws before its content; a separate sibling keeps the opaque background below it.
-        Box(Modifier.matchParentSize().textFieldInnerShadow(shape))
+        Box(Modifier.matchParentSize().insetShadow(shape))
     }
 }
 

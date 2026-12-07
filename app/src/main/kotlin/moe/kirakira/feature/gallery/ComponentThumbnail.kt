@@ -39,7 +39,6 @@ import moe.kirakira.ui.components.button.pressToRoundButtonShapes
 import moe.kirakira.ui.components.button.pressToRoundToggleButtonShapes
 import moe.kirakira.ui.components.form.FilledTextFieldContainer
 import moe.kirakira.ui.components.form.FilledTextFieldDefaults
-import moe.kirakira.ui.components.form.textFieldInnerShadow
 import moe.kirakira.ui.components.icon.IconBadge
 import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.list.ConnectedListGroup
@@ -50,6 +49,7 @@ import moe.kirakira.ui.components.selection.ShadowRadioButton
 import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
 import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.cardColorShadow
+import moe.kirakira.ui.theme.insetShadow
 
 @Composable
 internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier = Modifier) {
@@ -108,7 +108,7 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
             GalleryComponent.SEGMENTED -> Row(
                 modifier = Modifier
                     .background(ThemeColorDefaults.controlContainerColor(cover), shape)
-                    .textFieldInnerShadow(shape),
+                    .insetShadow(shape),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PreviewButton(shape = shape) { PreviewIcon(R.drawable.ic_icon_list) }
@@ -148,7 +148,7 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
                         modifier = Modifier
                             .size(width = 13.dp, height = 28.dp)
                             .background(ThemeColorDefaults.controlContainerColor(cover), cellShape)
-                            .textFieldInnerShadow(cellShape),
+                            .insetShadow(cellShape),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (index < 2) PreviewLine(colors.primary, Modifier.width(4.dp))

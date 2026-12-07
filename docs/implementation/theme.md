@@ -2,7 +2,7 @@
 
 [实现索引](../implementation.md) · [功能现状](../features.md) · [开发指南](../development.md) · [贡献规范](../../CONTRIBUTING.md)
 
-本文记录配色的生成方式、颜色与语言偏好的保存、弹层背景的选择，以及三类投影（栏面、按钮与选择控件、卡片）的绘制方式和取舍。必须遵守的规则见[主题配色约束](../ui-guidelines.md#主题配色约束)和[按钮、单选框与阴影](../ui-guidelines.md#按钮单选框与阴影)。
+本文记录配色的生成方式、颜色与语言偏好的保存、弹层背景的选择，以及三类投影（栏面、按钮与选择控件、卡片）与内阴影的绘制方式和取舍。必须遵守的规则见[主题配色约束](../ui-guidelines.md#主题配色约束)和[按钮、单选框与阴影](../ui-guidelines.md#按钮单选框与阴影)。
 
 - [主题实现](#主题实现)
 - [配色生成](#配色生成)
@@ -13,6 +13,7 @@
 - [按钮动态阴影](#按钮动态阴影)
 - [单选框与复选框动态阴影](#单选框与复选框动态阴影)
 - [彩色卡片阴影](#彩色卡片阴影)
+- [内阴影](#内阴影)
 
 ## 主题实现
 
@@ -221,3 +222,12 @@ Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在�
 - 不设置 `Surface.shadowElevation`、`tonalElevation` 或 `CardDefaults.cardElevation`，每个表面只保留一条投影路径。
 - 带 `animateContentSize()` 的卡片把阴影修饰符放在尺寸动画的**外侧**，阴影才会按动画后的实际尺寸绘制。
 - 容器的留白要容纳外侧的阴影。
+
+## 内阴影
+
+输入框、验证码格、搜索框和分段选择的轨道等凹陷容器统一使用 [ElevationShadow](../../app/src/main/kotlin/moe/kirakira/ui/theme/ElevationShadow.kt) 中的 `insetShadow(shape, containerColor, depth)`，和投影共用 `LocalElevationShadow` 的配色规则与 `ElevationShadowStyle` 的三个旋钮。
+
+- **几何**：单层、无光晕。深度 `d` 默认 4dp，向下偏移 `d·offset`，模糊 `1.25·d·range`（按 CSS 语义换算为 Compose `innerShadow` 的半径）；默认值下与原来 4dp 半径、4dp 偏移的文本框内阴影一致。
+- **配色**：内阴影落在容器自己身上，必须比容器更暗。中性色或未指定 `containerColor` 时取主题中性阴影色，浅色主题 6%、深色主题 12%；彩色容器取自身颜色经 `shadowShade(0.5f)` 压暗、16%。两者都乘以 `intensity`。中性色判断沿用投影的 0.02 阈值。
+- **渲染**：沿用 Compose 的 `innerShadow`（按尺寸缓存的模糊位图），参数在绘制阶段从主题读取。这些容器很少做尺寸动画，位图缓存比逐帧原生绘制更省；绘制顺序的限制见[输入框](components.md#输入框)。
+

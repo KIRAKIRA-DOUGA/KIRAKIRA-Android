@@ -411,7 +411,7 @@ Box {
 
 [FilledTextField](../../app/src/main/kotlin/moe/kirakira/ui/components/form/FilledTextField.kt) 接收 `TextFieldState`，内部是 `BasicTextField(state = …)` 加官方的 `TextFieldDefaults.decorator`。
 
-- **内阴影的绘制顺序**。`FilledTextFieldContainer` 先画官方的背景容器，再由一个同级、同尺寸的空 `Box` 应用 `innerShadow`，最后由外层的官方 `indicatorLine` 画底线。当前 Compose 的 `innerShadow` 先于它后面的内容绘制，所以不能直接挂在不透明的背景容器外层，否则阴影会被背景盖住。
+- **内阴影的绘制顺序**。`FilledTextFieldContainer` 先画官方的背景容器，再由一个同级、同尺寸的空 `Box` 应用共享的 `insetShadow`（内部是 Compose 的 `innerShadow`），最后由外层的官方 `indicatorLine` 画底线。当前 Compose 的 `innerShadow` 先于它后面的内容绘制，所以不能直接挂在不透明的背景容器外层，否则阴影会被背景盖住。
 - **明暗的判断**用当前主题 `surface` 与 `onSurface` 的明度关系，不依赖系统模式，这样应用内手动切换明暗时也正确。
 - **错误**：传入 `errorMessage` 时，组件提供错误图标、supporting text 的过渡和具体的错误语义。只传 `isError` 时回退到项目自己的 `text_field_invalid_input` 字符串，不引用 Compose 的私有资源。
 - **编辑状态的归属**：编辑器持有文字、光标、选区和 IME 组合态，ViewModel 接收字符串并负责校验。[TextFieldEdits](../../app/src/main/kotlin/moe/kirakira/ui/components/form/TextFieldEdits.kt) 的绑定只转发已结束组合的文字变化，不把普通的回显写回编辑器；提交前同步读取当前输入，清空或外部替换才显式更新编辑状态。

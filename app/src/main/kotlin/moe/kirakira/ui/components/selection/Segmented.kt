@@ -46,9 +46,9 @@ import androidx.compose.ui.unit.toSize
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import moe.kirakira.ui.components.button.rememberButtonShadowElevation
-import moe.kirakira.ui.components.form.textFieldInnerShadow
 import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.theme.ThemeColorDefaults
+import moe.kirakira.ui.theme.insetShadow
 import moe.kirakira.ui.theme.materialColorShadow
 
 internal val SegmentedItemHorizontalPadding = 8.dp
@@ -171,7 +171,7 @@ fun <T : Any> Segmented(
         modifier = modifier
             .height(IntrinsicSize.Min)
             .background(ThemeColorDefaults.controlContainerColor(parentContainerColor), shape)
-            .textFieldInnerShadow(shape)
+            .insetShadow(shape)
             .selectableGroup()
             .then(drag)
             .then(shadow)
