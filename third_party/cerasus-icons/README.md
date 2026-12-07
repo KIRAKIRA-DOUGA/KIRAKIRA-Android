@@ -27,7 +27,7 @@
 
 - 应用内小窗使用 `ic_custom_in_app_pip`，以与应用外小窗配对的圆角线框和实心小窗表达窗口层级。
 - 头像裁剪使用 `ic_custom_rotate_right`，将 Cerasus 的 `replay.svg` 水平翻转为顺时针圆角箭头，沿用原 RTL 设置。
-- 主题卡片的月亮来自 `LogoMoon.vue`。搜索和收藏空状态复用 `ic_icon_search` 和 `ic_icon_star`，沿用剪纸样式。
+- 主题卡片的月亮来自 `LogoMoon.vue`。搜索空状态复用 `ic_icon_search`；收藏空状态按 `ic_icon_star` 的正五角星几何（中心、内外半径与尖角曲线比例）在 `FavoritesLogo.kt` 中重建星形，只把尖角圆角从 2.51 缩小到 1.1 个单位，内角保持尖角。两者都沿用剪纸样式。
 
 ## 底栏首页与个人图标
 

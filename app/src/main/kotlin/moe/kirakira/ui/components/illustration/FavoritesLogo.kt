@@ -16,11 +16,11 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
-import moe.kirakira.R
-import moe.kirakira.ui.components.icon.readVectorPathData
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 import moe.kirakira.ui.theme.elevationShadow
 
 /** Cerasus star cut from themed paper, with a folded face and the shared elevation shadow. */
@@ -36,11 +36,7 @@ internal fun FavoritesLogo(modifier: Modifier = Modifier, isActive: Boolean = tr
         )
     }
     val progress = rememberIllustrationEntranceProgress(isActive)
-    val resources = LocalResources.current
-    val star = remember(resources) {
-        val data = readVectorPathData(resources, R.drawable.ic_icon_star).first()
-        PathParser().parsePathString(data).toPath()
-    }
+    val star = remember { favoritesStarPath() }
     val paperShape = remember(star) {
         GenericShape { size, _ ->
             addPath(star)
@@ -78,5 +74,42 @@ internal fun FavoritesLogo(modifier: Modifier = Modifier, isActive: Boolean = tr
             drawPath(star, paperBrush)
             clipPath(star) { drawPath(fold, foldColor) }
         }
+    }
+}
+
+// The Cerasus star (ic_icon_star) is a regular star on a 24-unit grid; its tips round off 2.51 units
+// before each point. The logo keeps that geometry with tighter tips and the same sharp inner corners.
+private val favoritesStarCenter = Offset(12f, 12.514f)
+private const val FAVORITES_STAR_OUTER_RADIUS = 11.1445f
+private const val FAVORITES_STAR_INNER_RADIUS = 5.5726f
+private const val FAVORITES_STAR_TIP_ROUNDING = 1.1f
+
+// Same control-point ratio as the icon's tip curves.
+private const val FAVORITES_STAR_TIP_HANDLE = 0.41f
+
+private fun favoritesStarPath(): Path {
+    val vertices = List(10) { index ->
+        val radius = if (index % 2 == 0) FAVORITES_STAR_OUTER_RADIUS else FAVORITES_STAR_INNER_RADIUS
+        val angle = (-90f + index * 36f) * PI.toFloat() / 180f
+        favoritesStarCenter + Offset(cos(angle), sin(angle)) * radius
+    }
+    fun toward(from: Offset, to: Offset, distance: Float): Offset {
+        val delta = to - from
+        return from + delta * (distance / hypot(delta.x, delta.y))
+    }
+    return Path().apply {
+        vertices.forEachIndexed { index, vertex ->
+            if (index % 2 == 1) {
+                lineTo(vertex.x, vertex.y)
+                return@forEachIndexed
+            }
+            val start = toward(vertex, vertices[(index + 9) % 10], FAVORITES_STAR_TIP_ROUNDING)
+            val end = toward(vertex, vertices[index + 1], FAVORITES_STAR_TIP_ROUNDING)
+            val startHandle = start + (vertex - start) * FAVORITES_STAR_TIP_HANDLE
+            val endHandle = end + (vertex - end) * FAVORITES_STAR_TIP_HANDLE
+            if (index == 0) moveTo(start.x, start.y) else lineTo(start.x, start.y)
+            cubicTo(startHandle.x, startHandle.y, endHandle.x, endHandle.y, end.x, end.y)
+        }
+        close()
     }
 }
