@@ -45,6 +45,7 @@ import moe.kirakira.ui.components.overlay.ActionDialog
 import moe.kirakira.ui.components.text.AnimatedCountLabel
 import moe.kirakira.ui.components.text.AnimatedPageCount
 import moe.kirakira.ui.theme.BarShadowElevation
+import moe.kirakira.ui.theme.elevationShadow
 
 @Composable
 internal fun CommentToolbar(
@@ -72,14 +73,16 @@ internal fun CommentToolbar(
     HorizontalFloatingToolbar(
         expanded = true,
         // Constrain the official 64dp minimum to a compact height that follows font scaling.
-        modifier = modifier.height(toolbarHeight),
+        modifier = modifier
+            .height(toolbarHeight)
+            .elevationShadow(FloatingToolbarDefaults.ContainerShape, BarShadowElevation),
         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
             toolbarContainerColor = MaterialTheme.colorScheme.surface,
             toolbarContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-        expandedShadowElevation = BarShadowElevation,
-        collapsedShadowElevation = BarShadowElevation,
+        expandedShadowElevation = 0.dp,
+        collapsedShadowElevation = 0.dp,
     ) {
         IconButton(onClick = { onPage(currentPage - 1) }, enabled = enabled && currentPage > 1) {
             Icon(

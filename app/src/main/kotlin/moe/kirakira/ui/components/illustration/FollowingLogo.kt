@@ -50,6 +50,8 @@ import moe.kirakira.R
 import moe.kirakira.ui.components.icon.readVectorPathData
 import moe.kirakira.ui.components.icon.vectorPathContours
 import moe.kirakira.ui.theme.KIRAKIRATheme
+import moe.kirakira.ui.theme.elevationShadow
+import moe.kirakira.ui.theme.shadowShade
 import kotlin.math.ceil
 
 /**
@@ -76,6 +78,8 @@ internal fun FollowingLogo(modifier: Modifier = Modifier) {
 @Composable
 private fun FollowingLogoArtwork(layerScale: (Int) -> Float, modifier: Modifier = Modifier) {
     val paperColor = MaterialTheme.colorScheme.primary
+    // Light sheets cast a deepened paper colour onto the paper, never a grey that dulls it.
+    val signalShadowColor = paperColor.shadowShade(0.5f)
     val resources = LocalContext.current.resources
     val signals = remember(resources) {
         readVectorPathData(resources, R.drawable.ic_symbol_wifi_tethering)
@@ -102,7 +106,7 @@ private fun FollowingLogoArtwork(layerScale: (Int) -> Float, modifier: Modifier 
     val paper = remember { FollowingMaterial(Path().apply { addOval(followingKeyline) }) }
     val shadowLayerPaint = remember { Paint() }
     Box(modifier.size(128.dp)) {
-        Canvas(Modifier.size(128.dp).followingElevation(paper.shape, 2f)) {
+        Canvas(Modifier.size(128.dp).followingElevation(paper.shape, 2f, color = paperColor)) {
             followingArtworkScale {
                 drawPath(paper.path, paperColor)
                 clipPath(paper.path) {
@@ -132,7 +136,12 @@ private fun FollowingLogoArtwork(layerScale: (Int) -> Float, modifier: Modifier 
                     transformOrigin = TransformOrigin.Center
                     scaleX = layerScale(index)
                     scaleY = scaleX
-                }.followingElevation(signal.shape, layer.elevation),
+                }.followingElevation(
+                    signal.shape,
+                    layer.elevation,
+                    color = signalShadowColor,
+                    layerScale = { layerScale(index) },
+                ),
             ) {
                 followingArtworkScale {
                     drawPath(signal.path, followingSignalColor)
@@ -156,12 +165,12 @@ private class FollowingMaterial(val path: Path) {
 private inline fun DrawScope.followingArtworkScale(block: DrawScope.() -> Unit) =
     scale(size.width / FOLLOWING_VIEWPORT, size.height / FOLLOWING_VIEWPORT, pivot = Offset.Zero, block)
 
-private fun Modifier.followingElevation(shape: Shape, elevation: Float) = graphicsLayer {
-    this.shape = shape
-    shadowElevation = elevation.dp.toPx()
-    ambientShadowColor = followingShadeColor
-    spotShadowColor = followingShadeColor
-}
+private fun Modifier.followingElevation(
+    shape: Shape,
+    elevation: Float,
+    color: Color,
+    layerScale: () -> Float = { 1f },
+) = elevationShadow(shape, color = color, layerScale = layerScale) { elevation }
 
 /** Sweep every contour along the same light direction, including the concave signal arcs. */
 private fun followingLongShadow(source: Path): Path {

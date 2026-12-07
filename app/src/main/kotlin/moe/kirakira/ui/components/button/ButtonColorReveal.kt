@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -40,7 +39,8 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
 import moe.kirakira.ui.components.status.IndeterminateLinearProgressIndicator
-import moe.kirakira.ui.theme.materialShadowColor
+import moe.kirakira.ui.theme.ElevationShadowTheme
+import moe.kirakira.ui.theme.ShadowTint
 
 private const val REVEAL_DURATION_MILLIS = 600
 
@@ -55,10 +55,10 @@ internal class ButtonColorReveal(initialChecked: Boolean, initialColor: Color, i
     var iconCoordinates by mutableStateOf<LayoutCoordinates?>(null)
     var visualInset by mutableStateOf(IntOffset.Zero)
 
-    fun shadowColor(): Color {
-        val base = materialShadowColor(baseColor)
+    fun shadowTint(theme: ElevationShadowTheme): ShadowTint {
+        val base = theme.tint(baseColor)
         val wave = layers.singleOrNull() ?: return base
-        return lerp(base, materialShadowColor(wave.color), wave.progress.value.coerceIn(0f, 1f))
+        return moe.kirakira.ui.theme.lerp(base, theme.tint(wave.color), wave.progress.value.coerceIn(0f, 1f))
     }
 
     fun shadowOpacity(unchecked: Float = 1f, checked: Float = 1f): Float {

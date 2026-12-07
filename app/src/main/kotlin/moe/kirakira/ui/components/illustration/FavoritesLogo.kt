@@ -21,8 +21,9 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 import moe.kirakira.ui.components.icon.readVectorPathData
+import moe.kirakira.ui.theme.elevationShadow
 
-/** Cerasus star cut from themed paper, with a folded face and native elevation. */
+/** Cerasus star cut from themed paper, with a folded face and the shared elevation shadow. */
 @Composable
 internal fun FavoritesLogo(modifier: Modifier = Modifier, isActive: Boolean = true) {
     val paperColor = MaterialTheme.colorScheme.primary
@@ -64,9 +65,14 @@ internal fun FavoritesLogo(modifier: Modifier = Modifier, isActive: Boolean = tr
                 rotationZ = -72f * (1f - fraction)
                 scaleX = 0.72f + 0.28f * fraction
                 scaleY = scaleX
-                shape = paperShape
-                shadowElevation = 4.dp.toPx()
-            },
+            }
+            .elevationShadow(
+                paperShape,
+                color = paperColor,
+                rotation = { -72f * (1f - progress.value) },
+                layerScale = { 0.72f + 0.28f * progress.value },
+                elevation = { 4f },
+            ),
     ) {
         scale(size.width / 24f, size.height / 24f, pivot = Offset.Zero) {
             drawPath(star, paperBrush)

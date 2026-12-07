@@ -15,13 +15,8 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.addOutline
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import moe.kirakira.ui.theme.materialColorShadow
@@ -47,12 +42,6 @@ internal fun rememberSelectionShadowElevation(enabled: Boolean, interactionSourc
     )
 }
 
-/** Keeps the shadow drawn by later modifiers outside [shape], so hollow or cut-out marks stay clean. */
-internal fun Modifier.clipShadowOutside(shape: Shape): Modifier = drawWithCache {
-    val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
-    onDrawWithContent { clipPath(outline, clipOp = ClipOp.Difference) { this@onDrawWithContent.drawContent() } }
-}
-
 /**
  * Shadow layer beneath a selection control's drawn mark: centered at [size], scaled with the mark,
  * kept outside [shape] and faded by [opacity]. Callers place it first in the control's [Box].
@@ -75,8 +64,14 @@ internal fun BoxScope.SelectionShadow(
                     scaleX = scale()
                     scaleY = scale()
                 }
-                .clipShadowOutside(shape)
-                .materialColorShadow(shape, color, opacityScale = SelectionShadowOpacityScale, opacity = opacity) {
+                .materialColorShadow(
+                    shape,
+                    color,
+                    opacityScale = SelectionShadowOpacityScale,
+                    opacity = opacity,
+                    // Hollow rings and the checkbox cut-out must not show the shadow beneath them.
+                    knockout = true,
+                ) {
                     elevation
                 },
         )

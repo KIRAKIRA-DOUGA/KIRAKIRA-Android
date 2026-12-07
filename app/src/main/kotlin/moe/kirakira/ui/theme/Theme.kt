@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -16,6 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 import com.materialkolor.dynamiccolor.ColorSpec
+
+@Immutable
+data class ElevationShadowStyle(val range: Float = 1f, val offset: Float = 1f, val intensity: Float = 0.9f)
+
+private val DefaultElevationShadowStyle = ElevationShadowStyle()
 
 private val themeShapes = Shapes(
     extraSmall = RoundedCornerShape(2.dp),
@@ -34,6 +40,7 @@ fun KIRAKIRATheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     seedColor: Color = KIRAKIRAPink,
+    shadowStyle: ElevationShadowStyle = DefaultElevationShadowStyle,
     content: @Composable () -> Unit,
 ) {
     val accentColor = if (dynamicColor) systemAccentColor() ?: seedColor else seedColor
@@ -43,6 +50,9 @@ fun KIRAKIRATheme(
     CompositionLocalProvider(
         LocalTonalElevationEnabled provides false,
         LocalThemeSemanticColors provides semanticColors,
+        LocalElevationShadow provides remember(shadowStyle, darkTheme, accentColor) {
+            ElevationShadowTheme(shadowStyle, darkTheme, accentColor)
+        },
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,

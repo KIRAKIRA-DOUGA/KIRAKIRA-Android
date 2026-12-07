@@ -51,7 +51,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -98,6 +97,7 @@ import moe.kirakira.ui.components.button.withEnabledAppearance
 import moe.kirakira.ui.components.form.ObserveTextFieldBinding
 import moe.kirakira.ui.components.form.TextFieldBinding
 import moe.kirakira.ui.theme.KIRAKIRATheme
+import moe.kirakira.ui.theme.elevationShadow
 import moe.kirakira.ui.theme.materialColorShadow
 
 /** The composer applies Scaffold safe-drawing insets internally so its panel can reach the edges. */
@@ -324,13 +324,7 @@ internal fun ContentComposer(
         // Resolve disabled colors against the surface so scrolling content cannot show through.
         val disabledContainerColor = colors.disabledContainerColor.compositeOver(containerColor)
         val sendContainerColor = if (showEnabledAppearance) colors.containerColor else disabledContainerColor
-        val maximumChannel = maxOf(sendContainerColor.red, sendContainerColor.green, sendContainerColor.blue)
-        val minimumChannel = minOf(sendContainerColor.red, sendContainerColor.green, sendContainerColor.blue)
-        val sendShadow = if (showEnabledAppearance && maximumChannel - minimumChannel > 0.02f) {
-            Modifier.materialColorShadow(CircleShape, sendContainerColor) { shadowElevation.value }
-        } else {
-            Modifier.shadow(shadowElevation, CircleShape, clip = false)
-        }
+        val sendShadow = Modifier.materialColorShadow(CircleShape, sendContainerColor) { shadowElevation.value }
         FilledIconButton(
             onClick = {
                 if (enabled && !busy && !sending && field.text.isNotBlank()) {
@@ -371,10 +365,10 @@ internal fun ContentComposer(
                 verticalAlignment = Alignment.Bottom,
             ) {
                 Surface(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).elevationShadow(inputShape, shadowElevation),
                     shape = inputShape,
                     color = containerColor,
-                    shadowElevation = shadowElevation,
+                    shadowElevation = 0.dp,
                 ) {
                     ComposerInputLayout(
                         expansion = expansion,

@@ -201,7 +201,7 @@ private fun InvitationFab(enabled: Boolean, onCreate: () -> Unit) {
     ShadowFloatingActionButton(
         onClick = onCreate,
         enabled = enabled,
-        // Together with Scaffold's 16dp margins, fit the 12dp elevation shadow at the edges.
+        // Together with Scaffold's 16dp margins, keep the elevation shadow clear of the edges.
         modifier = Modifier.padding(end = 2.dp, bottom = 10.dp),
     ) {
         Icon(painterResource(R.drawable.ic_icon_add), stringResource(R.string.invitation_generate))

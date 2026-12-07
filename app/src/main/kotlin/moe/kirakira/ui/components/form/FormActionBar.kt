@@ -12,7 +12,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.dp
 import moe.kirakira.ui.theme.BarShadowElevation
+import moe.kirakira.ui.theme.elevationShadow
 
 /** Fixed form actions. The Scaffold owns measured clearance; its host owns IME avoidance. */
 @Composable
@@ -21,9 +24,9 @@ internal fun FormActionBar(
     content: @Composable () -> Unit,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().elevationShadow(RectangleShape, BarShadowElevation),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = BarShadowElevation,
+        shadowElevation = 0.dp,
     ) {
         Box(
             modifier = Modifier

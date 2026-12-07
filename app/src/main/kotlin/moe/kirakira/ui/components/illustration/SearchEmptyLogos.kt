@@ -32,6 +32,7 @@ import kotlin.math.sin
 import moe.kirakira.R
 import moe.kirakira.ui.components.icon.readVectorPathData
 import moe.kirakira.ui.theme.KIRAKIRATheme
+import moe.kirakira.ui.theme.elevationShadow
 
 private val searchPaperFrameColor = Color(0xFF616161)
 private val searchPaperLensColor = Color(0xFFEEEEEE)
@@ -52,6 +53,7 @@ internal fun SearchHistoryEmptyLogo(modifier: Modifier = Modifier, isActive: Boo
             path = handle,
             face = colors.frame,
             elevation = 2f,
+            shadowColor = colors.frame,
         )
         HistorySearchLogo(
             modifier = Modifier.graphicsLayer {
@@ -74,7 +76,7 @@ internal fun SearchVideosEmptyLogo(modifier: Modifier = Modifier, isActive: Bool
     val upperColor = lerp(filmColor, Color.Black, 0.08f)
     val frame = remember { videoFilmPath() }
     Box(modifier.size(128.dp)) {
-        SearchPaperLayer(frame, filmColor) {
+        SearchPaperLayer(frame, filmColor, shadowColor = filmColor) {
             drawRect(upperColor, videoFilmBounds.topLeft, Size(videoFilmBounds.width, videoFilmBounds.height / 2f))
         }
         SweepingSearchPaperMagnifier(isActive)
@@ -109,18 +111,21 @@ private fun SweepingSearchPaperMagnifier(isActive: Boolean) {
             translationY = (-8).dp.toPx() * sweep
         },
         elevation = 2f,
+        layerScale = { 0.85f },
     ) {
         drawCircle(searchPaperLensColor, 16.2f, videoSearchLensCenter)
     }
 }
 
-/** Draws one paper silhouette with native elevation. */
+/** Draws one paper silhouette; coloured paper casts its own colour, unspecified uses the neutral shadow. */
 @Composable
 private fun SearchPaperLayer(
     path: Path,
     face: Color,
     modifier: Modifier = Modifier,
     elevation: Float = 4f,
+    shadowColor: Color = Color.Unspecified,
+    layerScale: () -> Float = { 1f },
     decoration: DrawScope.() -> Unit = {},
 ) {
     val shape = remember(path) {
@@ -129,10 +134,11 @@ private fun SearchPaperLayer(
             transform(Matrix().apply { scale(size.width / 128f, size.height / 128f) })
         }
     }
-    Canvas(modifier.size(128.dp).graphicsLayer {
-        this.shape = shape
-        shadowElevation = elevation.dp.toPx()
-    }) {
+    Canvas(
+        modifier
+            .size(128.dp)
+            .elevationShadow(shape, color = shadowColor, layerScale = layerScale, elevation = { elevation }),
+    ) {
         scale(size.width / 128f, size.height / 128f, pivot = Offset.Zero) {
             drawPath(path, face)
             clipPath(path) { decoration() }

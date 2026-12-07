@@ -2,6 +2,7 @@ package moe.kirakira.feature.settings.appearance
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
+import moe.kirakira.ui.theme.interactiveCardShadow
 
 /** Equal-height cards for one lazy-list row, including empty cells in the last row. */
 @Composable
@@ -81,21 +84,25 @@ internal fun ThemeOptionCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
         onClick = onClick,
-        modifier = modifier.semantics(mergeDescendants = true) {
-            role = Role.RadioButton
-            this.selected = selected
-            contentDescription = description
-        },
+        modifier = modifier
+            .interactiveCardShadow(MaterialTheme.shapes.large, colors.containerColor, interactionSource)
+            .semantics(mergeDescendants = true) {
+                role = Role.RadioButton
+                this.selected = selected
+                contentDescription = description
+            },
         shape = MaterialTheme.shapes.large,
         colors = colors,
         elevation = CardDefaults.cardElevation(
-            defaultElevation = 1.dp,
-            pressedElevation = 8.dp,
-            focusedElevation = 4.dp,
-            hoveredElevation = 4.dp,
+            defaultElevation = 0.dp,
+            pressedElevation = 0.dp,
+            focusedElevation = 0.dp,
+            hoveredElevation = 0.dp,
         ),
+        interactionSource = interactionSource,
         content = content,
     )
 }

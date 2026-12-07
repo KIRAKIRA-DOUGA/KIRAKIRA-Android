@@ -45,6 +45,7 @@ import moe.kirakira.ui.components.scaffold.PagerTabRow
 import moe.kirakira.ui.components.scaffold.rememberTabChangeHandler
 import moe.kirakira.ui.components.scaffold.smoothScrollToTop
 import moe.kirakira.ui.theme.KIRAKIRATheme
+import moe.kirakira.ui.theme.elevationShadow
 
 private const val KAOMOJI_COLUMNS = 4
 
@@ -83,10 +84,13 @@ internal fun KaomojiPicker(
         onCategory(categoryIds[pagerState.currentPage])
     }
     Surface(
-        modifier = modifier,
+        modifier = modifier.elevationShadow(
+            RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius),
+            4.dp,
+        ),
         shape = RoundedCornerShape(topStart = cornerRadius, topEnd = cornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shadowElevation = 4.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(Modifier.fillMaxSize()) {
             PagerTabRow(

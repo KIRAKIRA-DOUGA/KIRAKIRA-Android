@@ -80,9 +80,9 @@ internal fun Modifier.contentDescriptionWhenEnabled(enabled: Boolean, descriptio
 
 ### 下拉刷新
 
-[ContentPullToRefresh](../../app/src/main/kotlin/moe/kirakira/ui/components/status/ContentPullToRefresh.kt) 保留官方 `PullToRefreshBox` 的状态、手势与阈值，通过 `PullToRefreshDefaults.IndicatorBox` 绘制白色圆形容器。来源、许可与改动见 [Android 刷新指示器说明](../../third_party/android-refresh/README.md)。
+[ContentPullToRefresh](../../app/src/main/kotlin/moe/kirakira/ui/components/status/ContentPullToRefresh.kt) 保留官方 `PullToRefreshBox` 的状态、手势与阈值；白色圆形容器复制 material3 1.5.0 的 `IndicatorBox` 几何与位移，但把阴影换成共享的 `elevationShadow`。来源、许可与改动见 [Android 刷新指示器说明](../../third_party/android-refresh/README.md)。
 
-- **阴影只由官方容器承载**。外层不能再加阴影 Modifier，否则容器隐藏之后顶部还会残留一个圆形阴影。
+- **阴影只由本地容器承载**。外层不能再加阴影 Modifier，否则容器隐藏之后顶部还会残留一个圆形阴影；容器的位移图层只保留 `translationY`，形状裁剪与阴影都由后续 Modifier 分开处理。
 - **拉动阶段**按 [Material 2 Android swipe-to-refresh](https://m2.material.io/design/platform-guidance/android-swipe-to-refresh.html) 和 AndroidX Material `PullRefreshIndicator` 的算法：圆弧随拉动逐步增长，超过阈值后用有上限的非线性张力减缓旋转，而不是在阈值处填满整圈。
 - **圆弧与箭头先画进同一个离屏层**，合成后再统一应用透明度；否则两者交叠的地方颜色会变深。
 - **刷新结束时**在官方状态回到隐藏位置之前保留旋转图形，用回收距离驱动整个指示器缩小淡出，退场时不会重新出现拉动箭头。退场层使用 `CompositingStrategy.ModulateAlpha`，避免透明度低于 1 时自动创建离屏缓冲，把已经位移的容器或外侧阴影裁掉。
@@ -178,7 +178,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 选择按钮阴影
 
-[ShadowToggleButton](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ShadowToggleButton.kt) 封装官方 `ToggleButton`，用于独立的选择按钮。可选的 `icon` 和末尾的 `content` 插槽都会收到**当前绘制分支**的 `checked`：随状态变化的内容应读取这个参数，前景才能跟着对应的分支过渡。原生 elevation 设为 `null`，投影规则见[按钮动态阴影](theme.md#按钮动态阴影)。
+[ShadowToggleButton](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ShadowToggleButton.kt) 封装官方 `ToggleButton`，用于独立的选择按钮。可选的 `icon` 和末尾的 `content` 插槽都会收到**当前绘制分支**的 `checked`：随状态变化的内容应读取这个参数，前景才能跟着对应的分支过渡。官方 elevation 设为 `null`，投影规则见[按钮动态阴影](theme.md#按钮动态阴影)。
 
 `FollowButton` 基于它实现。它用 `visualChecked` 在禁用期间保留原来的视觉选择，恢复可用后再同步；无障碍的选中语义始终使用实际的关注状态。`shadowWhenChecked = false` 让已关注状态的投影淡出。
 
@@ -291,7 +291,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 毛玻璃应用栏
 
-[FrostedScaffold](../../app/src/main/kotlin/moe/kirakira/ui/components/scaffold/FrostedScaffold.kt) 为普通页面创建独立的 `HazeState`：用 `hazeSource` 采样内容，单独绘制顶部背景，再绘制透明的官方顶栏。文字和图标不参与模糊。背景的形状、alpha 与原生阴影如何承载，见[栏面阴影](theme.md#栏面阴影)。
+[FrostedScaffold](../../app/src/main/kotlin/moe/kirakira/ui/components/scaffold/FrostedScaffold.kt) 为普通页面创建独立的 `HazeState`：用 `hazeSource` 采样内容，单独绘制顶部背景，再绘制透明的官方顶栏。文字和图标不参与模糊。背景的形状、alpha 与阴影如何承载，见[栏面阴影](theme.md#栏面阴影)。
 
 - `frostedBarBackground` 的可选参数 `hazeState` 让自定义布局显式复用同一套背景样式；`shadowElevation` 默认为 0，普通顶栏、视频页的顶部共享背景和胶囊底栏显式传入 `BarShadowElevation`。
 - `FrostedScaffold.topBarShadowElevation` 供 `AccountFlowScaffold` 按正文的滚动位置调整顶栏高度。
@@ -479,6 +479,12 @@ Box {
 | `FollowingLogo` | “关注”标签页的占位 | 复用底栏关注图标的路径 |
 
 这些图形是参照 Material Design 1 产品图标的纸层、光向与层次原则做的应用设计，不是 Google 官方的产品图标。
+
+**纸层投影**都走共享的 `elevationShadow`，按“阴影只能压暗它落到的面”选色：
+
+- 落在页面背景上的彩色纸层投自身颜色：`FavoritesLogo` 的星形、`FollowingLogo` 的圆形纸、历史时钟的表盘、放大镜手柄和视频胶片。
+- 落在另一层彩色纸上的部件投那层纸压暗后的颜色：`FollowingLogo` 的信号弧取纸色压暗 50%，历史箭头取边框色压暗 45%（比表盘的 24% 更深）；“压暗”都用 `shadowShade` 降低 HCT tone、保留色相与彩度，不混入黑色。浅色部件投灰色会把彩纸弄脏，投自身的亮色则会在深色纸上发光。
+- 中性色部件用主题中性阴影：`SettingsSearchLogo` 近灰的齿轮、视频搜索的灰色放大镜。齿轮上的强调色圆盘投齿轮色压暗 50% 的阴影，浅色主题下齿轮比圆盘深，投强调色会变成一圈亮边。
 
 **入场动画**由 [IllustrationEntrance](../../app/src/main/kotlin/moe/kirakira/ui/components/illustration/IllustrationEntrance.kt) 统一提供：
 

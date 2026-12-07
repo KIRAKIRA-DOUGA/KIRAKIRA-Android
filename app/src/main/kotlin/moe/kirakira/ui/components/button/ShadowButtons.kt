@@ -54,10 +54,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import moe.kirakira.ui.theme.ElevationShadowTheme
+import moe.kirakira.ui.theme.ShadowTint
 import moe.kirakira.ui.theme.materialColorShadow
-import moe.kirakira.ui.theme.materialShadowColor
 
-// At 8dp the ambient layer extends 10dp (radius) + 4dp (spread) + 6dp (offset) below the button.
+// At 8dp the key layer extends about 14dp (converted blur radius) + 6dp (offset) below the button.
 internal val ButtonShadowBottomPadding = 20.dp
 
 /**
@@ -265,7 +266,7 @@ internal fun Modifier.buttonShadow(
     interactionSource: MutableInteractionSource,
     floating: Boolean = false,
     opacity: () -> Float = { 1f },
-    tint: () -> Color = { materialShadowColor(containerColor) },
+    tint: (ElevationShadowTheme) -> ShadowTint = { it.tint(containerColor) },
     showShadow: Boolean = enabled,
 ): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()

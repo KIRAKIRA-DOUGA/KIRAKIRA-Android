@@ -452,7 +452,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 - 面板顶部两角的圆角半径来自共享的 [windowCornerRadius](../../app/src/main/kotlin/moe/kirakira/ui/adaptive/WindowCornerRadius.kt)，与预测性返回使用同一算法和回退值，读取规则见 [Android 转场适配边界](../../third_party/android-motion/README.md#公开-api-适配边界)。
 - 面板等 IME 收起之后才显示；背景铺到窗口底部，安全区放进面板内容里，不重复处理导航栏或 IME 的 Insets。
 - 面板打开期间，外层的视频 Pager 停用手势分页并换成空的嵌套滚动连接，分类 Pager 的越界滑动不会带动视频的标签页（见[输入区与颜文字面板](content.md#输入区与颜文字面板)）。面板是否关闭取决于视频 Pager 的 `currentPage` 是否变化。
-- 高度过渡使用 `clip = false`，面板上沿和圆角外侧的原生投影才不会被裁掉。
+- 高度过渡使用 `clip = false`，面板上沿和圆角外侧的投影才不会被裁掉。
 
 ### 最近使用
 

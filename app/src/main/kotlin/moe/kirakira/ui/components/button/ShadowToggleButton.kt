@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
-import moe.kirakira.ui.theme.materialShadowColor
 
 /**
  * Official toggle button with a shared animated outline for its surface and project shadow.
@@ -83,8 +82,8 @@ internal fun ShadowToggleButton(
                 interactive,
                 source,
                 opacity = { reveal.shadowOpacity(checked = if (shadowWhenChecked) 1f else 0f) },
-                tint = {
-                    if (shadowWhenChecked) reveal.shadowColor() else materialShadowColor(colors.containerColor)
+                tint = { theme ->
+                    if (shadowWhenChecked) reveal.shadowTint(theme) else theme.tint(colors.containerColor)
                 },
                 showShadow = showEnabledAppearance,
             ).buttonColorReveal(outline, reveal),

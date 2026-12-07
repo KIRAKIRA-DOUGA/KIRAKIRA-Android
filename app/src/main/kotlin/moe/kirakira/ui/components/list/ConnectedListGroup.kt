@@ -8,10 +8,11 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import moe.kirakira.ui.theme.elevationShadow
 
-internal val ConnectedListShadowElevation = 1.dp
+internal val ConnectedListShadowElevation = 2.dp
 
 @Composable
 fun ConnectedListGroup(
@@ -21,8 +22,10 @@ fun ConnectedListGroup(
 ) {
     val shape = connectedListItemShapes(0, 1).shape
     Column(
-        modifier = modifier.fillMaxWidth()
-            .shadow(ConnectedListShadowElevation, shape, clip = clipContent),
+        modifier = modifier
+            .fillMaxWidth()
+            .elevationShadow(shape, ConnectedListShadowElevation)
+            .then(if (clipContent) Modifier.clip(shape) else Modifier),
     ) {
         content()
     }

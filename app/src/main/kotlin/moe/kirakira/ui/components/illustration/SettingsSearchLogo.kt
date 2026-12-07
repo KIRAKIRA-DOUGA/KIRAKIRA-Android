@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
+import moe.kirakira.ui.theme.elevationShadow
+import moe.kirakira.ui.theme.shadowShade
 
 /** Cerasus LogoSettings: one opposing quarter-turn on entry. */
 @Composable
@@ -53,11 +55,16 @@ internal fun SettingsSearchLogo(isActive: Boolean, modifier: Modifier = Modifier
     }
     Box(modifier.size(128.dp), contentAlignment = Alignment.Center) {
         Canvas(
-            Modifier.size(128.dp).graphicsLayer {
-                rotationZ = -90f * (1f - progress.value)
-                shape = gearShape
-                shadowElevation = 4.dp.toPx()
-            },
+            Modifier
+                .size(128.dp)
+                .graphicsLayer {
+                    rotationZ = -90f * (1f - progress.value)
+                }
+                .elevationShadow(
+                    gearShape,
+                    rotation = { -90f * (1f - progress.value) },
+                    elevation = { 4f },
+                ),
         ) {
             scale(size.width / 512f, size.height / 512f, pivot = Offset.Zero) {
                 drawPath(gear, gearColor)
@@ -70,10 +77,8 @@ internal fun SettingsSearchLogo(isActive: Boolean, modifier: Modifier = Modifier
             }
         }
         Canvas(
-            Modifier.size(64.dp).graphicsLayer {
-                shape = CircleShape
-                shadowElevation = 2.dp.toPx()
-            },
+            // The disc rests on the gear, so its shadow deepens the gear rather than glowing in accent.
+            Modifier.size(64.dp).elevationShadow(CircleShape, color = gearColor.shadowShade(0.5f)) { 2f },
         ) {
             scale(size.width / 256f, size.height / 256f, pivot = Offset.Zero) {
                 rotate(90f * (1f - progress.value), pivot = Offset(128f, 128f)) {

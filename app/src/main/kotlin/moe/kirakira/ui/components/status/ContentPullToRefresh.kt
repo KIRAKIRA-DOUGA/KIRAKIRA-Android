@@ -5,6 +5,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -26,12 +28,14 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -44,6 +48,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.LocalDensity
@@ -52,6 +57,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import moe.kirakira.ui.theme.elevationShadow
 
 /** Pixels [ContentPullToRefresh] currently shifts its content down; 0 at rest. */
 val LocalPullRefreshContentOffset = staticCompositionLocalOf<() -> Float> { { 0f } }
@@ -96,7 +102,7 @@ internal fun ContentPullToRefresh(
         enabled = enabled,
         modifier = modifier,
         indicator = {
-            PullToRefreshDefaults.IndicatorBox(
+            RefreshIndicatorBox(
                 state = state,
                 isRefreshing = showRefreshing,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = indicatorTopPadding).graphicsLayer {
@@ -141,6 +147,53 @@ internal fun ContentPullToRefresh(
         },
     )
 }
+
+
+@Composable
+private fun RefreshIndicatorBox(
+    state: PullToRefreshState,
+    isRefreshing: Boolean,
+    modifier: Modifier = Modifier,
+    maxDistance: Dp = PullToRefreshDefaults.IndicatorMaxDistance,
+    shape: Shape = PullToRefreshDefaults.indicatorShape,
+    containerColor: Color = Color.Unspecified,
+    elevation: Dp = PullToRefreshDefaults.Elevation,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .size(RefreshIndicatorContainerSize)
+            .drawWithContent {
+                clipRect(
+                    top = 0f,
+                    left = -Float.MAX_VALUE,
+                    right = Float.MAX_VALUE,
+                    bottom = Float.MAX_VALUE,
+                ) {
+                    this@drawWithContent.drawContent()
+                }
+            }
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                layout(placeable.width, placeable.height) {
+                    placeable.placeWithLayer(0, 0) {
+                        translationY = state.distanceFraction * maxDistance.roundToPx() - size.height
+                    }
+                }
+            }
+            .elevationShadow(
+                shape,
+                opacity = { if (state.distanceFraction > 0f || isRefreshing) 1f else 0f },
+                elevation = { elevation.value },
+            )
+            .clip(shape)
+            .background(containerColor),
+        contentAlignment = Alignment.Center,
+        content = content,
+    )
+}
+
+private val RefreshIndicatorContainerSize = 40.dp
 
 /** Slides content down with a pull-to-refresh drag without re-laying out per frame. */
 private fun Modifier.pullContentOffset(offset: () -> Float): Modifier = this

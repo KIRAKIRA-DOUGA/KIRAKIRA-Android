@@ -126,22 +126,37 @@ Oklab 的转换采用[原作者公开的公式](https://bottosson.github.io/post
 
 ## 栏面阴影
 
-[ThemeShadows](../../app/src/main/kotlin/moe/kirakira/ui/theme/ThemeShadows.kt) 的 `barSurfaceLayer(shape, alpha, shadowElevation)` 用官方 `graphicsLayer` 统一承载栏面的形状、透明度与原生投影。阴影的配色和强度交给平台的光照模型，不手动映射模糊、扩张或不透明度。
+[ElevationShadow](../../app/src/main/kotlin/moe/kirakira/ui/theme/ElevationShadow.kt) 统一绘制所有高度投影。`barSurfaceLayer(shape, alpha, shadowElevation)` 先用 `elevationShadow` 在背景图层外绘制阴影，再把形状与 alpha 交给负责裁剪的 `graphicsLayer`；阴影不再来自平台 elevation，窗口主题也不调整 `ambientShadowAlpha`／`spotShadowAlpha`。alpha 只作为阴影透明度参与计算，不再必须与 elevation 同属一个原生图层。
 
-### 为什么 alpha 必须和 elevation 在同一图层
+阴影默认画完整的模糊形状，由不透明表面自己盖住内部：表面的抗锯齿边缘直接叠在阴影上，过渡平滑。不能用 `clipPath` 的差集裁掉内部——Android 的路径裁剪没有抗锯齿，圆角和圆形边缘会出现锯齿状的毛边。`setShadowLayer` 的原始绘制用透明色，只留下阴影这一遍，不会在表面边缘下多出一圈实心填充。只有半透明表面（alpha 小于 1 的 `barSurfaceLayer`、空心的单选框和复选框）传 `knockout = true`：阴影先画进一个按模糊范围限定尺寸的离屏层，再用抗锯齿的 `DstOut` 填充擦掉轮廓内部，表面就不会透出自己的阴影。离屏层有额外开销，不透明表面不要开启。
 
-原生的 [Outline.alpha](https://developer.android.com/reference/android/graphics/Outline#setAlpha(float)) 描述轮廓内内容的不透明程度，[绘制实现](https://android.googlesource.com/platform/frameworks/base/+/android-11.0.0_r1/libs/hwui/pipeline/skia/ReorderBarrierDrawables.cpp#208)据此选择阴影路径。如果只降低背景颜色的 alpha，而承载阴影的图层 alpha 仍为 1，平台会按不透明遮挡面来优化阴影，半透明的栏面就会透出阴影的内缘。
+投影只有垂直方向，不模拟光照方向。高度 `e`（dp）固定拆成主层与光晕层，`ElevationShadowStyle` 的 `range`（R）、`offset`（O）、`intensity`（I）是全局调节量，默认都是 1；唯一调参入口是 [Theme.kt](../../app/src/main/kotlin/moe/kirakira/ui/theme/Theme.kt) 中的 `DefaultElevationShadowStyle`：
 
-所以半透明栏面把 alpha 设在承载 elevation 的那个背景图层上，由 Compose 同步到原生轮廓；背景颜色本身保持不透明。文字、图标、选中背景和指示器作为独立的前景绘制，不随背景变淡。
+| 层 | 水平偏移 | 垂直偏移 | 模糊 |
+| --- | --- | --- | --- |
+| 主层 | 0 | 0.75·e·O | 2·e·R |
+| 光晕层 | 0 | 0 | 1.5·e·R |
+
+模糊采用 CSS box-shadow 语义（σ 为模糊值的一半），再换算为 Android `BlurMaskFilter`／`Paint.setShadowLayer` 使用的半径 `(σ − 0.5) / 0.57735`；结果不大于约 0.01px 或高度不大于 0 时跳过该层。API 28+ 直接复用同一个 `android.graphics.Paint` 调 `setShadowLayer` 绘制矩形、圆角矩形或路径；API 27 走 `DropShadowPainter`，主层与光晕层各只缓存最近一次的轮廓与参数，尺寸动画不会让缓存增长。Compose 的 `Shadow.radius` 会原样传给 `BlurMaskFilter`，所以两条路径使用同一个换算后的半径，sigma 一致。位于旋转或缩放图层内时，偏移按反向旋转补偿、偏移和模糊除以图层缩放，阴影在屏幕上保持竖直下落和真实尺寸。
+
+配色与强度先乘 I，再乘容器透明度和调用处的 opacity／opacityScale：
+
+| 表面 | 颜色 | 主层 | 光晕层 |
+| --- | --- | --- | --- |
+| 彩色容器（RGB 最大与最小通道之差大于 0.02） | 容器 RGB | 50% | 25% |
+| 中性色，浅色主题 | 强调色色相的 HCT tone 12（彩度上限 36） | 12% | 5% |
+| 中性色，深色主题 | 强调色色相的 HCT tone 2（彩度上限 36） | 40% | 20% |
+
+中性色阈值沿用 0.02。这套几何取 Cerasus 卡片阴影的“带强调色的中性色加光晕”，并参考 iOS 的大半径、低存在感软阴影。浅色主题不沿用 Cerasus 的浅灰（`#B3B3B3`）：浅灰比深色或彩色的底面更亮，落在插画、封面或深色控件上会变成一圈发灰的亮边，所以改用强调色色相的深色调，并把透明度降到在白底上与 Cerasus 接近的深浅。阴影只要求比落点更暗，不必是黑色：在 HCT 里只降低明度、保留色相，比混入黑色更干净；深色主题取 tone 2，仍暗于深色表面。落在彩色纸面上的阴影用 `shadowShade(depth)` 按比例降低该颜色的 tone，同样保留色相与彩度。`elevationShadow` 使用主题中性色；`materialColorShadow` 按容器自动选择彩色或中性色，调用处也可以提供自定义 `ShadowTint`。
 
 ### 各系统版本的背景
 
 | 系统版本 | `frostedBarBackground` 的做法 |
 | --- | --- |
-| Android 8.1–11 | 不透明的主题 `surface`，把 0.9 的 alpha 与 elevation 放在同一个背景图层 |
+| Android 8.1–11 | 不透明的主题 `surface`，背景图层 alpha 为 0.9，阴影透明度同步为 0.9 |
 | Android 12+ | 背景图层 alpha 为 1；先显式画一层不透明的 `surface`，再叠加 Haze 的模糊 |
 
-Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在效果实际绘制时才生效，采样源或坐标未就绪时效果会被跳过。只靠它的话，首帧和转场淡入期间原生投影下面没有实际填充。`FrostedScaffold` 的普通顶栏把带 elevation 的不透明底层与裁剪在栏面内的 Haze 分开绘制，阴影才能投到正文上。
+Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在效果实际绘制时才生效，采样源或坐标未就绪时效果会被跳过。只靠它的话，首帧和转场淡入期间阴影下面没有实际填充。`FrostedScaffold` 的普通顶栏把不透明底层与裁剪在栏面内的 Haze 分开绘制，阴影才能投到正文上。
 
 ### 谁来承载阴影
 
@@ -151,10 +166,10 @@ Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在�
 | 认证与账号安全流程的顶栏 | `AccountFlowScaffold` 持有正文的滚动状态，按是否在顶部向 `FrostedScaffold.topBarShadowElevation` 传入对应高度 |
 | 宽窗口侧栏 | 显式传入更高的 elevation，背景不透明 |
 | 视频页 | 一个共享背景涵盖播放器占位区域与 Tab，下沿跟随两者高度之和；Tab 上缘不单独投影，播放器本身独立绘制 |
-| 资料页 | 原生图层承载封面、资料区与 Tab 共用的不透明顶部背景，下沿跟随 Tab 的实测位置；这样 Tab 上缘的投影不会落到同一表面的资料区上 |
-| 连接列表 | 容器的 `shadow`，或懒列表宿主的 `GraphicsLayer.shadowElevation` |
-| 评论／弹幕输入框 | `Surface.shadowElevation` |
-| 下拉刷新 | 只由官方的 `IndicatorBox` 容器承载，外层不重复投影 |
+| 资料页 | 封面、资料区与 Tab 共用的不透明顶部背景，下沿跟随 Tab 的实测位置；这样 Tab 上缘的投影不会落到同一表面的资料区上 |
+| 连接列表 | 普通分组用 `elevationShadow`；懒列表宿主按可见分组直接调用 `drawElevationShadow` |
+| 评论／弹幕输入框 | `Surface.shadowElevation` 固定为 0，外侧用同形状的 `elevationShadow` |
+| 下拉刷新 | 本地复制的指示器容器用 `elevationShadow`，外层不重复投影 |
 
 阴影高度不保存，也不经主题、ViewModel 或导航传递。
 
@@ -162,22 +177,9 @@ Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在�
 
 ### 双层投影
 
-双层投影由 [MaterialColorShadow](../../app/src/main/kotlin/moe/kirakira/ui/theme/MaterialColorShadow.kt) 通过官方的 `ShadowContext` 与 `DropShadowPainter` 绘制，在最低支持版本上也能画出彩色投影。它由 Compose 绘制，不使用 Android 的平台光照模型，也不保证与浏览器逐像素一致。
+按钮、选择控件、彩色卡片与其他表面共用 [ElevationShadow](../../app/src/main/kotlin/moe/kirakira/ui/theme/ElevationShadow.kt) 的主层／光晕层几何，见[栏面阴影](#栏面阴影)。高度仍按界面上给出的 dp 直接插值：主层垂直偏移为 `0.75·e`、模糊为 `2·e`，光晕层无偏移、模糊为 `1.5·e`；没有扩张，也不按 Material Web 的高度等级分段。
 
-几何参数来自 Google 的 [Material Web 双层 elevation 实现](https://github.com/material-components/material-web/blob/main/elevation/internal/_elevation.scss)，高度映射来自官方 [elevation tokens](https://github.com/material-components/material-web/blob/main/tokens/versions/v0_192/_md-sys-elevation.scss)。下表按“垂直偏移／模糊／扩张”列出各级取值，水平偏移为零：
-
-| Level | 高度 | 环境层 | 主层 |
-| --- | --- | --- | --- |
-| 0 | 0dp | 0／0／0 | 0／0／0 |
-| 1 | 1dp | 1／3／1 | 1／2／0 |
-| 2 | 3dp | 2／6／2 | 1／2／0 |
-| 3 | 6dp | 4／8／3 | 1／3／0 |
-| 4 | 8dp | 6／10／4 | 2／3／0 |
-| 5 | 12dp | 8／12／6 | 4／4／0 |
-
-项目使用的交互高度（见[界面规范](../ui-guidelines.md#按钮单选框与阴影)）以及动画的中间值，在相邻的官方高度之间线性插值。
-
-**强度是相对官方的显式例外**：彩色投影的环境层／主层不透明度固定为 25%／50%，交互状态只改变范围，不改变不透明度。RGB 最大与最小通道之差不大于 0.02 的颜色视为中性色，改用黑色投影和更低的 7.5%／15%，以减轻白色、灰色按钮和连接缝隙处的黑灰感。两类都乘以容器的透明度。
+彩色投影的主层／光晕层不透明度固定为 50%／25%，交互状态只改变范围，不改变不透明度。RGB 最大与最小通道之差不大于 0.02 的颜色视为中性色，改用主题中性投影（浅色为强调色色相的 tone 12，主层／光晕层 12%／5%；深色为同色相的 tone 2，40%／20%），以减轻白色、灰色按钮和连接缝隙处的黑灰感。两类都乘以 `ElevationShadowStyle.intensity`、容器透明度和调用处的透明度。
 
 ### 封装
 
@@ -192,28 +194,28 @@ Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在�
 
 ### 两个容易出错的地方
 
-- **轮廓缓存**。投影在 `drawWithCache` 中读取动画形状当前的 `Outline`，封装成固定轮廓后再交给阴影缓存。不能把“内部轮廓会变、但对象身份不变”的动画 `Shape` 直接当缓存键，否则按压或选中形变之后，阴影会继续用旧的圆角。
-- **颜色过渡**。切换按钮在两种状态之间渐变阴影时，先把两个端点各自映射为实际的彩色或黑色中性投影，再对颜色与透明度插值。如果先插值颜色再判断是否中性，会在中性色阈值处出现强度跳变。投影颜色通过绘制阶段的 `ColorFilter` 着色，颜色或透明度变化时不重建阴影位图。
+- **轮廓解析**。阴影修饰符在每次绘制时读取动画形状当前的 `Outline`，按压或选中形变之后不会继续使用旧圆角。API 27 的阴影缓存只接收复制后的固定轮廓；不能把“内部轮廓会变、但对象身份不变”的动画 `Shape` 直接当缓存键。
+- **颜色过渡**。切换按钮在两种状态之间渐变阴影时，先把两个端点各自映射为实际的彩色或中性 `ShadowTint`，再对颜色与两层透明度插值。如果先插值颜色再判断是否中性，会在中性色阈值处出现强度跳变。API 28+ 逐层直接设置带透明度的阴影颜色；API 27 通过绘制阶段的 `ColorFilter` 着色，颜色或透明度变化时不重建阴影位图。
 
 关注按钮在“关注”和“已关注”之间保留同一个投影节点，按遮罩的扩散进度淡入淡出，被反向打断时沿用当前进度，不瞬间添加或移除投影。
 
 ### 发送按钮
 
-`ContentComposer` 的输入框与发送按钮使用固定高度，每个表面只走一条阴影路径：输入框、禁用的发送按钮和中性色的可用发送按钮走原生阴影，彩色的可用发送按钮走 `materialColorShadow`。禁用时把官方的禁用容器色与主题 `surface` 合成为不透明的灰色，这样滚动内容不会从按钮下面透出来。
+`ContentComposer` 的输入框与发送按钮使用固定高度，每个表面只走一条阴影路径：输入框使用同形状的 `elevationShadow`，发送按钮始终使用 `materialColorShadow`，由共享的中性色检测区分彩色、灰色和禁用状态。禁用时把官方的禁用容器色与主题 `surface` 合成为不透明的灰色，这样滚动内容不会从按钮下面透出来。
 
 ## 单选框与复选框动态阴影
 
-[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 与 [ClassicCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ClassicCheckbox.kt) 的投影都由 [SelectionShadow](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionShadow.kt) 绘制，与按钮共用 `materialColorShadow` 的几何与高度插值。两者共用交互高度、`SelectionShadowOpacityScale`（0.5，即按钮强度的一半）和 `clipShadowOutside`，投影层与绘制共用缩放动画。
+[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 与 [ClassicCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ClassicCheckbox.kt) 的投影都由 [SelectionShadow](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionShadow.kt) 绘制，与按钮共用 `materialColorShadow` 的几何与高度插值。两者共用交互高度和 `SelectionShadowOpacityScale`（0.5，即按钮强度的一半），投影层与绘制共用缩放动画；两者都开启 `knockout`，由共享渲染器擦掉轮廓内部，空心区域不会透出投影，也不再叠加单独的裁剪修饰符。
 
 - **投影层依赖一个未公开的尺寸**。居中的 20dp 圆形轮廓对应官方内部的 `RadioButtonTokens.IconSize`，这个 token 没有公开，所以尺寸记录在封装内。**更新 Material 3 时需要核对它。**
-- **差集裁剪只作用于阴影层**。它防止投影染进空心单选框的内部，以及复选框镂空的勾里；官方组件的布局、触摸目标、涟漪和绘制不被裁剪。
+- **擦除只作用于阴影层**。`knockout` 防止投影染进空心单选框的内部，以及复选框镂空的勾里；官方组件的布局、触摸目标、涟漪和绘制不被裁剪。
 - **单选框投影按选中状态淡入淡出**，用 `defaultEffects`，颜色取当前圆环颜色。
 - **复选框投影跟随方框的绘制**。投影层是居中的 18dp、2dp 圆角方框；透明度乘以方框的填充进度，取消时在勾收拢期间保持，随方框镂空淡出。颜色取当前方框颜色，所以取消后转为中性色投影。
 - **整行点击时共用交互源**。每行创建一个 `MutableInteractionSource`，同时传给 `SegmentedListItem` 和 `ShadowRadioButton`，单选框的 `onClick` 为 `null`；按压、悬停或聚焦整行，就会驱动单选框的阴影。`SettingsRadioItem` 已经这样接好。
 
 ## 彩色卡片阴影
 
-设置页的顶部特色卡片使用 [MaterialColorShadow](../../app/src/main/kotlin/moe/kirakira/ui/theme/MaterialColorShadow.kt) 中的 `cardColorShadow`，几何与强度和按钮相同，高度固定。卡片自身没有交互状态，所以不接入交互源；容器色随安全状态或主题变化时，阴影读取当前的实际颜色。
+设置页的顶部特色卡片使用 [ElevationShadow](../../app/src/main/kotlin/moe/kirakira/ui/theme/ElevationShadow.kt) 中的 `cardColorShadow`，几何与强度和按钮相同，高度固定。卡片自身没有交互状态，所以不接入交互源；容器色随安全状态或主题变化时，阴影读取当前的实际颜色。
 
 - 把同一个 `MaterialTheme.shapes.large` 传给 `Surface` 和 `cardColorShadow`。
 - 不设置 `Surface.shadowElevation`、`tonalElevation` 或 `CardDefaults.cardElevation`，每个表面只保留一条投影路径。

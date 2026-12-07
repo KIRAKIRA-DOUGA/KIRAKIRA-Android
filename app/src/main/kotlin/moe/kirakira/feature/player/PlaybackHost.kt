@@ -65,6 +65,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
@@ -116,6 +117,7 @@ import moe.kirakira.ui.navigation.NavigationPageTransform
 import moe.kirakira.ui.navigation.PlaybackViewportState
 import moe.kirakira.ui.navigation.VideoBackPreview
 import moe.kirakira.ui.navigation.VideoZoomPush
+import moe.kirakira.ui.theme.elevationShadow
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 import androidx.compose.ui.geometry.Rect as RectF
@@ -702,6 +704,58 @@ internal fun PlaybackHost(
             return lerp(cardOffset, miniOffset, mini) - viewportFrame().topLeft
         }
 
+
+        fun frameShape(): Shape {
+            val card = cardProgress.value
+            val mini = miniProgress()
+            if (card == 1f && mini == 0f) {
+                // Settled on the page: the frame is the window itself, so there is no outline to
+                // clip or shade. The window radius it lands on is the display's own corners.
+                return RectangleShape
+            }
+            val sourceRadius = origin?.shape?.topStart?.toPx(origin.bounds.size, density) ?: 0f
+            val baseRadius = sourceRadius * (1f - card) * (1f - mini) + with(density) { 8.dp.toPx() } * mini
+            val windowWeight = if (pip || videoPageCovered) 0f else card * (1f - mini)
+            fun radius(windowRadius: Float) = (baseRadius + windowRadius * windowWeight).coerceAtLeast(0f)
+            return AbsoluteRoundedCornerShape(
+                topLeft = radius(windowCorners.topLeft),
+                topRight = radius(windowCorners.topRight),
+                bottomRight = radius(windowCorners.bottomRight),
+                bottomLeft = radius(windowCorners.bottomLeft),
+            )
+        }
+
+        fun frameElevation(): Float {
+            val card = cardProgress.value
+            val mini = miniProgress()
+            if (pip || (card == 1f && mini == 0f)) return 0f
+            // Lift away from the source, then land flush at either end of the card transition.
+            val lift = if (card > 0f && card < 1f && hasCardBounds()) 4f * card * (1f - card) else 0f
+            return 8f * (lift + (1f - lift) * mini.coerceIn(0f, 1f))
+        }
+
+        fun frameAlpha(): Float {
+            var alpha = when {
+                !viewportVisible() -> 0f
+                // Fades along its path only once the card has scrolled away or was never found;
+                // a card rebuilt for a frame keeps the flight opaque toward where it was seen.
+                // Leaving the page dissolves through [returnPresence].
+                returningToCard && !sourceLeft && origin != null && liveCardBounds() == null &&
+                    !viewportState.cards.awaitingCardLayout(origin) ->
+                    cardProgress.value.coerceIn(0f, 1f)
+                origin == null || viewportState.cards.painter(origin) == null -> cardProgress.value.coerceIn(
+                    0f,
+                    1f,
+                )
+
+                else -> 1f
+            }
+            if (coveredMini && miniTarget) alpha *= miniNavigationAlpha
+            return alpha * returnPresence.value
+        }
+
+        fun closeLayerScale(): Float = if (miniTarget) closeScale.value else 1f
+
         val dragMaxX by rememberUpdatedState(maxX)
         val dragMaxY by rememberUpdatedState(maxY)
         Box(
@@ -721,52 +775,22 @@ internal fun PlaybackHost(
                     layout(child.width, child.height) { child.place(0, 0) }
                 }
                 .graphicsLayer {
-                    val scale = if (miniTarget) closeScale.value else 1f
+                    val scale = closeLayerScale()
                     transformOrigin = TransformOrigin.Center
                     scaleX = scale
                     scaleY = scale
-                    val card = cardProgress.value
-                    val mini = miniProgress()
-                    if (card == 1f && mini == 0f) {
-                        // Settled on the page: the frame is the window itself, so there is no outline to
-                        // clip or shade. The window radius it lands on is the display's own corners.
-                        shape = RectangleShape
-                        shadowElevation = 0f
-                        clip = false
-                    } else {
-                        val sourceRadius = origin?.shape?.topStart?.toPx(origin.bounds.size, this) ?: 0f
-                        val baseRadius = sourceRadius * (1f - card) * (1f - mini) + 8.dp.toPx() * mini
-                        val windowWeight = if (pip || videoPageCovered) 0f else card * (1f - mini)
-                        fun radius(windowRadius: Float) = (baseRadius + windowRadius * windowWeight).coerceAtLeast(0f)
-                        shape = AbsoluteRoundedCornerShape(
-                            topLeft = radius(windowCorners.topLeft),
-                            topRight = radius(windowCorners.topRight),
-                            bottomRight = radius(windowCorners.bottomRight),
-                            bottomLeft = radius(windowCorners.bottomLeft),
-                        )
-                        // Lift away from the source, then land flush at either end of the card transition.
-                        val lift = if (card > 0f && card < 1f && hasCardBounds()) 4f * card * (1f - card) else 0f
-                        shadowElevation =
-                            if (pip) 0f else 8.dp.toPx() * (lift + (1f - lift) * mini.coerceIn(0f, 1f))
-                        clip = true
-                    }
-                    alpha = when {
-                        !viewportVisible() -> 0f
-                        // Fades along its path only once the card has scrolled away or was never found;
-                        // a card rebuilt for a frame keeps the flight opaque toward where it was seen.
-                        // Leaving the page dissolves through [returnPresence].
-                        returningToCard && !sourceLeft && origin != null && liveCardBounds() == null &&
-                            !viewportState.cards.awaitingCardLayout(origin) ->
-                            cardProgress.value.coerceIn(0f, 1f)
-                        origin == null || viewportState.cards.painter(origin) == null -> cardProgress.value.coerceIn(
-                            0f,
-                            1f,
-                        )
-
-                        else -> 1f
-                    }
-                    if (coveredMini && miniTarget) alpha *= miniNavigationAlpha
-                    alpha *= returnPresence.value
+                }
+                .elevationShadow(
+                    shape = { frameShape() },
+                    opacity = { frameAlpha() },
+                    layerScale = { closeLayerScale() },
+                    elevation = { frameElevation() },
+                )
+                .graphicsLayer {
+                    val outline = frameShape()
+                    shape = outline
+                    clip = outline != RectangleShape
+                    alpha = frameAlpha()
                 }
                 .background(Color.Black)
                 .pointerInput(outgoing, passToPage) {

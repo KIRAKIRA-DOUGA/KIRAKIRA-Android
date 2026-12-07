@@ -14,23 +14,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.GraphicsContext
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.layer.setOutline
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
-import androidx.compose.ui.node.requireGraphicsContext
+import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.platform.InspectorInfo
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import moe.kirakira.ui.theme.ElevationShadowCache
+import moe.kirakira.ui.theme.LocalElevationShadow
+import moe.kirakira.ui.theme.drawElevationShadow
 
 /** Forward, full-width connected rows with one shadow per visible group. */
 @Composable
@@ -143,18 +141,8 @@ private class ConnectedLazyShadowNode(
     var groups: List<ConnectedLazyGroup>,
     var shape: Shape,
     var contentPadding: PaddingValues,
-) : Modifier.Node(), DrawModifierNode {
-    private lateinit var graphicsContext: GraphicsContext
-    private val layers = mutableMapOf<Any, GraphicsLayer>()
-
-    override fun onAttach() {
-        graphicsContext = requireGraphicsContext()
-    }
-
-    override fun onDetach() {
-        layers.values.forEach(graphicsContext::releaseGraphicsLayer)
-        layers.clear()
-    }
+) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
+    private val shadowCache = ElevationShadowCache()
 
     override fun ContentDrawScope.draw() {
         // Reading layoutInfo here invalidates drawing on scroll without recomposing rows.
@@ -179,14 +167,6 @@ private class ConnectedLazyShadowNode(
                 if (item.index == group.lastIndex) visible.lastBottom = bottom
             }
         }
-        val iterator = layers.iterator()
-        while (iterator.hasNext()) {
-            val entry = iterator.next()
-            if (entry.key !in visibleGroups) {
-                graphicsContext.releaseGraphicsLayer(entry.value)
-                iterator.remove()
-            }
-        }
         val left = contentPadding.calculateLeftPadding(layoutDirection).roundToPx().toFloat()
         val right = contentPadding.calculateRightPadding(layoutDirection).roundToPx().toFloat()
         val width = size.width - left - right
@@ -198,15 +178,19 @@ private class ConnectedLazyShadowNode(
                     val bottom = visible.lastBottom ?: (max(visible.bottom, size.height) + size.height)
                     val height = bottom - top
                     if (height > 0f) {
-                        val layer = layers.getOrPut(visible.group.key) { graphicsContext.createGraphicsLayer() }
-                        val layerSize = IntSize(ceil(width).toInt(), ceil(height).toInt())
-                        if (layer.size != layerSize) {
-                            // An empty display list casts the outline's shadow without painting a background.
-                            layer.record(this, layoutDirection, layerSize) {}
+                        val shadowSize = Size(width, height)
+                        val outline = shape.createOutline(shadowSize, layoutDirection, this)
+                        val shadowTheme = currentValueOf(LocalElevationShadow)
+                        translate(left, top) {
+                            drawElevationShadow(
+                                outline = outline,
+                                elevation = ConnectedListShadowElevation.value,
+                                tint = shadowTheme.neutral,
+                                theme = shadowTheme,
+                                cache = shadowCache,
+                                outlineSize = shadowSize,
+                            )
                         }
-                        layer.setOutline(shape.createOutline(Size(width, height), layoutDirection, this))
-                        layer.shadowElevation = ConnectedListShadowElevation.toPx()
-                        translate(left, top) { drawLayer(layer) }
                     }
                 }
             }

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.util.lerp
 import kotlin.math.roundToInt
 import moe.kirakira.ui.theme.BarShadowElevation
+import moe.kirakira.ui.theme.elevationShadow
 
 /**
  * Adapts AndroidX FullScreenSearchBarLayout's expansion geometry to the app's top bar height.
@@ -88,12 +89,16 @@ internal fun PageSearchOverlayLayout(
             }
             Column(Modifier.padding(horizontalInsets.asPaddingValues()), content = content)
             Box(
-                Modifier.graphicsLayer {
-                    val fraction = progress()
-                    shape = searchExpansionShape(collapsedShape, fraction)
-                    shadowElevation = BarShadowElevation.toPx() * fraction
-                    clip = true
-                }.background(surfaceColor),
+                Modifier
+                    .elevationShadow(
+                        shape = { searchExpansionShape(collapsedShape, progress()) },
+                        elevation = { BarShadowElevation.value * progress() },
+                    )
+                    .graphicsLayer {
+                        shape = searchExpansionShape(collapsedShape, progress())
+                        clip = true
+                    }
+                    .background(surfaceColor),
             )
         },
     ) { measurables, constraints ->

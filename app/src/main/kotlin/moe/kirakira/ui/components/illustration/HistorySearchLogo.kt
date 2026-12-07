@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
@@ -21,22 +21,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.graphics.shadow.ShadowContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import moe.kirakira.ui.theme.KIRAKIRATheme
+import moe.kirakira.ui.theme.elevationShadow
+import moe.kirakira.ui.theme.shadowShade
 
 internal data class HistorySearchLogoColors(
     val face: Brush,
@@ -91,13 +89,19 @@ private fun HistorySearchLogoArtwork(
         }
     }
     val shadow = remember { Path() }
+    val arrowShape = remember {
+        GenericShape { size, _ ->
+            setHistoryArrow(progress())
+            transform(Matrix().apply { scale(size.width / 512f, size.height / 512f) })
+        }
+    }
+    // The face is the frame colour darkened; the arrow partly lies on it, so its shadow goes deeper still.
+    val faceShadowColor = colors.frame.shadowShade(0.24f)
+    val arrowShadowColor = colors.frame.shadowShade(0.45f)
     Box(modifier.size(128.dp), contentAlignment = Alignment.Center) {
         // Every plane uses the same viewport and center; elevation never shifts its geometry.
         Canvas(
-            Modifier.size(128.dp).graphicsLayer {
-                shape = faceShape
-                shadowElevation = 2.dp.toPx()
-            },
+            Modifier.size(128.dp).elevationShadow(faceShape, color = faceShadowColor) { 2f },
         ) {
             scale(size.width / 512f, size.height / 512f, pivot = Offset.Zero) {
                 drawCircle(colors.face, radius = 202f, center = clockCenter)
@@ -126,32 +130,14 @@ private fun HistorySearchLogoArtwork(
         Spacer(
             Modifier
                 .size(128.dp)
-                .drawWithCache {
-                    val arrow = Path().apply {
-                        setHistoryArrow(progress())
-                        transform(Matrix().apply { scale(size.width / 512f, size.height / 512f) })
-                    }
-                    // Use the same path for the face and its shadow, including outside the viewport.
-                    val bounds = arrow.getBounds()
-                    val shape = GenericShape { _, _ -> addPath(arrow, -bounds.topLeft) }
-                    val painter = ShadowContext().createDropShadowPainter(shape, historyArrowShadow)
-                    onDrawBehind {
-                        translate(bounds.left, bounds.top) {
-                            with(painter) { draw(bounds.size) }
-                        }
-                        drawPath(arrow, colors.frame)
-                    }
-                },
+                // Use the same path for the face and its shadow, including outside the viewport.
+                .elevationShadow(arrowShape, color = arrowShadowColor) { 2f }
+                .drawBehind { drawOutline(arrowShape.createOutline(size, layoutDirection, this), colors.frame) },
         )
     }
 }
 
 private val clockCenter = Offset(256f, 256f)
-private val historyArrowShadow = Shadow(
-    radius = 4.dp,
-    color = Color.Black.copy(alpha = 0.2f),
-    offset = DpOffset(0.dp, 2.dp),
-)
 
 /** The fixed-size head turns with the leading edge of the 13dp curved band. */
 private fun Path.setHistoryArrow(fraction: Float) {
