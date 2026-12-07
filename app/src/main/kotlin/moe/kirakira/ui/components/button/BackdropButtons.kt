@@ -58,7 +58,9 @@ internal fun BackdropIconButton(
     ) {
         // The official surface clips the blurred background to its visible shape, outside the touch-target padding.
         Box(
-            modifier = Modifier.fillMaxSize().buttonBackdropBackground(hazeState, enabled),
+            modifier = Modifier
+                .fillMaxSize()
+                .buttonBackdropBackground(hazeState, enabled),
             contentAlignment = Alignment.Center,
         ) {
             content()

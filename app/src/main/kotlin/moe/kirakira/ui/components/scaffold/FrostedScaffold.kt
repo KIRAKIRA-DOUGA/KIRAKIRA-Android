@@ -89,8 +89,16 @@ private fun FrostedTopBarBackground(hazeState: HazeState, shadowElevation: Dp, m
         val surface = MaterialTheme.colorScheme.surface.copy(alpha = 1f)
         // Keep the real elevation below the app bar, outside the clipped Haze effect. A surface
         // is still needed on the shadow caster for the first frame before blur capture is ready.
-        Box(modifier.barSurfaceLayer(shadowElevation = shadowElevation).background(surface))
-        Box(modifier.clipToBounds().barHaze(hazeState, surface))
+        Box(
+            modifier
+                .barSurfaceLayer(shadowElevation = shadowElevation)
+                .background(surface),
+        )
+        Box(
+            modifier
+                .clipToBounds()
+                .barHaze(hazeState, surface),
+        )
     }
 }
 
@@ -127,9 +135,11 @@ internal fun FrostedScaffold(
             contentWindowInsets = contentWindowInsets,
         ) { padding ->
             Box(
-                Modifier.fillMaxSize().then(
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.hazeSource(hazeState) else Modifier,
-                ),
+                Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.hazeSource(hazeState) else Modifier,
+                    ),
             ) {
                 content(padding)
             }
