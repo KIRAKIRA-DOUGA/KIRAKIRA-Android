@@ -609,6 +609,14 @@
     <string name="settings_search_empty">Không có cài đặt phù hợp</string>
     <string name="component_gallery_title">Thư viện thành phần</string>
     <string name="component_gallery_open">Mở thư viện thành phần</string>
+    <string name="component_gallery_welcome_title">Chào mừng đến thư viện thành phần</string>
+    <string name="component_gallery_welcome_body">Mỗi thành phần ở đây đều chạy cùng mã với ứng dụng. Mở một thẻ để xem các trạng thái của nó.</string>
+    <plurals name="component_gallery_welcome_components">
+        <item quantity="other">%1$d thành phần</item>
+    </plurals>
+    <plurals name="component_gallery_welcome_groups">
+        <item quantity="other">%1$d nhóm</item>
+    </plurals>
     <string name="component_gallery_reset">Đặt lại</string>
     <string name="component_gallery_group_buttons">Nút</string>
     <string name="component_gallery_group_controls">Nhập và chọn</string>

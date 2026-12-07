@@ -637,6 +637,16 @@
 
     <string name="component_gallery_title">Component library</string>
     <string name="component_gallery_open">Open component library</string>
+    <string name="component_gallery_welcome_title">Welcome to the component library</string>
+    <string name="component_gallery_welcome_body">Every shared component here runs on the same code as the app. Open a card to explore its states.</string>
+    <plurals name="component_gallery_welcome_components">
+        <item quantity="one">%1$d component</item>
+        <item quantity="other">%1$d components</item>
+    </plurals>
+    <plurals name="component_gallery_welcome_groups">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
     <string name="component_gallery_reset">Reset</string>
     <string name="component_gallery_group_buttons">Buttons</string>
     <string name="component_gallery_group_controls">Input and selection</string>

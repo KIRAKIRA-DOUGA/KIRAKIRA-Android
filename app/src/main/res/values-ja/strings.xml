@@ -609,6 +609,14 @@
     <string name="settings_search_empty">一致する設定はありません</string>
     <string name="component_gallery_title">コンポーネントライブラリ</string>
     <string name="component_gallery_open">コンポーネントライブラリを開く</string>
+    <string name="component_gallery_welcome_title">コンポーネントライブラリへようこそ</string>
+    <string name="component_gallery_welcome_body">ここにあるコンポーネントは、すべてアプリ本体と同じコードで動いています。カードを開いて、さまざまな状態を確かめてみましょう。</string>
+    <plurals name="component_gallery_welcome_components">
+        <item quantity="other">%1$d 個のコンポーネント</item>
+    </plurals>
+    <plurals name="component_gallery_welcome_groups">
+        <item quantity="other">%1$d 個のグループ</item>
+    </plurals>
     <string name="component_gallery_reset">リセット</string>
     <string name="component_gallery_group_buttons">ボタン</string>
     <string name="component_gallery_group_controls">入力と選択</string>

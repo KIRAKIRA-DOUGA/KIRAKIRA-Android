@@ -609,6 +609,14 @@
     <string name="settings_search_empty">未找到相關設定</string>
     <string name="component_gallery_title">元件庫</string>
     <string name="component_gallery_open">開啟元件庫</string>
+    <string name="component_gallery_welcome_title">歡迎來到元件庫</string>
+    <string name="component_gallery_welcome_body">這裡的每個元件都和正式頁面使用同一份程式碼。點開卡片，看看它的各種狀態。</string>
+    <plurals name="component_gallery_welcome_components">
+        <item quantity="other">%1$d 個元件</item>
+    </plurals>
+    <plurals name="component_gallery_welcome_groups">
+        <item quantity="other">%1$d 個分組</item>
+    </plurals>
     <string name="component_gallery_reset">重設</string>
     <string name="component_gallery_group_buttons">按鈕</string>
     <string name="component_gallery_group_controls">輸入與選擇</string>

@@ -75,12 +75,15 @@ internal fun ComponentGalleryScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                item(key = "welcome", span = { GridItemSpan(maxLineSpan) }, contentType = "welcome") {
+                    GalleryWelcomeCard()
+                }
                 galleryComponentsByGroup.forEach { (group, components) ->
                     item(key = group.name, span = { GridItemSpan(maxLineSpan) }, contentType = "heading") {
                         Text(
                             text = stringResource(group.title),
                             modifier = Modifier
-                                .padding(top = if (group == GalleryGroup.BUTTONS) 0.dp else 12.dp)
+                                .padding(top = 12.dp)
                                 .semantics { heading() },
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

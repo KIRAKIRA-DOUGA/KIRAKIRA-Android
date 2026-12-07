@@ -625,6 +625,14 @@
 
     <string name="component_gallery_title">组件库</string>
     <string name="component_gallery_open">打开组件库</string>
+    <string name="component_gallery_welcome_title">欢迎来到组件库</string>
+    <string name="component_gallery_welcome_body">这里的每个组件都和正式页面使用同一份代码。点开卡片，看看它的各种状态。</string>
+    <plurals name="component_gallery_welcome_components">
+        <item quantity="other">%1$d 个组件</item>
+    </plurals>
+    <plurals name="component_gallery_welcome_groups">
+        <item quantity="other">%1$d 个分组</item>
+    </plurals>
     <string name="component_gallery_reset">重置</string>
     <string name="component_gallery_group_buttons">按钮</string>
     <string name="component_gallery_group_controls">输入与选择</string>
