@@ -127,7 +127,7 @@ internal class ElevationShadowTheme(
 
 private const val LIGHT_NEUTRAL_SHADOW_TONE = 12.0
 private const val DARK_NEUTRAL_SHADOW_TONE = 2.0
-private const val NEUTRAL_SHADOW_MAX_CHROMA = 36.0
+private const val NEUTRAL_SHADOW_MAX_CHROMA = 12.0
 
 private fun shadowTone(accent: Color, tone: Double): Color {
     val hct = Hct.fromInt(accent.toArgb())
