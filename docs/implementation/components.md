@@ -255,20 +255,23 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 [DraggableSwitch](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/DraggableSwitch.kt) 是自绘的 Material 3 开关，因为官方 `Switch` 不支持拖动（滑块位置由内部的布局节点按 `checked` 决定，无法跟手）。尺寸取官方令牌：轨道 52×32dp、描边 2dp，滑块未选中 16dp、选中或带图标 24dp、按下或拖动时 28dp；颜色仍通过 `SwitchDefaults.colors()` 传入。
 
-- 位置是 0 到 1 的单个进度。滑块中心距两端各 16dp，所以无论尺寸如何都只平移 20dp；轨道、描边、滑块颜色按进度插值，图标颜色过半时切换。进度只在布局和绘制阶段读取，拖动中只在图标颜色切换时重组一次。
-- 超过横向触摸阈值才接管手势，所以整行点击和纵向滚动不受影响。松手时速度超过 400dp/s 按方向落位，否则落在较近的一侧；只有落位与 `checked` 不同时回调一次。按布局方向镜像。
+- 位置是 0 到 1 的单个进度，由 `fastSpatialSpec` 的弹簧驱动。滑块中心距两端各 16dp，所以无论尺寸如何都只平移 20dp。位移和滑块尺寸是空间属性，跟随弹簧越过端点再回弹（官方 `Switch` 也不截断）；轨道、描边、滑块的颜色和阴影是有界属性，取截断到 0–1 的同一进度，不另起动画，颜色始终对应滑块所在的位置。图标颜色过半时切换。进度只在布局和绘制阶段读取，拖动中只在图标颜色切换时重组一次。
+- 超过横向触摸阈值才接管手势，所以整行点击和纵向滚动不受影响。松手时速度超过 400dp/s 按方向落位，否则落在较近的一侧；只有落位与 `checked` 不同时回调一次。落位弹簧以手指的速度为初速度。越过端点的幅度限制在 3dp 内（按下的 28dp 滑块距轨道边缘只有 2dp），初速度相应封顶。按布局方向镜像。
 - 松手后滑块先滑到落位，不等调用方写回（设置项经过 ViewModel 和存储）。动画结束时如果调用方没有接受，滑回实际的 `checked`。拖动中外部改变 `checked` 不打断手指。
 - 点击和语义由 `onCheckedChange` 控制，拖动由 `onDragCheckedChange` 控制，后者默认与前者相同。整行切换的列表项把前者设为 `null`，只保留拖动，避免点击和语义重复。
 - 拖动交互写入同一个交互源，按压和拖动都让滑块放大到 28dp；涟漪画在滑块上，半径 20dp。
+- 阴影见[开关阴影](theme.md#开关阴影)。
 
 ### 经典复选框
 
 [ClassicCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ClassicCheckbox.kt) 的方框、方孔和勾形取自 AppCompat `abc_btn_check_material_anim` 的动画矢量（Material Components 1.6 之前的 `MaterialCheckBox` 沿用这套资源）。勾改成了圆角描边，动画改为按笔顺写出，曲线改用 `MaterialTheme.motionScheme` 的弹簧：
 
 - 动画状态是四个弹簧值：方框填充、勾的书写进度、勾的收拢程度和整体缩放。绘制只读这些值，不读 `checked`，所以状态切换后、效应运行前的那一帧仍是旧状态的静止帧，不会闪。
-- 选中：方框按 `defaultEffects` 向内填满（方孔收成一点），随后勾按 `defaultSpatial` 写出：从左端沿短边写到底部拐点，再沿长边写到右上端。弹簧回弹时长边沿原方向略微伸出再收回。
-- 取消：勾按 `fastEffects` 收向方框中心，收成半径 1dp 的圆点；之后方框按 `defaultEffects` 从中心镂空，两段在圆点处衔接。
-- 每次真实切换时整体先按 `fastEffects` 缩到 0.9 倍，再按 `defaultSpatial` 回弹。首次显示不播放。
+- 空间弹簧用 `fastSpatial`（M3E 给小组件的档位）。各段之间用 [SelectionMotion](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionMotion.kt) 的 `awaitNear` 衔接：前一段接近目标就开始下一段，不等弹簧收尾——弹簧末段肉眼看不出变化，等它结束会让两段之间出现停顿。
+- **可见的回弹靠途经点，不靠弹簧自身的过冲**。M3E 弹簧从静止释放时只越过目标约一成行程，0.1 的缩放行程对应不到 0.1dp，看不出来（勾的行程有近 16dp，所以它的回弹可见）。`animateThrough` 让同一个弹簧依次奔向几个途经点，到达即换下一个目标并接续速度，轨迹是一条连续的摆动，幅度由途经点决定。不用“到底后给一个反向初速度”的做法，因为速度突变看起来生硬。
+- 选中：方框按 `defaultEffects` 向内填满（方孔收成一点），填到七成时勾开始按 `fastSpatial` 写出：从左端沿短边写到底部拐点，再沿长边写到右上端。勾的起笔在左侧，碰不到中心尚未合拢的方孔。弹簧回弹时长边沿原方向略微伸出再收回。
+- 取消：勾按 `fastEffects` 收向方框中心，收成半径 1dp 的圆点；收到九成时方框开始按 `defaultEffects` 从中心镂空，两段在圆点处衔接。
+- 每次真实切换时整体做一次 `animatePop`：缩到 0.92 倍、冲到 1.06 倍、落回原大小，约 0.35 秒。首次显示不播放。
 - 中途再次切换会从当前值继续，不从头播放。取消中途改回选中时，收拢的勾直接长回，不重新书写。
 - 填充、收拢不用空间弹簧，因为超过端点会让方孔或勾的形状反转。
 - 勾沿用原资源 2dp 宽勾形的中线，改为圆头、圆角描边。两端各缩进 1dp 的圆头半径，外沿范围与原勾一致。
@@ -281,9 +284,10 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 [ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 的几何取自 AppCompat `abc_btn_radio_material_anim`：外径 20dp、2dp 宽的圆环和半径 5dp 的圆点。动画顺序沿用原资源，曲线改用 `MaterialTheme.motionScheme` 的弹簧。结构与[经典复选框](#经典复选框)相同：最底层投影，其上是全透明配色的官方 `RadioButton`，最上层绘制。官方单选框的涟漪不取配色，透明配色不影响水波纹。
 
-- 状态是三个弹簧值：圆环填充（0 为圆环，1 为实心圆）、圆点半径和整体缩放。
-- 选中：圆环按 `fastEffects` 缩到 0.9 倍并填成实心；圆点在实心圆下方换成 1.5 倍大小，随后按 `defaultSpatial` 回弹到 5dp，圆环按 `defaultEffects` 从中心镂空、按 `defaultSpatial` 回弹到原大小，露出两者之间的空隙。
-- 取消：圆环按 `fastEffects` 缩到 0.9 倍，圆点胀到 1.4 倍，几乎填满圆环；随后在不可见的情况下换成实心圆，再从中心镂空并回弹到原大小。
+- 状态是三个弹簧值：圆环填充（0 为圆环，1 为实心圆）、圆点半径和整体缩放。空间弹簧与段间衔接的做法同[经典复选框](#经典复选框)。
+- 选中：圆环按 `fastEffects` 填成实心；圆点在实心圆下方换成 1.5 倍大小，随后按 `fastSpatial` 落回 5dp，圆环按 `defaultEffects` 从中心镂空，露出两者之间的空隙。
+- 取消：圆点按 `fastEffects` 胀到圆环内沿，填满圆环；随后在不可见的情况下换成实心圆，再从中心镂空。
+- 两个方向都同时对整体做一次 `animatePop`，与填充、镂空互不等待。圆点和圆环乘同一个缩放值，整个图形作为一体弹跳；圆点单独再做一次回弹会和圆环的摆动错开，看起来各动各的。
 - 换成实心圆或放大圆点的那一步发生在被完全覆盖的区域，所以没有可见跳变。中途再次切换时从当前值继续；选中中途改回取消、圆点尚未出现时，不再换实心圆，直接从当前填充镂空。
 - 填充用效果弹簧而不用空间弹簧，因为超过端点会让圆环内径变为负值。
 

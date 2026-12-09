@@ -105,6 +105,13 @@ internal class ElevationShadowTheme(
         }
     }
 
+    /** Tint of a shadow that lands on [surfaceColor]: coloured surfaces are darkened in their own hue. */
+    fun castTint(surfaceColor: Color): ShadowTint {
+        val maximum = maxOf(surfaceColor.red, surfaceColor.green, surfaceColor.blue)
+        val minimum = minOf(surfaceColor.red, surfaceColor.green, surfaceColor.blue)
+        return if (maximum - minimum <= 0.02f) neutral else customTint(surfaceColor.shadowShade(0.5f).copy(alpha = 1f))
+    }
+
     fun customTint(color: Color): ShadowTint = ShadowTint(
         color = color.copy(alpha = 1f),
         keyAlpha = 0.50f * style.intensity * color.alpha,
@@ -531,6 +538,7 @@ internal fun Modifier.insetShadow(
     shape: Shape,
     containerColor: Color = Color.Unspecified,
     depth: Dp = InsetShadowDepth,
+    opacity: () -> Float = { 1f },
 ): Modifier {
     val theme = LocalElevationShadow.current
     val tint = theme.insetTint(containerColor)
@@ -539,7 +547,7 @@ internal fun Modifier.insetShadow(
         radius = cssShadowRadius(INSET_SHADOW_BLUR * depthPx * theme.range).coerceAtLeast(0f)
         offset = Offset(0f, depthPx * theme.offset)
         color = tint.color
-        alpha = tint.keyAlpha.coerceIn(0f, 1f)
+        alpha = (tint.keyAlpha * opacity()).coerceIn(0f, 1f)
     }
 }
 

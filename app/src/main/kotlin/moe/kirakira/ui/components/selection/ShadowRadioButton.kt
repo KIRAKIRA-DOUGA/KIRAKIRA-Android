@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /**
@@ -47,13 +46,18 @@ internal fun ShadowRadioButton(
     val motion = MaterialTheme.motionScheme
     val fastEffects = motion.fastEffectsSpec<Float>()
     val defaultEffects = motion.defaultEffectsSpec<Float>()
-    val spatial = motion.defaultSpatialSpec<Float>()
+    // Small components take the fast spatial spring.
+    val spatial = motion.fastSpatialSpec<Float>()
     LaunchedEffect(selected) {
         if (fill.value == 0f && scale.value == 1f && dot.value == if (selected) 1f else 0f) return@LaunchedEffect
-        // Both directions first contract the ring; the swap under the solid disc is invisible.
-        coroutineScope {
-            launch { scale.animateTo(PulseScale, fastEffects) }
-            if (selected) fill.animateTo(1f, fastEffects) else if (dot.value > 0f) dot.animateTo(DotSwell, fastEffects)
+        launch { scale.animatePop(spatial) }
+        // The swap under the solid disc is invisible.
+        if (selected) {
+            launch { fill.animateTo(1f, fastEffects) }
+            fill.awaitNear(1f, SwapTolerance)
+        } else if (dot.value > 0f) {
+            launch { dot.animateTo(DotSwell, fastEffects) }
+            dot.awaitNear(DotSwell, SwapTolerance)
         }
         if (selected) {
             dot.snapTo(DotOvershoot)
@@ -62,7 +66,6 @@ internal fun ShadowRadioButton(
             fill.snapTo(1f)
             dot.snapTo(0f)
         }
-        launch { scale.animateTo(1f, spatial) }
         fill.animateTo(0f, defaultEffects)
     }
     // MDC tints the drawable through a state list, so the color switches at once.
@@ -107,7 +110,8 @@ internal fun ShadowRadioButton(
             val outer = RingSize.toPx() / 2 * scale.value
             val inner = (outer - RingStroke.toPx() * scale.value) * (1f - fill.value.coerceIn(0f, 1f))
             drawCircle(color, radius = (outer + inner) / 2, style = Stroke(outer - inner))
-            val dotRadius = DotRadius.toPx() * dot.value
+            // The dot pops with the ring, so the whole mark moves as one piece.
+            val dotRadius = (DotRadius.toPx() * dot.value * scale.value).coerceAtMost(outer)
             if (dotRadius > 0f) drawCircle(color, radius = dotRadius)
         }
     }
@@ -117,6 +121,9 @@ internal fun ShadowRadioButton(
 private val RingSize = 20.dp
 private val RingStroke = 2.dp
 private val DotRadius = 5.dp
-private const val PulseScale = 0.9f
-private const val DotSwell = 1.4f
+// The swollen dot reaches the ring's inner edge.
+private const val DotSwell = 1.6f
 private const val DotOvershoot = 1.5f
+
+// The disc is solid to the eye this close to its target, so the swap need not wait for the spring's tail.
+private const val SwapTolerance = 0.03f

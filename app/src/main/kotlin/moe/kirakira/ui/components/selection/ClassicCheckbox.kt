@@ -58,22 +58,25 @@ internal fun ClassicCheckbox(
     val motion = MaterialTheme.motionScheme
     val fillSpec = motion.defaultEffectsSpec<Float>()
     val collapseSpec = motion.fastEffectsSpec<Float>()
-    val writeSpec = motion.defaultSpatialSpec<Float>()
+    // Small components take the fast spatial spring.
+    val writeSpec = motion.fastSpatialSpec<Float>()
     LaunchedEffect(checked) {
         val atRest = if (checked) fill.value == 1f && write.value == 1f && collapse.value == 0f else fill.value == 0f && write.value == 0f
         if (!atRest) {
-            launch {
-                scale.animateTo(PulseScale, collapseSpec)
-                scale.animateTo(1f, writeSpec)
-            }
+            launch { scale.animatePop(writeSpec) }
         }
         if (checked) {
             // An interrupted uncheck grows the remaining mark back instead of rewriting it.
             launch { collapse.animateTo(0f, fillSpec) }
-            fill.animateTo(1f, fillSpec)
+            launch { fill.animateTo(1f, fillSpec) }
+            // The mark starts at the left edge, clear of the hole still closing in the center.
+            fill.awaitNear(1f, WriteLead)
             write.animateTo(1f, writeSpec)
         } else {
-            if (write.value > 0f) collapse.animateTo(1f, collapseSpec)
+            if (write.value > 0f) {
+                launch { collapse.animateTo(1f, collapseSpec) }
+                collapse.awaitNear(1f, HollowLead)
+            }
             fill.animateTo(0f, fillSpec)
             write.snapTo(0f)
             collapse.snapTo(0f)
@@ -229,4 +232,7 @@ private val CheckStroke = Stroke(width = 2f, cap = StrokeCap.Round, join = Strok
 
 private val BoxSize = 18.dp
 private val BoxShape = RoundedCornerShape(2.dp)
-private const val PulseScale = 0.9f
+
+// How far from done the fill and the collapse may be when the next stage starts over them.
+private const val WriteLead = 0.3f
+private const val HollowLead = 0.1f

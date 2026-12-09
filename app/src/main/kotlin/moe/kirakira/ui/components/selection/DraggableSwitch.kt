@@ -2,18 +2,22 @@ package moe.kirakira.ui.components.selection
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchColors
@@ -48,6 +52,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import kotlin.math.abs
+import moe.kirakira.ui.theme.LocalElevationShadow
+import moe.kirakira.ui.theme.insetShadow
+import moe.kirakira.ui.theme.lerp
+import moe.kirakira.ui.theme.materialColorShadow
 import kotlin.math.roundToInt
 
 /**
@@ -88,7 +96,10 @@ internal fun DraggableSwitch(
     LaunchedEffect(checked) {
         if (!dragging) position.animateTo(if (checked) 1f else 0f, spatialSpec)
     }
-    val progress = { if (dragging) dragPosition else position.value.coerceIn(0f, 1f) }
+    // Travel and size are spatial and follow the spring past either end; colours and shadows are
+    // bounded effects and stop at the ends.
+    val travelProgress = { if (dragging) dragPosition else position.value.coerceIn(-MaxOvershoot, 1f + MaxOvershoot) }
+    val progress = { travelProgress().coerceIn(0f, 1f) }
 
     val pressed by source.collectIsPressedAsState()
     val dragged by source.collectIsDraggedAsState()
@@ -96,7 +107,7 @@ internal fun DraggableSwitch(
     val hasContent = thumbContent != null
     val diameter = {
         with(density) {
-            val resting = if (hasContent) CheckedThumb.toPx() else lerp(UncheckedThumb.toPx(), CheckedThumb.toPx(), progress())
+            val resting = if (hasContent) CheckedThumb.toPx() else lerp(UncheckedThumb.toPx(), CheckedThumb.toPx(), travelProgress())
             lerp(resting, PressedThumb.toPx(), grow)
         }
     }
@@ -110,6 +121,24 @@ internal fun DraggableSwitch(
     val iconOff = if (enabled) colors.uncheckedIconColor else colors.disabledUncheckedIconColor
     val iconOn = if (enabled) colors.checkedIconColor else colors.disabledCheckedIconColor
     val iconChecked by remember { derivedStateOf { progress() >= 0.5f } }
+
+    val hovered by source.collectIsHoveredAsState()
+    val focused by source.collectIsFocusedAsState()
+    val lifted = pressed || dragged
+    val elevation by animateFloatAsState(
+        targetValue = when {
+            !enabled -> 0f
+            lifted -> 4f
+            hovered || focused -> 2f
+            else -> 1f
+        },
+        animationSpec = tween(durationMillis = if (enabled && lifted) 120 else 180),
+        label = "switchShadowElevation",
+    )
+    // The thumb's shadow lands on the track, so it deepens whichever track colour lies beneath it.
+    val shadowTheme = LocalElevationShadow.current
+    val thumbTintOff = remember(shadowTheme, trackOff) { shadowTheme.castTint(trackOff) }
+    val thumbTintOn = remember(shadowTheme, trackOn) { shadowTheme.castTint(trackOn) }
 
     val toggleModifier = if (onCheckedChange != null) {
         Modifier
@@ -147,7 +176,9 @@ internal fun DraggableSwitch(
                 else -> dragPosition >= 0.5f
             }
             if (target != latestChecked) latestDragChange?.invoke(target)
-            position.animateTo(if (target) 1f else 0f, spatialSpec)
+            // The spring continues from the finger's speed instead of restarting from rest.
+            val release = (velocity / travel).coerceIn(-MaxReleaseVelocity, MaxReleaseVelocity)
+            position.animateTo(if (target) 1f else 0f, spatialSpec, initialVelocity = release)
             // The owner may refuse the change; return to the state it actually holds.
             if (latestChecked != target) position.animateTo(if (latestChecked) 1f else 0f, spatialSpec)
         },
@@ -159,10 +190,20 @@ internal fun DraggableSwitch(
             .then(dragModifier)
             .wrapContentSize(Alignment.Center)
             .requiredSize(TrackWidth, TrackHeight)
+            .materialColorShadow(
+                shape = CircleShape,
+                containerColor = trackOn,
+                opacityScale = SelectionShadowOpacityScale,
+                opacity = progress,
+            ) { elevation }
+            .drawBehind {
+                drawRoundRect(lerp(trackOff, trackOn, progress()), cornerRadius = CornerRadius(size.height / 2))
+            }
+            // The unchecked track is a recessed groove; it fills level as the switch turns on.
+            .insetShadow(CircleShape, opacity = { if (enabled) 1f - progress() else 0f })
             .drawBehind {
                 val fraction = progress()
                 val radius = CornerRadius(size.height / 2)
-                drawRoundRect(lerp(trackOff, trackOn, fraction), cornerRadius = radius)
                 val border = lerp(borderOff, borderOn, fraction)
                 if (border.alpha > 0f) {
                     val width = TrackOutlineWidth.toPx()
@@ -185,9 +226,14 @@ internal fun DraggableSwitch(
                     layout(size, size) { placeable.placeRelative(0, 0) }
                 }
                 .offset {
-                    val center = ThumbStartCenter.toPx() + travel * progress()
+                    val center = ThumbStartCenter.toPx() + travel * travelProgress()
                     IntOffset((center - diameter() / 2).roundToInt(), 0)
                 }
+                .materialColorShadow(
+                    shape = CircleShape,
+                    containerColor = thumbOn,
+                    tint = { lerp(thumbTintOff, thumbTintOn, progress()) },
+                ) { elevation }
                 .indication(source, ripple(bounded = false, radius = StateLayerSize / 2))
                 .drawBehind { drawCircle(lerp(thumbOff, thumbOn, progress())) },
             contentAlignment = Alignment.Center,
@@ -213,3 +259,8 @@ private val ThumbTravel = TrackWidth - TrackHeight
 
 // Flings faster than this settle in their direction even before the middle.
 private val FlingVelocity = 400.dp
+
+// Keeps a flung thumb inside the track: at most 3dp past its resting place, with the hand-off speed
+// capped at 20 travels per second so the limit is rarely reached.
+private const val MaxOvershoot = 0.15f
+private const val MaxReleaseVelocity = 20f
