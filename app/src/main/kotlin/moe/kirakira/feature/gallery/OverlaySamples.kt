@@ -26,7 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
@@ -47,17 +49,29 @@ internal enum class ComponentOverlay { PLAIN, ICON, DANGER, CHOICE, LONG_BUTTONS
 internal fun DialogSamples(option: Int, onOpen: (ComponentOverlay) -> Unit) {
     SampleSection(R.string.component_gallery_variant_standard_dialogs) {
         SampleRow {
-            KiraTextButton(onClick = { onOpen(ComponentOverlay.PLAIN) }) { Text("普通 Dialog") }
-            KiraTextButton(onClick = { onOpen(ComponentOverlay.ICON) }) { Text("图标 Dialog") }
-            KiraTextButton(onClick = { onOpen(ComponentOverlay.DANGER) }) { Text("危险确认") }
-            KiraTextButton(onClick = { onOpen(ComponentOverlay.CHOICE) }) { Text("选择 Dialog") }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.PLAIN) }) {
+                Text(stringResource(R.string.component_gallery_dialog_plain))
+            }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.ICON) }) {
+                Text(stringResource(R.string.component_gallery_dialog_icon))
+            }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.DANGER) }) {
+                Text(stringResource(R.string.component_gallery_dialog_danger))
+            }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.CHOICE) }) {
+                Text(stringResource(R.string.component_gallery_dialog_choice))
+            }
         }
-        Text("当前选项 ${option + 1}")
+        Text(stringResource(R.string.component_gallery_current_option, option + 1))
     }
     SampleSection(R.string.component_gallery_variant_dialog_actions) {
         SampleRow {
-            KiraTextButton(onClick = { onOpen(ComponentOverlay.LONG_BUTTONS) }) { Text("长按钮 Dialog") }
-            KiraTextButton(onClick = { onOpen(ComponentOverlay.THREE_ACTIONS) }) { Text("三操作 Dialog") }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.LONG_BUTTONS) }) {
+                Text(stringResource(R.string.component_gallery_dialog_long_buttons))
+            }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.THREE_ACTIONS) }) {
+                Text(stringResource(R.string.component_gallery_dialog_three_actions))
+            }
         }
     }
 }
@@ -70,13 +84,16 @@ internal fun MenuSample(
     onChoose: (Int) -> Unit,
     onFeedback: (String) -> Unit,
 ) {
+    val closedMessage = stringResource(R.string.component_gallery_menu_closed)
     Box {
-        KiraTextButton(onClick = { onExpandedChange(true) }) { Text("弹出菜单") }
+        KiraTextButton(onClick = { onExpandedChange(true) }) {
+            Text(stringResource(R.string.component_gallery_menu_open))
+        }
         KiraDropdownMenu(
             expanded = expanded,
             onDismissRequest = {
                 onExpandedChange(false)
-                onFeedback("已关闭菜单")
+                onFeedback(closedMessage)
             },
         ) {
             val colors = KiraMenuDefaults.itemColors()
@@ -86,7 +103,12 @@ internal fun MenuSample(
                 SelectableDropdownMenuItem(
                     selected = option == index,
                     enabled = index != 3,
-                    text = { Text(if (index == 3) "禁用选项" else "选项 ${index + 1}") },
+                    text = {
+                        Text(
+                            if (index == 3) stringResource(R.string.component_gallery_menu_disabled_option)
+                            else stringResource(R.string.component_gallery_menu_option, index + 1),
+                        )
+                    },
                     onClick = { onChoose(index) },
                     shapes = shapes,
                     colors = colors,
@@ -94,19 +116,24 @@ internal fun MenuSample(
             }
         }
     }
-    Text("当前选项 ${option + 1}")
+    Text(stringResource(R.string.component_gallery_current_option, option + 1))
 }
 
 @Composable
 internal fun SheetSample(onOpen: () -> Unit) {
-    KiraTextButton(onClick = onOpen) { Text("底部弹层") }
+    KiraTextButton(onClick = onOpen) { Text(stringResource(R.string.component_gallery_sheet_open)) }
 }
 
 @Composable
 internal fun SnackbarSamples(onFeedback: (String) -> Unit, onSnackbarAction: () -> Unit) {
+    val sampleMessage = stringResource(R.string.component_gallery_snackbar_sample_message)
     SampleRow {
-        KiraTextButton(onClick = { onFeedback("这是一条 Snackbar") }) { Text("普通 Snackbar") }
-        KiraTextButton(onClick = onSnackbarAction) { Text("带操作的 Snackbar") }
+        KiraTextButton(onClick = { onFeedback(sampleMessage) }) {
+            Text(stringResource(R.string.component_gallery_snackbar_standard))
+        }
+        KiraTextButton(onClick = onSnackbarAction) {
+            Text(stringResource(R.string.component_gallery_snackbar_with_action))
+        }
     }
 }
 
@@ -120,9 +147,10 @@ internal fun ComponentOverlayHost(
     modifier: Modifier = Modifier,
 ) {
     var draftOption by remember(overlay) { mutableIntStateOf(option) }
+    val resources = LocalResources.current
     when (overlay) {
         ComponentOverlay.SHEET -> ModalBottomSheet(
-            onDismissRequest = { onClose("已关闭底部弹层") },
+            onDismissRequest = { onClose(resources.getString(R.string.component_gallery_sheet_closed)) },
             modifier = modifier,
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
@@ -130,15 +158,24 @@ internal fun ComponentOverlayHost(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text("底部弹层", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(R.string.component_gallery_sheet_title),
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 ConnectedListGroup {
                     repeat(3) { index ->
-                        SegmentedListItem(shapes = connectedListItemShapes(index, 3),
-                            leadingContent = { SampleIcon() }, content = { Text("条目 ${index + 1}") })
+                        SegmentedListItem(
+                            shapes = connectedListItemShapes(index, 3),
+                            leadingContent = { SampleIcon() },
+                            content = { Text(stringResource(R.string.component_gallery_sheet_item, index + 1)) },
+                        )
                     }
                 }
-                KiraButton(onClick = { onClose("已完成底部弹层操作") }, modifier = Modifier.fillMaxWidth()) {
-                    Text("完成")
+                KiraButton(
+                    onClick = { onClose(resources.getString(R.string.component_gallery_sheet_completed)) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.component_gallery_sheet_done))
                 }
             }
         }
@@ -148,16 +185,22 @@ internal fun ComponentOverlayHost(
             val choice = overlay == ComponentOverlay.CHOICE
             val longButtons = overlay == ComponentOverlay.LONG_BUTTONS
             KiraAlertDialog(
-                onDismissRequest = { onClose("已取消") },
+                onDismissRequest = { onClose(resources.getString(R.string.component_gallery_dialog_cancelled)) },
                 modifier = modifier,
-                title = { Text(when (overlay) {
-                    ComponentOverlay.ICON -> "带图标的 Dialog"
-                    ComponentOverlay.DANGER -> "确认危险操作？"
-                    ComponentOverlay.CHOICE -> "选择选项"
-                    ComponentOverlay.LONG_BUTTONS -> "长按钮 Dialog"
-                    ComponentOverlay.THREE_ACTIONS -> "三操作 Dialog"
-                    else -> "普通 Dialog"
-                }) },
+                title = {
+                    Text(
+                        stringResource(
+                            when (overlay) {
+                                ComponentOverlay.ICON -> R.string.component_gallery_dialog_icon_title
+                                ComponentOverlay.DANGER -> R.string.component_gallery_dialog_danger_title
+                                ComponentOverlay.CHOICE -> R.string.component_gallery_dialog_choice_title
+                                ComponentOverlay.LONG_BUTTONS -> R.string.component_gallery_dialog_long_buttons
+                                ComponentOverlay.THREE_ACTIONS -> R.string.component_gallery_dialog_three_actions
+                                else -> R.string.component_gallery_dialog_plain_title
+                            },
+                        ),
+                    )
+                },
                 icon = when (overlay) {
                     ComponentOverlay.DANGER -> ({ DestructiveActionIcon(R.drawable.ic_icon_delete) })
                     ComponentOverlay.ICON -> ({
@@ -183,31 +226,61 @@ internal fun ComponentOverlayHost(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         KiraRadioButton(draftOption == index, onClick = null)
-                                        Text("选项 ${index + 1}")
+                                        Text(stringResource(R.string.component_gallery_menu_option, index + 1))
                                     }
                                 }
                             }
-                        } else Text(if (danger) "确认后显示本地操作反馈" else "Dialog 内容示例")
+                        } else {
+                            Text(
+                                stringResource(
+                                    if (danger) R.string.component_gallery_dialog_body_danger
+                                    else R.string.component_gallery_dialog_body_sample,
+                                ),
+                            )
+                        }
                     }
                 },
                 actions = {
                     KiraButton(
                         onClick = {
-                            if (choice) onOptionChange(draftOption)
-                            onClose(if (choice) "已选择选项 ${draftOption + 1}" else "已确认")
+                            if (choice) {
+                                onOptionChange(draftOption)
+                                onClose(
+                                    resources.getString(
+                                        R.string.component_gallery_option_selected_feedback,
+                                        draftOption + 1,
+                                    ),
+                                )
+                            } else {
+                                onClose(resources.getString(R.string.component_gallery_dialog_confirmed))
+                            }
                         },
                         destructive = danger,
-                    ) { Text(if (longButtons) "确认并继续执行当前选择的全部操作" else "确认") }
+                    ) {
+                        Text(
+                            stringResource(
+                                if (longButtons) R.string.component_gallery_dialog_confirm_long
+                                else R.string.component_gallery_dialog_confirm,
+                            ),
+                        )
+                    }
                     if (overlay == ComponentOverlay.THREE_ACTIONS) {
                         KiraTextButton(
-                            onClick = { onClose("已选择稍后处理") },
+                            onClick = { onClose(resources.getString(R.string.component_gallery_dialog_later_feedback)) },
                             contentPadding = ButtonDefaults.ContentPadding,
-                        ) { Text("稍后处理") }
+                        ) { Text(stringResource(R.string.component_gallery_dialog_later)) }
                     }
                     KiraTextButton(
-                        onClick = { onClose("已取消") },
+                        onClick = { onClose(resources.getString(R.string.component_gallery_dialog_cancelled)) },
                         contentPadding = ButtonDefaults.ContentPadding,
-                    ) { Text(if (longButtons) "暂不执行并返回继续检查当前设置" else "取消") }
+                    ) {
+                        Text(
+                            stringResource(
+                                if (longButtons) R.string.component_gallery_dialog_cancel_long
+                                else R.string.component_gallery_dialog_cancel,
+                            ),
+                        )
+                    }
                 },
             )
         }

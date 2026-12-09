@@ -17,8 +17,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import moe.kirakira.R
 import moe.kirakira.core.network.ApiFailure
 import moe.kirakira.feature.settings.SettingsDefaults
@@ -38,18 +40,31 @@ import moe.kirakira.ui.content.ContentState
 internal fun ContentStateSamples(onFeedback: (String) -> Unit, modifier: Modifier = Modifier) {
     var state by rememberSaveable { mutableIntStateOf(1) }
     var presentation by rememberSaveable { mutableIntStateOf(1) }
+    val retryClicked = stringResource(R.string.component_gallery_content_retry_clicked)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(SettingsDefaults.SectionSpacing)) {
         SampleSection(R.string.component_gallery_variant_content_state) {
             SampleRow {
-                listOf("加载", "空状态", "错误").forEachIndexed { index, label ->
-                    KiraTextButton(onClick = { state = index }, enabled = state != index) { Text(label) }
+                listOf(
+                    R.string.component_gallery_content_state_loading,
+                    R.string.component_gallery_content_state_empty,
+                    R.string.component_gallery_content_state_error,
+                ).forEachIndexed { index, labelRes ->
+                    KiraTextButton(onClick = { state = index }, enabled = state != index) {
+                        Text(stringResource(labelRes))
+                    }
                 }
             }
         }
         SampleSection(R.string.component_gallery_variant_presentation) {
             SampleRow {
-                listOf("页面", "列表", "媒体").forEachIndexed { index, label ->
-                    KiraTextButton(onClick = { presentation = index }, enabled = presentation != index) { Text(label) }
+                listOf(
+                    R.string.component_gallery_content_presentation_page,
+                    R.string.component_gallery_content_presentation_inline,
+                    R.string.component_gallery_content_presentation_media,
+                ).forEachIndexed { index, labelRes ->
+                    KiraTextButton(onClick = { presentation = index }, enabled = presentation != index) {
+                        Text(stringResource(labelRes))
+                    }
                 }
             }
         }
@@ -59,7 +74,7 @@ internal fun ContentStateSamples(onFeedback: (String) -> Unit, modifier: Modifie
                     loading = state == 0,
                     error = if (state == 2) ApiFailure.NETWORK else null,
                 ),
-                onRetry = { onFeedback("已点击重试") },
+                onRetry = { onFeedback(retryClicked) },
                 presentation = ContentUnavailablePresentation.entries[presentation],
                 modifier = Modifier.fillMaxSize(),
             )
@@ -71,27 +86,46 @@ internal fun ContentStateSamples(onFeedback: (String) -> Unit, modifier: Modifie
 internal fun NumberSamples(modifier: Modifier = Modifier) {
     var count by rememberSaveable { mutableLongStateOf(9L) }
     var page by rememberSaveable { mutableIntStateOf(1) }
+    val pluralQuantity = abs(count).toInt()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AnimatedNumberText(value = count, style = MaterialTheme.typography.headlineMedium)
         AnimatedCountLabel(
             count = count,
-            template = "%1\$s 条",
+            template = pluralStringResource(R.plurals.component_gallery_number_items, pluralQuantity),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SampleRow {
-            KiraTextButton(onClick = { count-- }, enabled = count > -1000) { Text("减一") }
-            KiraTextButton(onClick = { count++ }, enabled = count < 1000) { Text("加一") }
+            KiraTextButton(onClick = { count-- }, enabled = count > -1000) {
+                Text(stringResource(R.string.component_gallery_number_decrement))
+            }
+            KiraTextButton(onClick = { count++ }, enabled = count < 1000) {
+                Text(stringResource(R.string.component_gallery_number_increment))
+            }
             KiraTextButton(onClick = { count = if (count == 9L) 10L else 9L }) { Text("9 ↔ 10") }
             KiraTextButton(onClick = { count = if (count == 99L) 100L else 99L }) { Text("99 ↔ 100") }
-            KiraTextButton(onClick = { count = -count }) { Text("切换正负") }
+            KiraTextButton(onClick = { count = -count }) {
+                Text(stringResource(R.string.component_gallery_number_toggle_sign))
+            }
         }
         // The same count in a narrow region exercises the label's overflow fallback.
-        AnimatedCountLabel(count = count, template = "%1\$s 条结果", modifier = Modifier.widthIn(max = 80.dp))
-        AnimatedPageCount(currentPage = page, totalPages = 12, template = "第 %1\$s / %2\$s 页")
+        AnimatedCountLabel(
+            count = count,
+            template = pluralStringResource(R.plurals.component_gallery_number_results, pluralQuantity),
+            modifier = Modifier.widthIn(max = 80.dp),
+        )
+        AnimatedPageCount(
+            currentPage = page,
+            totalPages = 12,
+            template = stringResource(R.string.component_gallery_number_page_template),
+        )
         SampleRow {
-            KiraTextButton(onClick = { page-- }, enabled = page > 1) { Text("上一页") }
-            KiraTextButton(onClick = { page++ }, enabled = page < 12) { Text("下一页") }
+            KiraTextButton(onClick = { page-- }, enabled = page > 1) {
+                Text(stringResource(R.string.component_gallery_number_prev_page))
+            }
+            KiraTextButton(onClick = { page++ }, enabled = page < 12) {
+                Text(stringResource(R.string.component_gallery_number_next_page))
+            }
         }
     }
 }
@@ -102,14 +136,12 @@ internal fun ExpandableTextSamples(modifier: Modifier = Modifier) {
     var shortExpanded by rememberSaveable { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ExpandableText(
-            text = "这是一段简短的文字",
+            text = stringResource(R.string.component_gallery_expandable_short),
             expanded = shortExpanded,
             onExpandedChange = { shortExpanded = it },
         )
         ExpandableText(
-            text = "午后的阳光落在窗边，桌上的书刚好翻到下一页。远处传来轻轻的脚步声，" +
-                "风吹动了窗帘，也带来了花园里的清香。沿着小路走过长椅，再往前就是一片开阔的草地。" +
-                "天色渐渐变暖，树影缓缓挪动，人们三三两两地坐下来聊天，享受这段安静的时光。",
+            text = stringResource(R.string.component_gallery_expandable_long),
             expanded = expanded,
             onExpandedChange = { expanded = it },
         )

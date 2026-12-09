@@ -47,32 +47,57 @@ import moe.kirakira.ui.components.selection.KiraSegmentedControl
 
 @Composable
 internal fun TextButtonSamples(onFeedback: (String) -> Unit) {
-    val click = { onFeedback("已点击按钮") }
+    val clickedMessage = stringResource(R.string.component_gallery_button_clicked)
+    val click = { onFeedback(clickedMessage) }
     SampleSection(R.string.component_gallery_variant_styles) {
         SampleRow {
-            KiraButton(onClick = click) { Text("实心按钮") }
-            KiraFilledTonalButton(onClick = click) { Text("浅色按钮") }
-            OutlinedButton(onClick = click, shapes = pressToRoundButtonShapes()) { Text("描边按钮") }
-            KiraButton(onClick = click, destructive = true) { Text("危险操作") }
-            KiraTextButton(onClick = click) { Text("文字按钮") }
-            DestructiveTextButton(onClick = click) { Text("危险文字按钮") }
+            KiraButton(onClick = click) { Text(stringResource(R.string.component_gallery_button_filled)) }
+            KiraFilledTonalButton(onClick = click) { Text(stringResource(R.string.component_gallery_button_tonal)) }
+            OutlinedButton(onClick = click, shapes = pressToRoundButtonShapes()) {
+                Text(stringResource(R.string.component_gallery_button_outlined))
+            }
+            KiraButton(onClick = click, destructive = true) {
+                Text(stringResource(R.string.component_gallery_button_destructive))
+            }
+            KiraTextButton(onClick = click) { Text(stringResource(R.string.component_gallery_button_text)) }
+            DestructiveTextButton(onClick = click) {
+                Text(stringResource(R.string.component_gallery_button_destructive_text))
+            }
         }
     }
     SampleSection(R.string.component_gallery_variant_disabled) {
         SampleRow {
-            KiraButton(onClick = {}, enabled = false) { Text("禁用按钮") }
-            KiraFilledTonalButton(onClick = {}, enabled = false) { Text("禁用浅色按钮") }
-            OutlinedButton(onClick = {}, enabled = false, shapes = pressToRoundButtonShapes()) { Text("禁用描边按钮") }
-            KiraButton(onClick = {}, enabled = false, destructive = true) { Text("禁用危险操作") }
-            KiraTextButton(onClick = {}, enabled = false) { Text("禁用文字按钮") }
+            KiraButton(onClick = {}, enabled = false) {
+                Text(stringResource(R.string.component_gallery_button_disabled_filled))
+            }
+            KiraFilledTonalButton(onClick = {}, enabled = false) {
+                Text(stringResource(R.string.component_gallery_button_disabled_tonal))
+            }
+            OutlinedButton(onClick = {}, enabled = false, shapes = pressToRoundButtonShapes()) {
+                Text(stringResource(R.string.component_gallery_button_disabled_outlined))
+            }
+            KiraButton(onClick = {}, enabled = false, destructive = true) {
+                Text(stringResource(R.string.component_gallery_button_disabled_destructive))
+            }
+            KiraTextButton(onClick = {}, enabled = false) {
+                Text(stringResource(R.string.component_gallery_button_disabled_text))
+            }
         }
     }
     SampleSection(R.string.component_gallery_variant_loading) {
         SampleRow {
-            KiraButton(onClick = click, enabled = false, loading = true) { Text("提交") }
-            KiraFilledTonalButton(onClick = click, loading = true) { Text("确认") }
-            KiraTextButton(onClick = click, loading = true) { Text("保存") }
-            KiraButton(onClick = click, destructive = true, loading = true) { Text("危险操作") }
+            KiraButton(onClick = click, enabled = false, loading = true) {
+                Text(stringResource(R.string.component_gallery_button_submit))
+            }
+            KiraFilledTonalButton(onClick = click, loading = true) {
+                Text(stringResource(R.string.component_gallery_button_confirm))
+            }
+            KiraTextButton(onClick = click, loading = true) {
+                Text(stringResource(R.string.component_gallery_button_save))
+            }
+            KiraButton(onClick = click, destructive = true, loading = true) {
+                Text(stringResource(R.string.component_gallery_button_destructive))
+            }
         }
     }
     SampleSection(R.string.component_gallery_variant_sizes) {
@@ -107,22 +132,35 @@ internal fun TextButtonSamples(onFeedback: (String) -> Unit) {
 
 @Composable
 internal fun IconButtonSamples(onFeedback: (String) -> Unit) {
-    val click = { onFeedback("已点击按钮") }
+    val clickedMessage = stringResource(R.string.component_gallery_button_clicked)
+    val click = { onFeedback(clickedMessage) }
     SampleSection(R.string.component_gallery_variant_styles) {
         SampleRow {
-            KiraFilledIconButton(onClick = click) { SampleIcon(description = "实心图标按钮") }
-            KiraFilledTonalIconButton(onClick = click) { SampleIcon(description = "浅色图标按钮") }
-            OutlinedIconButton(onClick = click, shape = CircleShape) {
-                SampleIcon(description = "描边图标按钮")
+            KiraFilledIconButton(onClick = click) {
+                SampleIcon(description = stringResource(R.string.component_gallery_icon_button_filled))
             }
-            IconButton(onClick = click) { SampleIcon(description = "普通图标按钮") }
+            KiraFilledTonalIconButton(onClick = click) {
+                SampleIcon(description = stringResource(R.string.component_gallery_icon_button_tonal))
+            }
+            OutlinedIconButton(onClick = click, shape = CircleShape) {
+                SampleIcon(description = stringResource(R.string.component_gallery_icon_button_outlined))
+            }
+            IconButton(onClick = click) {
+                SampleIcon(description = stringResource(R.string.component_gallery_icon_button_standard))
+            }
         }
     }
     SampleSection(R.string.component_gallery_variant_disabled) {
         SampleRow {
-            KiraFilledIconButton(onClick = {}, enabled = false) { SampleIcon(description = "禁用实心图标按钮") }
-            KiraFilledTonalIconButton(onClick = {}, enabled = false) { SampleIcon(description = "禁用浅色图标按钮") }
-            IconButton(onClick = {}, enabled = false) { SampleIcon(description = "禁用裸图标按钮") }
+            KiraFilledIconButton(onClick = {}, enabled = false) {
+                SampleIcon(description = stringResource(R.string.component_gallery_icon_button_disabled_filled))
+            }
+            KiraFilledTonalIconButton(onClick = {}, enabled = false) {
+                SampleIcon(description = stringResource(R.string.component_gallery_icon_button_disabled_tonal))
+            }
+            IconButton(onClick = {}, enabled = false) {
+                SampleIcon(description = stringResource(R.string.component_gallery_icon_button_disabled_standard))
+            }
         }
     }
     SampleSection(R.string.component_gallery_variant_loading) {
@@ -143,7 +181,10 @@ internal fun IconButtonSamples(onFeedback: (String) -> Unit) {
 
 @Composable
 internal fun FabSample(onFeedback: (String) -> Unit) {
-    KiraFloatingActionButton(onClick = { onFeedback("已点击添加") }) { SampleIcon(description = "添加") }
+    val clickedMessage = stringResource(R.string.component_gallery_fab_clicked)
+    KiraFloatingActionButton(onClick = { onFeedback(clickedMessage) }) {
+        SampleIcon(description = stringResource(R.string.component_gallery_fab_add))
+    }
 }
 
 @Composable
@@ -151,13 +192,17 @@ internal fun ToggleButtonSamples() {
     var toggled by rememberSaveable { mutableStateOf(false) }
     var toggledWithIcon by rememberSaveable { mutableStateOf(false) }
     var iconToggled by rememberSaveable { mutableStateOf(false) }
+    val toggleOff = stringResource(R.string.component_gallery_toggle_off)
+    val toggleOn = stringResource(R.string.component_gallery_toggle_on)
+    val disabledUnchecked = stringResource(R.string.component_gallery_toggle_disabled_unchecked)
+    val disabledChecked = stringResource(R.string.component_gallery_toggle_disabled_checked)
     SampleSection(R.string.component_gallery_variant_text_only) {
         SampleRow {
             KiraToggleButton(checked = toggled, onCheckedChange = { toggled = it }) { checked ->
-                Text(if (checked) "已切换" else "切换按钮")
+                Text(if (checked) toggleOn else toggleOff)
             }
-            KiraToggleButton(checked = false, onCheckedChange = {}, enabled = false) { Text("禁用未选中") }
-            KiraToggleButton(checked = true, onCheckedChange = {}, enabled = false) { Text("禁用已选中") }
+            KiraToggleButton(checked = false, onCheckedChange = {}, enabled = false) { Text(disabledUnchecked) }
+            KiraToggleButton(checked = true, onCheckedChange = {}, enabled = false) { Text(disabledChecked) }
         }
     }
     SampleSection(R.string.component_gallery_variant_icon_and_text) {
@@ -173,13 +218,13 @@ internal fun ToggleButtonSamples() {
                 onCheckedChange = {},
                 enabled = false,
                 icon = { ToggleSampleIcon() },
-            ) { Text("禁用未选中") }
+            ) { Text(disabledUnchecked) }
             KiraToggleButton(
                 checked = true,
                 onCheckedChange = {},
                 enabled = false,
                 icon = { ToggleSampleIcon() },
-            ) { Text("禁用已选中") }
+            ) { Text(disabledChecked) }
         }
     }
     SampleSection(R.string.component_gallery_variant_icon_only) {
@@ -198,7 +243,7 @@ internal fun ToggleButtonSamples() {
     }
     LoadingButtonSamples { checked, loading, onChange ->
         KiraToggleButton(checked = checked, loading = loading, onCheckedChange = onChange) {
-            Text(if (it) "已切换" else "切换按钮")
+            Text(if (it) toggleOn else toggleOff)
         }
     }
 }
@@ -263,7 +308,7 @@ private fun SimulatedLoadingButton(
 @Composable
 internal fun SegmentedSample(parentContainerColor: Color, modifier: Modifier = Modifier) {
     var enabled by rememberSaveable { mutableStateOf(true) }
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         SampleRow {
             Row(
@@ -271,20 +316,26 @@ internal fun SegmentedSample(parentContainerColor: Color, modifier: Modifier = M
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("启用选择组")
+                Text(stringResource(R.string.component_gallery_segmented_enable))
                 KiraSwitch(checked = enabled, onCheckedChange = { enabled = it })
             }
-            KiraTextButton(onClick = { selected = null }, enabled = selected != null) { Text("清空选择") }
+            KiraTextButton(onClick = { selected = null }, enabled = selected != null) {
+                Text(stringResource(R.string.component_gallery_segmented_clear))
+            }
         }
         KiraSegmentedControl(
             parentContainerColor = parentContainerColor,
-            items = listOf("列表", "网格", "磁贴"),
+            items = listOf(
+                R.string.component_gallery_segmented_list,
+                R.string.component_gallery_segmented_grid,
+                R.string.component_gallery_segmented_tiles,
+            ),
             selected = selected,
             onSelectedChange = { selected = it },
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
-        ) { label ->
-            Text(label)
+        ) { labelRes ->
+            Text(stringResource(labelRes))
         }
     }
 }

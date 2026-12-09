@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -86,6 +87,7 @@ private fun ComponentDetailPage(
     var option by rememberSaveable { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
     val listState = rememberLazyListState()
     val feedback: (String) -> Unit = { message ->
         scope.launch {
@@ -132,18 +134,20 @@ private fun ComponentDetailPage(
                             onChooseMenu = {
                                 option = it
                                 overlay = null
-                                feedback("已选择选项 ${it + 1}")
+                                feedback(resources.getString(R.string.component_gallery_option_selected_feedback, it + 1))
                             },
                             onFeedback = feedback,
                             onSnackbarAction = {
                                 scope.launch {
                                     snackbar.currentSnackbarData?.dismiss()
                                     val result = snackbar.showSnackbar(
-                                        "操作已完成",
-                                        actionLabel = "撤销",
+                                        resources.getString(R.string.component_gallery_snackbar_done),
+                                        actionLabel = resources.getString(R.string.component_gallery_snackbar_undo),
                                         withDismissAction = true,
                                     )
-                                    if (result == SnackbarResult.ActionPerformed) feedback("已撤销")
+                                    if (result == SnackbarResult.ActionPerformed) {
+                                        feedback(resources.getString(R.string.component_gallery_snackbar_undone))
+                                    }
                                 }
                             },
                         )

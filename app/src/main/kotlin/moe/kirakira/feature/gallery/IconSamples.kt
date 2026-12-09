@@ -3,6 +3,7 @@ package moe.kirakira.feature.gallery
 import android.content.ClipData
 import android.content.res.Resources
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -70,16 +72,16 @@ import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.interactiveCardShadow
 
-private enum class GalleryIconGroup(val prefix: String, val label: String) {
-    CERASUS("ic_icon_", "Cerasus"),
-    CUSTOM("ic_custom_", "本地适配"),
-    SYMBOL("ic_symbol_", "Material Symbols"),
+private enum class GalleryIconGroup(val prefix: String, @param:StringRes val labelRes: Int) {
+    CERASUS("ic_icon_", R.string.component_gallery_icon_group_cerasus),
+    CUSTOM("ic_custom_", R.string.component_gallery_icon_group_custom),
+    SYMBOL("ic_symbol_", R.string.component_gallery_icon_group_symbol),
 }
 
-private enum class IconPreviewSize(val dp: Dp, val label: String) {
-    SMALL(18.dp, "18dp"),
-    MEDIUM(24.dp, "24dp"),
-    LARGE(32.dp, "32dp"),
+private enum class IconPreviewSize(val dp: Dp, val dpValue: Int) {
+    SMALL(18.dp, 18),
+    MEDIUM(24.dp, 24),
+    LARGE(32.dp, 32),
 }
 
 private data class GalleryIconEntry(
@@ -171,7 +173,7 @@ internal fun IconLibraryContent(
                     modifier = Modifier.fillMaxWidth(),
                     lineLimits = TextFieldLineLimits.SingleLine,
                     colors = KiraTextFieldDefaults.colors(pageBackgroundColor),
-                    placeholder = { Text("按名称筛选图标") },
+                    placeholder = { Text(stringResource(R.string.component_gallery_icon_filter_placeholder)) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(R.drawable.ic_icon_search),
@@ -203,7 +205,7 @@ internal fun IconLibraryContent(
                     FilterChip(
                         selected = selectedGroup == null,
                         onClick = { selectedGroup = null },
-                        label = { Text("全部 (${allIcons.size})") },
+                        label = { Text(stringResource(R.string.component_gallery_icon_filter_all, allIcons.size)) },
                         shape = CircleShape,
                         colors = chipColors,
                         border = null,
@@ -214,7 +216,15 @@ internal fun IconLibraryContent(
                             FilterChip(
                                 selected = selectedGroup == group,
                                 onClick = { selectedGroup = if (selectedGroup == group) null else group },
-                                label = { Text("${group.label} ($count)") },
+                                label = {
+                                    Text(
+                                        stringResource(
+                                            R.string.component_gallery_icon_group_count,
+                                            stringResource(group.labelRes),
+                                            count,
+                                        ),
+                                    )
+                                },
                                 shape = CircleShape,
                                 colors = chipColors,
                                 border = null,
@@ -230,7 +240,11 @@ internal fun IconLibraryContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "共 ${filtered.size} 个图标",
+                        text = pluralStringResource(
+                            R.plurals.component_gallery_icon_count,
+                            filtered.size,
+                            filtered.size,
+                        ),
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.onSurfaceVariant,
                     )
@@ -240,7 +254,7 @@ internal fun IconLibraryContent(
                         onSelectedChange = { previewSize = it },
                         parentContainerColor = pageBackgroundColor,
                     ) { size ->
-                        Text(size.label)
+                        Text(stringResource(R.string.component_gallery_size_dp, size.dpValue))
                     }
                 }
             }
@@ -248,7 +262,7 @@ internal fun IconLibraryContent(
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
                     ContentUnavailable(
                         state = ContentUnavailableState.EMPTY,
-                        title = "未找到匹配的图标",
+                        title = stringResource(R.string.component_gallery_icon_empty),
                         description = null,
                         iconRes = R.drawable.ic_icon_search,
                         presentation = ContentUnavailablePresentation.INLINE,
@@ -258,7 +272,11 @@ internal fun IconLibraryContent(
                 grouped.forEach { (group, groupIcons) ->
                     item(key = "heading_${group.name}", span = { GridItemSpan(maxLineSpan) }, contentType = "heading") {
                         Text(
-                            text = "${group.label} (${groupIcons.size})",
+                            text = stringResource(
+                                R.string.component_gallery_icon_group_count,
+                                stringResource(group.labelRes),
+                                groupIcons.size,
+                            ),
                             modifier = Modifier
                                 .padding(top = 8.dp)
                                 .semantics { heading() },
@@ -276,7 +294,7 @@ internal fun IconLibraryContent(
                                     clipboard.setClipEntry(
                                         ClipEntry(ClipData.newPlainText(entry.resourceName, reference)),
                                     )
-                                    onFeedback("已复制 $reference")
+                                    onFeedback(resources.getString(R.string.component_gallery_icon_copied, reference))
                                 }
                             },
                         )

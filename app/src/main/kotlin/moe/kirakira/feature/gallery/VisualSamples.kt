@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -57,7 +58,7 @@ internal fun ShadowSamples() {
     SampleSection(R.string.component_gallery_variant_elevations) {
         ShadowSampleRow {
             ShadowSampleElevations.forEach { elevation ->
-                SampleLabeledItem("${elevation}dp") {
+                SampleLabeledItem(stringResource(R.string.component_gallery_size_dp, elevation)) {
                     Box(Modifier.size(64.dp).elevationShadow(shape, elevation.dp).background(colors.surface, shape))
                 }
             }
@@ -67,14 +68,14 @@ internal fun ShadowSamples() {
         val semantic = LocalThemeSemanticColors.current
         ShadowSampleRow {
             listOf(
-                "中性" to colors.surface,
-                "灰色" to Color(0xFFE0E0E0),
-                "主题色" to colors.primary,
-                "成功" to semantic.success,
-                "警告" to semantic.warning,
-                "错误" to colors.error,
-            ).forEach { (label, color) ->
-                SampleLabeledItem(label) {
+                R.string.component_gallery_shadow_neutral to colors.surface,
+                R.string.component_gallery_shadow_grey to Color(0xFFE0E0E0),
+                R.string.component_gallery_shadow_primary to colors.primary,
+                R.string.component_gallery_shadow_success to semantic.success,
+                R.string.component_gallery_shadow_warning to semantic.warning,
+                R.string.component_gallery_shadow_error to colors.error,
+            ).forEach { (labelRes, color) ->
+                SampleLabeledItem(stringResource(labelRes)) {
                     Box(
                         Modifier.size(64.dp)
                             .materialColorShadow(CircleShape, color) { 4f }
@@ -86,13 +87,13 @@ internal fun ShadowSamples() {
     }
     SampleSection(R.string.component_gallery_variant_shapes) {
         ShadowSampleRow {
-            listOf<Pair<String, Shape>>(
-                "圆形" to CircleShape,
-                "圆角" to RoundedCornerShape(16.dp),
-                "矩形" to RectangleShape,
-                "切角（路径）" to CutCornerShape(16.dp),
-            ).forEach { (label, sampleShape) ->
-                SampleLabeledItem(label) {
+            listOf<Pair<Int, Shape>>(
+                R.string.component_gallery_shadow_shape_circle to CircleShape,
+                R.string.component_gallery_shadow_shape_rounded to RoundedCornerShape(16.dp),
+                R.string.component_gallery_shadow_shape_rectangle to RectangleShape,
+                R.string.component_gallery_shadow_shape_cut to CutCornerShape(16.dp),
+            ).forEach { (labelRes, sampleShape) ->
+                SampleLabeledItem(stringResource(labelRes)) {
                     Box(
                         Modifier.size(64.dp)
                             .elevationShadow(sampleShape, 4.dp)
@@ -104,13 +105,16 @@ internal fun ShadowSamples() {
     }
     SampleSection(R.string.component_gallery_variant_translucent) {
         Text(
-            "60% 不透明的表面：不擦除时能透出自己的阴影，knockout 擦掉轮廓内部。",
+            stringResource(R.string.component_gallery_shadow_translucent_desc),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
         ShadowSampleRow {
-            listOf("不擦除" to false, "擦除内部" to true).forEach { (label, knockout) ->
-                SampleLabeledItem(label) {
+            listOf(
+                R.string.component_gallery_shadow_without_knockout to false,
+                R.string.component_gallery_shadow_with_knockout to true,
+            ).forEach { (labelRes, knockout) ->
+                SampleLabeledItem(stringResource(labelRes)) {
                     Box(
                         Modifier.size(width = 96.dp, height = 64.dp)
                             .elevationShadow(shape, 8.dp, knockout = knockout)
@@ -122,18 +126,18 @@ internal fun ShadowSamples() {
     }
     SampleSection(R.string.component_gallery_variant_inset) {
         Text(
-            "凹陷的容器：中性色底取主题中性阴影，彩色底取自身颜色压暗。下方实时调节里的输入框同样受三个旋钮控制。",
+            stringResource(R.string.component_gallery_shadow_inset_desc),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
         ShadowSampleRow {
             val control = ThemeColorDefaults.controlContainerColor(ThemeColorDefaults.settingsBackgroundColor())
             listOf(
-                "中性" to control,
-                "主题色浅底" to colors.primaryContainer,
-                "主题色" to colors.primary,
-            ).forEach { (label, color) ->
-                SampleLabeledItem(label) {
+                R.string.component_gallery_shadow_neutral to control,
+                R.string.component_gallery_shadow_primary_container to colors.primaryContainer,
+                R.string.component_gallery_shadow_primary to colors.primary,
+            ).forEach { (labelRes, color) ->
+                SampleLabeledItem(stringResource(labelRes)) {
                     Box(
                         Modifier.size(width = 96.dp, height = 48.dp)
                             .background(color, shape)
@@ -183,16 +187,32 @@ private fun ShadowTuningSample() {
                 )
             }
         }
-        ShadowKnob("高度", "%.1fdp".format(elevation), elevation / SHADOW_SAMPLE_MAX_ELEVATION) {
+        ShadowKnob(
+            stringResource(R.string.component_gallery_shadow_knob_elevation),
+            stringResource(R.string.component_gallery_shadow_elevation_value, elevation),
+            elevation / SHADOW_SAMPLE_MAX_ELEVATION,
+        ) {
             elevation = it * SHADOW_SAMPLE_MAX_ELEVATION
         }
-        ShadowKnob("range（范围）", "×%.2f".format(range), range / SHADOW_SAMPLE_MAX_KNOB) {
+        ShadowKnob(
+            stringResource(R.string.component_gallery_shadow_knob_range),
+            stringResource(R.string.component_gallery_shadow_multiplier_value, range),
+            range / SHADOW_SAMPLE_MAX_KNOB,
+        ) {
             range = it * SHADOW_SAMPLE_MAX_KNOB
         }
-        ShadowKnob("offset（偏移）", "×%.2f".format(offset), offset / SHADOW_SAMPLE_MAX_KNOB) {
+        ShadowKnob(
+            stringResource(R.string.component_gallery_shadow_knob_offset),
+            stringResource(R.string.component_gallery_shadow_multiplier_value, offset),
+            offset / SHADOW_SAMPLE_MAX_KNOB,
+        ) {
             offset = it * SHADOW_SAMPLE_MAX_KNOB
         }
-        ShadowKnob("intensity（浓度）", "×%.2f".format(intensity), intensity / SHADOW_SAMPLE_MAX_KNOB) {
+        ShadowKnob(
+            stringResource(R.string.component_gallery_shadow_knob_intensity),
+            stringResource(R.string.component_gallery_shadow_multiplier_value, intensity),
+            intensity / SHADOW_SAMPLE_MAX_KNOB,
+        ) {
             intensity = it * SHADOW_SAMPLE_MAX_KNOB
         }
         KiraTextButton(
@@ -202,7 +222,7 @@ private fun ShadowTuningSample() {
                 offset = defaults.offset
                 intensity = defaults.intensity
             },
-        ) { Text("恢复主题默认值") }
+        ) { Text(stringResource(R.string.component_gallery_shadow_reset_defaults)) }
     }
 }
 
@@ -238,7 +258,9 @@ private fun ShadowSampleRow(content: @Composable FlowRowScope.() -> Unit) {
 internal fun LogoSamples() {
     var replay by rememberSaveable { mutableIntStateOf(0) }
     SampleSection(R.string.component_gallery_variant_all_logos) {
-        KiraTextButton(onClick = { replay++ }) { Text("重播入场动画") }
+        KiraTextButton(onClick = { replay++ }) {
+            Text(stringResource(R.string.component_gallery_illustration_replay))
+        }
         // Recreating the logos restarts their entrance animations.
         key(replay) {
             FlowRow(
@@ -246,12 +268,48 @@ internal fun LogoSamples() {
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
-                SampleLabeledItem("关注（FollowingIllustration）") { FollowingIllustration() }
-                SampleLabeledItem("收藏（FavoritesIllustration）") { FavoritesIllustration() }
-                SampleLabeledItem("历史（HistorySearchIllustration）") { HistorySearchIllustration() }
-                SampleLabeledItem("设置搜索（SettingsSearchIllustration）") { SettingsSearchIllustration(isActive = true) }
-                SampleLabeledItem("搜索历史为空（SearchHistoryEmptyIllustration）") { SearchHistoryEmptyIllustration() }
-                SampleLabeledItem("视频搜索为空（SearchVideosEmptyIllustration）") { SearchVideosEmptyIllustration() }
+                SampleLabeledItem(
+                    stringResource(
+                        R.string.component_gallery_illustration_label,
+                        stringResource(R.string.component_gallery_illustration_following),
+                        "FollowingIllustration",
+                    ),
+                ) { FollowingIllustration() }
+                SampleLabeledItem(
+                    stringResource(
+                        R.string.component_gallery_illustration_label,
+                        stringResource(R.string.component_gallery_illustration_favorites),
+                        "FavoritesIllustration",
+                    ),
+                ) { FavoritesIllustration() }
+                SampleLabeledItem(
+                    stringResource(
+                        R.string.component_gallery_illustration_label,
+                        stringResource(R.string.component_gallery_illustration_history),
+                        "HistorySearchIllustration",
+                    ),
+                ) { HistorySearchIllustration() }
+                SampleLabeledItem(
+                    stringResource(
+                        R.string.component_gallery_illustration_label,
+                        stringResource(R.string.component_gallery_illustration_settings_search),
+                        "SettingsSearchIllustration",
+                    ),
+                ) { SettingsSearchIllustration(isActive = true) }
+                SampleLabeledItem(
+                    stringResource(
+                        R.string.component_gallery_illustration_label,
+                        stringResource(R.string.component_gallery_illustration_search_history_empty),
+                        "SearchHistoryEmptyIllustration",
+                    ),
+                ) { SearchHistoryEmptyIllustration() }
+                SampleLabeledItem(
+                    stringResource(
+                        R.string.component_gallery_illustration_label,
+                        stringResource(R.string.component_gallery_illustration_search_videos_empty),
+                        "SearchVideosEmptyIllustration",
+                    ),
+                ) { SearchVideosEmptyIllustration() }
             }
         }
     }
