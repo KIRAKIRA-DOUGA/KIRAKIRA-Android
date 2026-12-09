@@ -14,7 +14,7 @@ import moe.kirakira.R
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
 @Composable
-fun SectionHeader(
+internal fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
 ) {

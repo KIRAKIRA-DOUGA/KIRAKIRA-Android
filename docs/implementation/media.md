@@ -88,7 +88,7 @@
 - **播放图标**由 `showPauseIcon` 驱动：Media3 的 `playWhenReady` 为真且未结束、未报错时显示暂停图标，缓冲不会让它变回播放图标。`playing` 仍然表达 `isPlaying`，用于画中画等行为。
 - 控制层局部提供白色的 `LocalRippleConfiguration`；弹出的设置面板继续跟随应用主题。
 
-播放进度使用共享的 [SmoothSlider](components.md#滑杆点击动画)，缓冲和已播放位置由两层 `SliderDefaults.Track` 显示，底层只绘制，不带交互和语义。跳转在完成回调里提交。未知时长和播放器释放时显示零缓冲。
+播放进度使用共享的 [KiraSlider](components.md#滑杆点击动画)，缓冲和已播放位置由两层 `SliderDefaults.Track` 显示，底层只绘制，不带交互和语义。跳转在完成回调里提交。未知时长和播放器释放时显示零缓冲。
 
 图标来源见 [Cerasus 播放器图标](../../third_party/cerasus-icons/README.md#播放器图标)。
 
@@ -380,7 +380,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 - 颜色色块未选中时为圆角方形，按住或选中时形变为圆形；选中过程中同时转过 90°，圆形静止时看不出旋转，取消选中后方形回正。外圈和选中扩散环复用同一条轮廓，颜色取色块本身的颜色，接近白色时（亮度 ≥ 0.8）改用主题 `primary`，否则在浅色背景上看不见；按压不缩放色块。
   - 对勾不用图标资源，而是按 Cerasus `check` 的中心线（2 单位宽、圆端点的折线）逐段描出，写完后与原图标重合。选中时等色块开始变形后才动笔（380 ms，延迟 60 ms），取消选中时快速擦除。
   - 扩散环是动效曲线统一取自 `motionScheme` 的例外：效果类弹簧最慢的 `slowEffectsSpec` 约 0.23 秒就停下，绝大部分位移在前几帧完成，看起来是一闪而过。所以扩散环改用 700 ms 的线性时间轴，绘制时再分别整形：半径按强调减速曲线（0.05, 0.7, 0.1, 1）外扩，透明度先淡入、再缓慢淡出，线宽随之变细。
-- 位置与方向用 `Segmented` 展示四档；任一标签超过两行或分段过窄时，整组改用纵向的单选列表。
+- 位置与方向用 `KiraSegmentedControl` 展示四档；任一标签超过两行或分段过窄时，整组改用纵向的单选列表。
 - “创作者专属渐变”的文案和示例沿用 Cerasus 的 `FlyoutDanmakuFormat.vue`。播放器、预览和开关示例共用 `DanmakuColors.rainbowOutline` 的颜色定义。
 
 ## 弹幕显示与设置

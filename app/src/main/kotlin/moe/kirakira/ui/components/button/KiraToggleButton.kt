@@ -27,7 +27,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
  * [visualChecked] can retain the displayed state while an operation awaits confirmation.
  */
 @Composable
-internal fun ShadowToggleButton(
+internal fun KiraToggleButton(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,

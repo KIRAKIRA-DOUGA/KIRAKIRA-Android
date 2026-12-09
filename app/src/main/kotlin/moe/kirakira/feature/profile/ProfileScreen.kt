@@ -67,7 +67,7 @@ import moe.kirakira.ui.components.scaffold.LocalPageBackButtonVisible
 import moe.kirakira.ui.components.scaffold.PagerTabRow
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopHeader
-import moe.kirakira.ui.components.scaffold.appTopAppBarColors
+import moe.kirakira.ui.components.scaffold.KiraTopAppBarDefaults
 import moe.kirakira.ui.components.scaffold.rememberCollapsingTabState
 import moe.kirakira.ui.components.scaffold.topAppBarContentWidth
 import moe.kirakira.ui.components.status.ContentPullToRefresh
@@ -169,7 +169,7 @@ internal fun ProfileScreen(
                             }
                         },
                         actions = { actions(wide || tabsPinned, hazeState) },
-                        colors = appTopAppBarColors(),
+                        colors = KiraTopAppBarDefaults.colors(),
                         modifier = if (wide) {
                             Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Horizontal))
                         } else {

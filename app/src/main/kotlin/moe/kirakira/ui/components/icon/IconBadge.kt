@@ -23,14 +23,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Tonal roles for [IconBadge]; each maps to a container/content pair of the color scheme. */
-enum class IconBadgeTone { PRIMARY, SECONDARY, TERTIARY, NEUTRAL, ERROR }
+internal enum class IconBadgeTone { PRIMARY, SECONDARY, TERTIARY, NEUTRAL, ERROR }
 
 /**
  * Expressive leading icon: a MaterialShapes container tinted with a tonal role. Colors animate so
  * state-driven tone changes (for example privacy visibility) stay smooth.
  */
 @Composable
-fun IconBadge(
+internal fun IconBadge(
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     shape: Shape = MaterialShapes.Cookie9Sided.toShape(),

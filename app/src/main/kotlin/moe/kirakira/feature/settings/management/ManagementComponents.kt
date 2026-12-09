@@ -36,13 +36,13 @@ import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.list.ConnectedLazyColumn
 import moe.kirakira.ui.components.list.ConnectedLazyListScope
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
-import moe.kirakira.ui.components.status.ContentLoadingView
+import moe.kirakira.ui.components.status.ContentLoading
 import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentStatusViewport
 import moe.kirakira.ui.components.status.ContentUnavailableAction
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 
 @StringRes
 internal fun RuleCategory.titleRes(): Int = when (this) {
@@ -130,7 +130,7 @@ internal fun ManagementFrame(
                 bottom = padding.calculateBottomPadding() + 104.dp,
             )
             if (!signedIn) {
-                ContentUnavailableView(
+                ContentUnavailable(
                     state = ContentUnavailableState.EMPTY,
                     modifier = Modifier.padding(padding),
                     title = stringResource(R.string.management_sign_in),
@@ -140,7 +140,7 @@ internal fun ManagementFrame(
                     primaryAction = ContentUnavailableAction(stringResource(R.string.management_login), onLogin),
                 )
             } else if (!loaded && loading) {
-                ContentLoadingView(modifier = Modifier.fillMaxSize().padding(listContentPadding))
+                ContentLoading(modifier = Modifier.fillMaxSize().padding(listContentPadding))
             } else {
                 PrepareSettingsSearchList(listState, searchItemKeys, searchItemKey)
                 ContentStatusViewport(
@@ -157,7 +157,7 @@ internal fun ManagementFrame(
                     ) {
                         content(statusModifier)
                         if (error != null) item {
-                            ContentUnavailableView(
+                            ContentUnavailable(
                                 state = ContentUnavailableState.ERROR,
                                 modifier = Modifier.padding(top = 8.dp),
                                 description = stringResource(error),
@@ -174,7 +174,7 @@ internal fun ManagementFrame(
 
 @Composable
 internal fun ManagementEmpty(@DrawableRes icon: Int, title: String, modifier: Modifier = Modifier) {
-    ContentUnavailableView(
+    ContentUnavailable(
         state = ContentUnavailableState.EMPTY,
         modifier = modifier,
         title = title,

@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
  * and keeps layout, touch target, ripple, focus ring and semantics.
  */
 @Composable
-internal fun ShadowRadioButton(
+internal fun KiraRadioButton(
     selected: Boolean,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,

@@ -49,10 +49,10 @@ import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 import moe.kirakira.ui.adaptive.browsePageWidth
 import moe.kirakira.ui.components.button.DestructiveActionIcon
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
-import moe.kirakira.ui.components.illustration.SearchHistoryEmptyLogo
-import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
+import moe.kirakira.ui.components.illustration.SearchHistoryEmptyIllustration
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
 import moe.kirakira.ui.components.search.SearchIconButton
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentStatusViewport
@@ -106,7 +106,7 @@ internal fun SearchHistoryContent(
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FlatTextButton(
+                    KiraTextButton(
                         onClick = { onEvent(SearchEvent.RequestClearHistory) },
                         enabled = state.ready && !state.historyBusy && state.history.isNotEmpty(),
                     ) { Text(stringResource(R.string.search_history_clear)) }
@@ -125,7 +125,7 @@ internal fun SearchHistoryContent(
                             empty = state.historyLoaded,
                             emptyTitle = stringResource(R.string.search_history_empty),
                             emptyDescription = null,
-                            emptyIcon = { SearchHistoryEmptyLogo(isActive = isActive) },
+                            emptyIcon = { SearchHistoryEmptyIllustration(isActive = isActive) },
                             emptyIconRes = R.drawable.ic_icon_history,
                         )
                     }
@@ -243,10 +243,10 @@ internal fun SearchHistoryError(
             style = MaterialTheme.typography.bodyMedium,
         )
         Row {
-            FlatTextButton(onClick = { onEvent(SearchEvent.RetryHistory) }) {
+            KiraTextButton(onClick = { onEvent(SearchEvent.RetryHistory) }) {
                 Text(stringResource(R.string.search_history_reload))
             }
-            if (canDismiss) FlatTextButton(onClick = { onEvent(SearchEvent.DismissHistoryError) }) {
+            if (canDismiss) KiraTextButton(onClick = { onEvent(SearchEvent.DismissHistoryError) }) {
                 Text(stringResource(R.string.search_history_dismiss))
             }
         }
@@ -256,17 +256,17 @@ internal fun SearchHistoryError(
 @Composable
 internal fun ClearSearchHistoryDialog(state: SearchUiState, onEvent: (SearchEvent) -> Unit) {
     if (!state.clearHistoryOpen) return
-    ActionDialog(
+    KiraAlertDialog(
         onDismissRequest = { onEvent(SearchEvent.DismissClearHistory) },
         icon = { DestructiveActionIcon(R.drawable.ic_icon_delete) },
         title = { Text(stringResource(R.string.search_history_clear_title)) },
         actions = {
-            ShadowButton(
+            KiraButton(
                 onClick = { onEvent(SearchEvent.ClearHistory) },
                 destructive = true,
                 enabled = state.ready && !state.historyBusy,
             ) { Text(stringResource(R.string.search_history_clear)) }
-            FlatTextButton(
+            KiraTextButton(
                 onClick = { onEvent(SearchEvent.DismissClearHistory) },
                 contentPadding = ButtonDefaults.ContentPadding,
             ) {

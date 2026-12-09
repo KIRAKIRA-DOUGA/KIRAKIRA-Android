@@ -20,9 +20,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import moe.kirakira.R
-import moe.kirakira.ui.components.overlay.MenuPopup
-import moe.kirakira.ui.components.overlay.menuItemColors
-import moe.kirakira.ui.components.overlay.menuItemShapes
+import moe.kirakira.ui.components.overlay.KiraDropdownMenu
+import moe.kirakira.ui.components.overlay.KiraMenuDefaults
 import moe.kirakira.ui.components.search.SearchIconButton
 import moe.kirakira.ui.components.video.VideoCardLayout
 
@@ -60,12 +59,12 @@ private fun SearchSortMenu(state: SearchUiState, onEvent: (SearchEvent) -> Unit)
             onClick = { expanded = true },
             enabled = state.ready,
         )
-        MenuPopup(
+        KiraDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            val colors = menuItemColors()
-            val shapes = menuItemShapes()
+            val colors = KiraMenuDefaults.itemColors()
+            val shapes = KiraMenuDefaults.itemShapes()
             SearchSort.entries.forEach { sort ->
                 val isSelected = state.sort == sort
                 SelectableDropdownMenuItem(

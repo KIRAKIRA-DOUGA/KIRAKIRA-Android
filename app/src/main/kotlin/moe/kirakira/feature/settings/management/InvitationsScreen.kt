@@ -53,20 +53,20 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import moe.kirakira.R
 import moe.kirakira.data.settings.Invitation
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
-import moe.kirakira.ui.components.button.ShadowFloatingActionButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
+import moe.kirakira.ui.components.button.KiraFloatingActionButton
 import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.list.ConnectedLazyColumn
 import moe.kirakira.ui.components.list.LazyListScrollbar
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.smoothScrollToTop
 import moe.kirakira.ui.components.status.ContentStatusViewport
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.text.AnimatedNumberText
 import moe.kirakira.ui.theme.KIRAKIRATheme
 import moe.kirakira.ui.theme.MonoFontFamily
@@ -99,15 +99,15 @@ private fun InvitationRetryDialog(
     onCheck: () -> Unit,
     onCreate: () -> Unit,
 ) {
-    ActionDialog(
+    KiraAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.invitation_creation_unconfirmed_title)) },
         text = { Text(stringResource(R.string.invitation_creation_retry_message)) },
         actions = {
-            ShadowButton(onClick = { onDismiss(); onCheck() }, enabled = canCheckStatus) {
+            KiraButton(onClick = { onDismiss(); onCheck() }, enabled = canCheckStatus) {
                 Text(stringResource(R.string.security_check_status))
             }
-            FlatTextButton(onClick = onCreate, enabled = canCreate) {
+            KiraTextButton(onClick = onCreate, enabled = canCreate) {
                 Text(stringResource(R.string.invitation_generate_again))
             }
         },
@@ -198,7 +198,7 @@ private fun InvitationStatistics(state: SettingsLoad<List<Invitation>>, accountR
 
 @Composable
 private fun InvitationFab(enabled: Boolean, onCreate: () -> Unit) {
-    ShadowFloatingActionButton(
+    KiraFloatingActionButton(
         onClick = onCreate,
         enabled = enabled,
         // Together with Scaffold's 16dp margins, keep the elevation shadow clear of the edges.
@@ -263,7 +263,7 @@ private fun InvitationList(
                 )
             }
             if (error != null) item {
-                ContentUnavailableView(
+                ContentUnavailable(
                     state = ContentUnavailableState.ERROR,
                     modifier = Modifier.fillMaxWidth().then(
                         if (invitations.isEmpty()) statusModifier

@@ -88,11 +88,11 @@ import moe.kirakira.data.settings.PlaybackSettings
 import moe.kirakira.ui.components.icon.AnimatedSlashIcon
 import moe.kirakira.ui.components.icon.SlashIconType
 import moe.kirakira.ui.components.icon.rememberSlashIconProgress
-import moe.kirakira.ui.components.selection.DraggableSwitch
-import moe.kirakira.ui.components.selection.SmoothSlider
+import moe.kirakira.ui.components.selection.KiraSwitch
+import moe.kirakira.ui.components.selection.KiraSlider
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.video.VideoArtwork
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
@@ -414,7 +414,7 @@ internal fun VideoPlayer(
                         if (state.failed) {
                             Column(contentModifier) {
                                 topBar()
-                                ContentUnavailableView(
+                                ContentUnavailable(
                                     state = ContentUnavailableState.ERROR,
                                     title = stringResource(R.string.player_error),
                                     description = null,
@@ -505,7 +505,7 @@ internal fun VideoPlayer(
                                         itemVerticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         val danmakuLabel = stringResource(R.string.danmaku_display)
-                                        DraggableSwitch(
+                                        KiraSwitch(
                                             checked = danmakuSettings?.enabled == true,
                                             onCheckedChange = { enabled -> controlAction { onDanmakuEnabled(enabled) } },
                                             enabled = active && danmakuSettings != null,
@@ -541,7 +541,7 @@ internal fun VideoPlayer(
                                     }
                                 },
                                 progress = {
-                                    if (!externalTransport) SmoothSlider(
+                                    if (!externalTransport) KiraSlider(
                                         state = slider,
                                         colors = sliderColors,
                                         onValueChange = { value ->

@@ -42,15 +42,15 @@ internal fun AnimatedNavigationIcon(
     val color = tint ?: ColorProducer { contentColor }
     val motionLayer = when (icon) {
         NavigationIcon.PERSON -> {
-            PersonTabIcon(selected, color, modifier)
+            PersonNavigationIcon(selected, color, modifier)
             return
         }
         NavigationIcon.FOLLOWING, NavigationIcon.CERASUS_FOLLOWING -> {
-            FollowingTabIcon(icon, selected, color, modifier)
+            FollowingNavigationIcon(icon, selected, color, modifier)
             return
         }
         NavigationIcon.HISTORY -> {
-            HistoryTabIcon(selected, color, modifier)
+            HistoryNavigationIcon(selected, color, modifier)
             return
         }
         NavigationIcon.HOME -> Modifier.animateIconShape(homeChoreography, selected)
@@ -77,7 +77,7 @@ internal fun AnimatedNavigationIcon(
 
 @Composable
 private fun Modifier.animateIconShape(choreography: TabIconChoreography, selected: Boolean): Modifier {
-    val motion = rememberTabSelectionMotion(selected, choreography.durationMillis)
+    val motion = rememberNavigationIconSelectionMotion(selected, choreography.durationMillis)
     return graphicsLayer { choreography.applyTo(this, motion) }
 }
 
@@ -89,7 +89,7 @@ private class TabIconChoreography(
     private val widthScale: MotionTrack,
     private val heightScale: MotionTrack = widthScale,
 ) {
-    fun applyTo(layer: GraphicsLayerScope, motion: TabSelectionMotion) {
+    fun applyTo(layer: GraphicsLayerScope, motion: NavigationIconSelectionMotion) {
         layer.transformOrigin = pivot
         translationYDp?.let { layer.translationY = with(layer) { motion.sample(it, 0f).dp.toPx() } }
         rotationDegrees?.let { layer.rotationZ = motion.sample(it, 0f) }

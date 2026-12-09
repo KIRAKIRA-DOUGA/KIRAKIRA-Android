@@ -25,7 +25,7 @@ import moe.kirakira.feature.update.UpdateStatus
 import moe.kirakira.feature.update.UpdateStatusPreviewProvider
 import moe.kirakira.feature.update.UpdateUiState
 import moe.kirakira.feature.update.messageRes
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.theme.KIRAKIRATheme
 import moe.kirakira.ui.theme.ThemeColorDefaults
 
@@ -58,7 +58,7 @@ internal fun AboutUpdateSection(
             onClick = if (status.update != null) onOpenUpdate else onCheck,
             enabled = status != UpdateStatus.Checking,
             trailing = if (status == UpdateStatus.Checking) {
-                { IndeterminateCircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) }
+                { KiraCircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) }
             } else null,
         )
         SettingsSwitchItem(

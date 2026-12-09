@@ -66,13 +66,13 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import moe.kirakira.R
 import moe.kirakira.data.content.VideoTag
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.form.ObserveTextFieldBinding
 import moe.kirakira.ui.components.form.TextFieldBinding
 import moe.kirakira.ui.components.form.dismissKeyboardOnBlankTap
 import moe.kirakira.ui.components.icon.ShadingIcon
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
-import moe.kirakira.ui.components.scaffold.PageTopAppBar
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBar
 import moe.kirakira.ui.components.scaffold.centeredTopAppBarContent
 import moe.kirakira.ui.content.TagSearchState
 
@@ -218,7 +218,7 @@ internal fun TagSearchDialog(
                         enabled = enabled && !confirming && pendingExit == null,
                         snackbarHost = snackbarHost,
                         actions = {
-                            FlatTextButton(
+                            KiraTextButton(
                                 onClick = {
                                     if (pendingExit == null) {
                                         if (confirmOnExit) {
@@ -306,7 +306,7 @@ private fun TagSearchDialogContent(
     LaunchedEffect(requestInputFocus) {
         if (requestInputFocus) inputFocus.requestFocus()
     }
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier
             .fillMaxSize()
             .imePadding()
@@ -324,7 +324,7 @@ private fun TagSearchDialogContent(
                         endPadding = 0.dp,
                         offset = DpOffset(32.dp, 32.dp),
                     )
-                    PageTopAppBar(
+                    KiraTopAppBar(
                         title = stringResource(R.string.search_choose_tags),
                         onBack = onDismiss,
                         modifier = Modifier

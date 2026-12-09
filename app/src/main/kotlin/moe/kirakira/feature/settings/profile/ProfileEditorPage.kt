@@ -20,10 +20,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import moe.kirakira.R
 import moe.kirakira.ui.components.button.DestructiveActionIcon
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.form.TextFieldEdits
-import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
 
 @Composable
 internal fun ProfileEditorPage(
@@ -56,7 +56,7 @@ internal fun ProfileEditorPage(
         model.dismissDiscard()
         onDiscardCancelled()
     }
-    if (state.confirmDiscard) ActionDialog(
+    if (state.confirmDiscard) KiraAlertDialog(
         onDismissRequest = ::cancelDiscard,
         icon = { DestructiveActionIcon(R.drawable.ic_icon_edit) },
         title = { Text(stringResource(R.string.profile_discard_title)) },
@@ -66,14 +66,14 @@ internal fun ProfileEditorPage(
             else -> R.string.profile_discard_message
         })) },
         actions = {
-            ShadowButton(
+            KiraButton(
                 onClick = {
                     model.dismissDiscard()
                     onDiscardConfirmed()
                 },
                 destructive = true,
             ) { Text(stringResource(R.string.profile_discard)) }
-            FlatTextButton(
+            KiraTextButton(
                 contentPadding = ButtonDefaults.ContentPadding,
                 onClick = ::cancelDiscard,
             ) {

@@ -57,8 +57,8 @@ PR 默认报告构建结果，纯文档修改报告内容与链接检查结果�
 
 ```sh
 android preview render :app \
-  --fqn=moe.kirakira.ui.components.illustration.HistorySearchLogoKt.HistorySearchLogoPreview \
-  --fqn=moe.kirakira.ui.components.illustration.HistorySearchLogoKt.HistorySearchLogoDarkPreview \
+  --fqn=moe.kirakira.ui.components.illustration.HistorySearchIllustrationKt.HistorySearchIllustrationPreview \
+  --fqn=moe.kirakira.ui.components.illustration.HistorySearchIllustrationKt.HistorySearchIllustrationDarkPreview \
   --format=json \
   --output=/tmp/history-clock-previews \
   -- --console=plain --no-scan
@@ -70,12 +70,12 @@ android preview render :app \
 
 ```sh
 android studio render-compose-preview \
-  app/src/main/kotlin/moe/kirakira/ui/components/illustration/HistorySearchLogo.kt \
-  HistorySearchLogoPreview \
+  app/src/main/kotlin/moe/kirakira/ui/components/illustration/HistorySearchIllustration.kt \
+  HistorySearchIllustrationPreview \
   --output-image-file=/tmp/history-clock-light.png
 ```
 
-兼容入口中，将 composable 名改为 `HistorySearchLogoDarkPreview` 可导出深色预览；存在多个 Studio 项目时，用 `--project` 指定项目绝对路径。该入口可能返回 IDE 旧缓存；代码发生可见变化而图片仍相同时，等待 IDE 完成更新后重新导出，并实际查看生成图片。两个入口只渲染指定预览，不新增基线比较或自动测试；预览检查仍须遵循[构建与检查](../CONTRIBUTING.md#构建与检查)的用户授权约定。
+兼容入口中，将 composable 名改为 `HistorySearchIllustrationDarkPreview` 可导出深色预览；存在多个 Studio 项目时，用 `--project` 指定项目绝对路径。该入口可能返回 IDE 旧缓存；代码发生可见变化而图片仍相同时，等待 IDE 完成更新后重新导出，并实际查看生成图片。两个入口只渲染指定预览，不新增基线比较或自动测试；预览检查仍须遵循[构建与检查](../CONTRIBUTING.md#构建与检查)的用户授权约定。
 
 也可在 Android Studio 打开预览文件，切换到 **Design** 或 **Split** 并刷新 Preview：
 

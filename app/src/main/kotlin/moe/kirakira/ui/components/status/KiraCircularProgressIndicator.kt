@@ -1,51 +1,40 @@
+// Material 2 supplies the indeterminate progress animation; determinate progress and theme colors come from Material 3.
+@file:Suppress("UsingMaterialAndMaterial3Libraries")
+
 package moe.kirakira.ui.components.status
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.material.CircularProgressIndicator as M2CircularProgressIndicator
+import androidx.compose.material.ProgressIndicatorDefaults as M2ProgressIndicatorDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import moe.kirakira.ui.components.motion.rememberValueChangeAnimationSpec
 
-/** A determinate linear indicator that slides to a new [progress] like `SmoothSlider`. */
 @Composable
-internal fun SmoothLinearProgressIndicator(
-    progress: Float,
+internal fun KiraCircularProgressIndicator(
     modifier: Modifier = Modifier,
-    color: Color = ProgressIndicatorDefaults.linearColor,
-    trackColor: Color = ProgressIndicatorDefaults.linearTrackColor,
-    strokeCap: StrokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-    gapSize: Dp = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
-    drawStopIndicator: DrawScope.() -> Unit = {
-        ProgressIndicatorDefaults.drawStopIndicator(
-            drawScope = this,
-            stopSize = ProgressIndicatorDefaults.LinearTrackStopIndicatorSize,
-            color = color,
-            strokeCap = strokeCap,
-        )
-    },
+    color: Color = MaterialTheme.colorScheme.primary,
+    strokeWidth: Dp = M2ProgressIndicatorDefaults.StrokeWidth,
 ) {
-    val displayed = animateProgress(progress)
-    LinearProgressIndicator(
-        progress = displayed,
+    M2CircularProgressIndicator(
         modifier = modifier,
         color = color,
-        trackColor = trackColor,
-        strokeCap = strokeCap,
-        gapSize = gapSize,
-        drawStopIndicator = drawStopIndicator,
+        strokeWidth = strokeWidth,
+        backgroundColor = Color.Transparent,
+        strokeCap = StrokeCap.Round,
     )
 }
 
-/** A determinate circular indicator that slides to a new [progress] like `SmoothSlider`. */
+/** A determinate circular indicator that slides to a new [progress] like `KiraSlider`. */
 @Composable
-internal fun SmoothCircularProgressIndicator(
+internal fun KiraCircularProgressIndicator(
     progress: Float,
     modifier: Modifier = Modifier,
     color: Color = ProgressIndicatorDefaults.circularColor,
@@ -72,7 +61,7 @@ private fun animateProgress(progress: Float): () -> Float {
     val state = animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = rememberValueChangeAnimationSpec(),
-        label = "Progress",
+        label = "Circular progress",
     )
     return remember(state) { { state.value } }
 }

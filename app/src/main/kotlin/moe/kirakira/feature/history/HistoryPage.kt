@@ -79,9 +79,9 @@ import moe.kirakira.data.auth.isReadyForContent
 import moe.kirakira.data.history.HistoryEntry
 import moe.kirakira.ui.adaptive.browsePageMaxWidth
 import moe.kirakira.ui.components.icon.ShadingIcon
-import moe.kirakira.ui.components.illustration.HistorySearchLogo
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
-import moe.kirakira.ui.components.scaffold.PageTopAppBar
+import moe.kirakira.ui.components.illustration.HistorySearchIllustration
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBar
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.topAppBarContentWidth
 import moe.kirakira.ui.components.search.PageSearchBarAnchor
@@ -93,8 +93,8 @@ import moe.kirakira.ui.components.status.ContentStatusViewport
 import moe.kirakira.ui.components.status.ContentUnavailableAction
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
-import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
+import moe.kirakira.ui.components.status.ContentUnavailable
+import moe.kirakira.ui.components.status.KiraLinearProgressIndicator
 import moe.kirakira.ui.components.status.messageRes
 import moe.kirakira.ui.components.text.UsernameText
 import moe.kirakira.ui.components.text.dateOnlyText
@@ -200,7 +200,7 @@ internal fun HistoryScreen(
         }
     }
     Box(modifier.fillMaxSize().onGloballyPositioned { pageOrigin = it.positionOnScreen() }) {
-        FrostedScaffold(
+        KiraScaffold(
             modifier = Modifier.fillMaxSize().blockNavigationInput(searchOpen),
             topBar = {
                 Column {
@@ -212,7 +212,7 @@ internal fun HistoryScreen(
                             alignment = Alignment.BottomEnd,
                             offset = DpOffset(32.dp, 32.dp),
                         )
-                        PageTopAppBar(
+                        KiraTopAppBar(
                             title = stringResource(R.string.me_history),
                             onBack = onBack,
                             modifier = Modifier.topAppBarContentWidth(browsePageMaxWidth),
@@ -315,12 +315,12 @@ private fun HistoryContent(
                     span = { GridItemSpan(maxLineSpan) },
                     contentType = "status",
                 ) {
-                    if (ready && !signedIn) ContentUnavailableView(
+                    if (ready && !signedIn) ContentUnavailable(
                         state = ContentUnavailableState.EMPTY,
                         modifier = statusModifier,
                         title = stringResource(R.string.history_sign_in),
                         description = null,
-                        icon = { HistorySearchLogo(isActive = isActive) },
+                        icon = { HistorySearchIllustration(isActive = isActive) },
                         primaryAction = ContentUnavailableAction(stringResource(R.string.auth_sign_in), onLogin),
                         presentation = ContentUnavailablePresentation.INLINE,
                     ) else ContentStatus(
@@ -331,7 +331,7 @@ private fun HistoryContent(
                         empty = sections.isEmpty(),
                         emptyTitle = stringResource(if (query.trim().isEmpty()) R.string.history_empty else R.string.history_no_results),
                         emptyDescription = null,
-                        emptyIcon = { HistorySearchLogo(isActive = isActive) },
+                        emptyIcon = { HistorySearchIllustration(isActive = isActive) },
                     )
                 }
                 if (ready && signedIn) sections.forEach { (day, entries) ->
@@ -393,7 +393,7 @@ private fun HistoryRow(
                         onPainterChange = { zoomSource?.painter = it },
                     )
                     entry.progress?.let { progress ->
-                        SmoothLinearProgressIndicator(
+                        KiraLinearProgressIndicator(
                             progress = progress,
                             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(4.dp),
                             drawStopIndicator = {},

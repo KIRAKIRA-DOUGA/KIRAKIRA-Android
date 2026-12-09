@@ -31,7 +31,7 @@ internal fun FollowButton(
         if (enabled && !loading) visualFollowing = following
     }
     val colorScheme = MaterialTheme.colorScheme
-    ShadowToggleButton(
+    KiraToggleButton(
         checked = following,
         onCheckedChange = onFollowingChange,
         modifier = modifier,

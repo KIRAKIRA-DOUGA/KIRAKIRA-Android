@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import moe.kirakira.ui.theme.ThemeColorDefaults
 
-internal object AppChipDefaults {
+internal object KiraChipDefaults {
     @Composable
     fun filterColors(parentContainerColor: Color = MaterialTheme.colorScheme.surface): SelectableChipColors =
         FilterChipDefaults.filterChipColors().withAppColors(parentContainerColor)

@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.sp
 import moe.kirakira.R
 import moe.kirakira.data.kaomoji.kaomojiCatalog
 import moe.kirakira.ui.adaptive.windowCornerRadius
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.scaffold.PagerTabRow
 import moe.kirakira.ui.components.scaffold.rememberTabChangeHandler
 import moe.kirakira.ui.components.scaffold.smoothScrollToTop
@@ -169,7 +169,7 @@ private fun KaomojiGrid(
             items = entries,
             key = { index, text -> if (category == "recent") text else "$category:$index" },
         ) { _, text ->
-            FlatTextButton(
+            KiraTextButton(
                 onClick = { onSelect(text) },
                 enabled = enabled,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),

@@ -20,7 +20,7 @@ import kotlinx.coroutines.delay
 
 /** Loading content follows the same caller-owned viewport as empty and error content. */
 @Composable
-internal fun ContentLoadingView(
+internal fun ContentLoading(
     modifier: Modifier = Modifier,
     presentation: ContentUnavailablePresentation = ContentUnavailablePresentation.PAGE,
 ) {
@@ -41,7 +41,7 @@ internal fun ContentLoadingView(
         contentAlignment = Alignment.Center,
     ) {
         // Reserve the indicator's size so inline statuses don't grow when it appears.
-        if (visible) IndeterminateCircularProgressIndicator() else Spacer(Modifier.size(LoadingIndicatorSize))
+        if (visible) KiraCircularProgressIndicator() else Spacer(Modifier.size(LoadingIndicatorSize))
     }
 }
 

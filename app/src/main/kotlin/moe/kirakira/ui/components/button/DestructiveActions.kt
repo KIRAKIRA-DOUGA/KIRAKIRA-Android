@@ -43,7 +43,7 @@ internal fun DestructiveTextButton(
     contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
-    FlatTextButton(
+    KiraTextButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,

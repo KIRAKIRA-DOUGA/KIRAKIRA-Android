@@ -33,7 +33,7 @@ import moe.kirakira.data.content.VideoTag
 import moe.kirakira.ui.components.list.ConnectedLazyColumn
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.selection.ClassicCheckbox
+import moe.kirakira.ui.components.selection.KiraCheckbox
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentStatusViewport
 import moe.kirakira.ui.content.ContentState
@@ -179,7 +179,7 @@ private fun TagSearchCandidateItem(
             toggleableState = ToggleableState(checked)
         },
         leadingContent = { Icon(painterResource(R.drawable.ic_icon_tag), null, Modifier.size(20.dp)) },
-        trailingContent = { ClassicCheckbox(checked = checked, onCheckedChange = null, enabled = enabled) },
+        trailingContent = { KiraCheckbox(checked = checked, onCheckedChange = null, enabled = enabled) },
         supportingContent = original?.let { { Text(it) } },
         content = { Text(name) },
     )

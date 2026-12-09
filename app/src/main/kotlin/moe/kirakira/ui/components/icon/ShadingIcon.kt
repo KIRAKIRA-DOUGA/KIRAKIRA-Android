@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
  * Positive offset.x follows the layout direction; overflow is clipped to the decoration area.
  */
 @Composable
-fun ShadingIcon(
+internal fun ShadingIcon(
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     rotating: Boolean = false,

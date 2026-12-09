@@ -19,7 +19,7 @@ import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopPauseEffect
 
 /** Actions are supplied in priority order and stack only when their single-line widths do not fit. */
 @Composable
-internal fun ActionDialog(
+internal fun KiraAlertDialog(
     onDismissRequest: () -> Unit,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,

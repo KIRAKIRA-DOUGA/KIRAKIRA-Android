@@ -36,12 +36,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 import moe.kirakira.ui.components.button.ButtonShadowBottomPadding
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopFallbackEffect
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
-enum class ContentUnavailableState(
+internal enum class ContentUnavailableState(
     @param:StringRes val titleRes: Int,
     @param:StringRes val descriptionRes: Int,
     @param:DrawableRes val iconRes: Int,
@@ -59,10 +59,10 @@ enum class ContentUnavailableState(
 }
 
 /** INLINE delegates scrolling to its parent; PAGE and MEDIA require a bounded viewport. */
-enum class ContentUnavailablePresentation { PAGE, INLINE, MEDIA }
+internal enum class ContentUnavailablePresentation { PAGE, INLINE, MEDIA }
 
 /** Labels come from string resources. Button appearance belongs exclusively to this component. */
-data class ContentUnavailableAction(
+internal data class ContentUnavailableAction(
     val label: String,
     val onClick: () -> Unit,
     val enabled: Boolean = true,
@@ -74,7 +74,7 @@ data class ContentUnavailableAction(
  * INLINE never creates a scroll container, including when hosted in a lazy list.
  */
 @Composable
-fun ContentUnavailableView(
+internal fun ContentUnavailable(
     state: ContentUnavailableState,
     modifier: Modifier = Modifier,
     title: String = stringResource(state.titleRes),
@@ -162,7 +162,7 @@ fun ContentUnavailableView(
             }
             val buttonModifier = Modifier.widthIn(max = 280.dp).fillMaxWidth()
             if (action != null) {
-                ShadowButton(
+                KiraButton(
                     onClick = action.onClick,
                     enabled = action.enabled,
                     modifier = buttonModifier,
@@ -177,7 +177,7 @@ fun ContentUnavailableView(
                 }
             }
             if (secondaryAction != null) {
-                FlatTextButton(
+                KiraTextButton(
                     onClick = secondaryAction.onClick,
                     enabled = secondaryAction.enabled,
                     modifier = buttonModifier,
@@ -199,7 +199,7 @@ fun ContentUnavailableView(
 private fun ContentUnavailableEmptyPreview() {
     KIRAKIRATheme(dynamicColor = false) {
         Surface {
-            ContentUnavailableView(state = ContentUnavailableState.EMPTY)
+            ContentUnavailable(state = ContentUnavailableState.EMPTY)
         }
     }
 }
@@ -223,7 +223,7 @@ private fun ContentUnavailableEmptyPreview() {
 private fun ContentUnavailableErrorPreview() {
     KIRAKIRATheme(dynamicColor = false) {
         Surface {
-            ContentUnavailableView(state = ContentUnavailableState.ERROR, onRetry = {})
+            ContentUnavailable(state = ContentUnavailableState.ERROR, onRetry = {})
         }
     }
 }
@@ -233,7 +233,7 @@ private fun ContentUnavailableErrorPreview() {
 @Composable
 private fun ContentUnavailableMediaPreview() {
     KIRAKIRATheme(dynamicColor = false) {
-        ContentUnavailableView(
+        ContentUnavailable(
             state = ContentUnavailableState.ERROR,
             title = stringResource(R.string.player_error),
             description = null,
@@ -249,7 +249,7 @@ private fun ContentUnavailableInlinePreview() {
     KIRAKIRATheme(dynamicColor = false) {
         LazyColumn {
             item {
-                ContentUnavailableView(
+                ContentUnavailable(
                     state = ContentUnavailableState.ERROR,
                     presentation = ContentUnavailablePresentation.INLINE,
                     onRetry = {},

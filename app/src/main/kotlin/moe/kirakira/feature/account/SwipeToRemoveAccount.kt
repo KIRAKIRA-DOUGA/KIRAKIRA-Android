@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.filter
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraButton
 
 private enum class AccountSwipeValue { CLOSED, REVEALED, REMOVE }
 
@@ -146,7 +146,7 @@ internal fun SwipeToRemoveAccount(
                 .semantics { if (!revealed) hideFromAccessibility() },
             contentAlignment = Alignment.CenterEnd,
         ) {
-            ShadowButton(
+            KiraButton(
                 onClick = onRemove,
                 modifier = Modifier
                     .fillMaxHeight()

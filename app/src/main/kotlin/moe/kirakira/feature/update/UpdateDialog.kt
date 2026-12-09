@@ -22,10 +22,10 @@ import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 import moe.kirakira.data.update.UpdateChannel
 import moe.kirakira.data.update.UpdateFailure
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
-import moe.kirakira.ui.components.overlay.ActionDialog
-import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
+import moe.kirakira.ui.components.status.KiraLinearProgressIndicator
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
 /** Release details and the install action; the download keeps running when the dialog is dismissed. */
@@ -39,7 +39,7 @@ internal fun UpdateDialog(
 ) {
     val update = status.update ?: return
     val busy = status is UpdateStatus.Downloading || status is UpdateStatus.Installing
-    ActionDialog(
+    KiraAlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
         icon = { Icon(painterResource(R.drawable.ic_icon_download), contentDescription = null, Modifier.size(24.dp)) },
@@ -65,7 +65,7 @@ internal fun UpdateDialog(
                     )
                 }
                 when (status) {
-                    is UpdateStatus.Downloading -> SmoothLinearProgressIndicator(
+                    is UpdateStatus.Downloading -> KiraLinearProgressIndicator(
                         progress = status.progress,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -81,7 +81,7 @@ internal fun UpdateDialog(
             }
         },
         actions = {
-            ShadowButton(onClick = onUpdate, loading = busy) {
+            KiraButton(onClick = onUpdate, loading = busy) {
                 Text(
                     stringResource(
                         when (status) {
@@ -92,8 +92,8 @@ internal fun UpdateDialog(
                     ),
                 )
             }
-            if (!busy) FlatTextButton(onClick = onIgnore) { Text(stringResource(R.string.update_ignore)) }
-            FlatTextButton(onClick = onDismiss) { Text(stringResource(R.string.update_later)) }
+            if (!busy) KiraTextButton(onClick = onIgnore) { Text(stringResource(R.string.update_ignore)) }
+            KiraTextButton(onClick = onDismiss) { Text(stringResource(R.string.update_later)) }
         },
     )
 }

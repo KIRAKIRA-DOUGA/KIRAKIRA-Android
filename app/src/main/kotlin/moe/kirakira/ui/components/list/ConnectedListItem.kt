@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 
 @Composable
-fun SegmentedMenuItem(
+internal fun ConnectedListItem(
     title: String,
     @DrawableRes icon: Int,
     index: Int,

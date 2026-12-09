@@ -39,13 +39,13 @@ import moe.kirakira.core.network.ApiFailure
 import moe.kirakira.data.content.FollowListKind
 import moe.kirakira.data.content.VideoSummary
 import moe.kirakira.ui.adaptive.LocalAppWindowLayout
-import moe.kirakira.ui.components.button.BackdropIconButton
-import moe.kirakira.ui.components.illustration.FavoritesLogo
+import moe.kirakira.ui.components.button.KiraFrostedIconButton
+import moe.kirakira.ui.components.illustration.FavoritesIllustration
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentStatusViewport
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.status.LocalPullRefreshContentOffset
 import moe.kirakira.ui.components.status.messageRes
 import moe.kirakira.ui.components.text.LocalNumberAnimationIdentity
@@ -136,7 +136,7 @@ internal fun ProfileInfoContent(
         )
     }
     if (profileError != null) {
-        ContentUnavailableView(
+        ContentUnavailable(
             state = ContentUnavailableState.ERROR,
             title = stringResource(R.string.profile_load_failed),
             description = stringResource(profileError.messageRes()),
@@ -145,7 +145,7 @@ internal fun ProfileInfoContent(
         )
     }
     if (statsError != null) {
-        ContentUnavailableView(
+        ContentUnavailable(
             state = ContentUnavailableState.ERROR,
             title = stringResource(R.string.profile_stats_load_failed),
             description = stringResource(statsError.messageRes()),
@@ -231,11 +231,11 @@ internal fun ProfileTabPage(
                     contentPadding = listContentPadding,
                 ) {
                     item(key = "profile_collections_empty") {
-                        ContentUnavailableView(
+                        ContentUnavailable(
                             state = ContentUnavailableState.EMPTY,
                             title = stringResource(R.string.content_not_available_yet),
                             description = null,
-                            icon = { FavoritesLogo(isActive = targeted) },
+                            icon = { FavoritesIllustration(isActive = targeted) },
                             presentation = ContentUnavailablePresentation.INLINE,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -259,7 +259,7 @@ internal fun ProfileTopBarIconButton(
     if (tabsPinned) {
         IconButton(onClick = onClick, modifier = modifier, content = content)
     } else {
-        BackdropIconButton(
+        KiraFrostedIconButton(
             onClick = onClick,
             hazeState = hazeState,
             modifier = modifier,

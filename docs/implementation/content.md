@@ -117,7 +117,7 @@ ViewModel 把关键词草稿、所选标签和已提交的条件分开保存。
 
 - [VideoActions](../../app/src/main/kotlin/moe/kirakira/feature/video/VideoActions.kt) 接收领域状态与回调，以五个等宽单元排列。可用宽度不足时横向滚动，按钮高度随标签和字体缩放增长。尺寸与配色见[按钮规范](../ui-guidelines.md#按钮单选框与阴影)。
 - 根按钮提供完整的操作名称和已知计数，内部的图标和标签清除重复语义。
-- 分享直接触发页面回调。[VideoActionsMenu](../../app/src/main/kotlin/moe/kirakira/feature/video/VideoActionsMenu.kt) 以“更多”按钮为锚点复用 `MenuPopup`，提供稍后再看、查看封面、下载和举报。
+- 分享直接触发页面回调。[VideoActionsMenu](../../app/src/main/kotlin/moe/kirakira/feature/video/VideoActionsMenu.kt) 以“更多”按钮为锚点复用 `KiraDropdownMenu`，提供稍后再看、查看封面、下载和举报。
 - **收藏、稍后再看、下载和举报尚未接入业务**：它们共用“暂不可用”回调，没有本地选择状态和计数，也不发请求。
 - 简介正文复用共享的 [ExpandableText](../../app/src/main/kotlin/moe/kirakira/ui/components/text/ExpandableText.kt)。展开状态由 `rememberSaveable(视频 ID)` 持有，同一视频刷新、切换标签页和旋转时保留。
 

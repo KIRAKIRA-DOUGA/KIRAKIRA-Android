@@ -33,7 +33,7 @@ import moe.kirakira.data.auth.AccountProfile
 import moe.kirakira.ui.adaptive.pageContentWidth
 import moe.kirakira.ui.components.avatar.AccountAvatar
 import moe.kirakira.ui.components.list.ConnectedListGroup
-import moe.kirakira.ui.components.list.SegmentedMenuItem
+import moe.kirakira.ui.components.list.ConnectedListItem
 import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.components.text.UsernameText
 import moe.kirakira.ui.theme.KIRAKIRATheme
@@ -69,14 +69,14 @@ internal fun MeScreen(
                 ProfileListItem(onOpenProfile, profile)
             }
             ConnectedListGroup {
-                SegmentedMenuItem(
+                ConnectedListItem(
                     title = stringResource(R.string.me_history),
                     icon = R.drawable.ic_icon_history,
                     onClick = onOpenHistory,
                     index = 0,
                     count = 2,
                 )
-                SegmentedMenuItem(
+                ConnectedListItem(
                     title = stringResource(R.string.me_favorites),
                     icon = R.drawable.ic_icon_star,
                     onClick = onOpenFavorites,
@@ -85,7 +85,7 @@ internal fun MeScreen(
                 )
             }
             ConnectedListGroup {
-                SegmentedMenuItem(
+                ConnectedListItem(
                     title = stringResource(R.string.me_settings),
                     icon = R.drawable.ic_icon_settings,
                     onClick = onOpenSettings,

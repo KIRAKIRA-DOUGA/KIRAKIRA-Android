@@ -27,11 +27,11 @@
 
 - 应用内小窗使用 `ic_custom_in_app_pip`，以与应用外小窗配对的圆角线框和实心小窗表达窗口层级。
 - 头像裁剪使用 `ic_custom_rotate_right`，将 Cerasus 的 `replay.svg` 水平翻转为顺时针圆角箭头，沿用原 RTL 设置。
-- 主题卡片的月亮来自 `LogoMoon.vue`。搜索空状态复用 `ic_icon_search`；收藏空状态按 `ic_icon_star` 的正五角星几何（中心、内外半径与尖角曲线比例）在 `FavoritesLogo.kt` 中重建星形，只把尖角圆角从 2.51 缩小到 1.1 个单位，内角保持尖角。两者都沿用剪纸样式。
+- 主题卡片的月亮来自 `LogoMoon.vue`。搜索空状态复用 `ic_icon_search`；收藏空状态按 `ic_icon_star` 的正五角星几何（中心、内外半径与尖角曲线比例）在 `FavoritesIllustration.kt` 中重建星形，只把尖角圆角从 2.51 缩小到 1.1 个单位，内角保持尖角。两者都沿用剪纸样式。
 
 ## 底栏首页与个人图标
 
-「首页」与「我」沿用 Cerasus 的 `ic_icon_home` 和 `ic_icon_person`，选中与未选中均保持实心。首页以反向的宽高缩放形成挤压拉伸，并伴随上抬回落；个人图标从资源读取头部与身体的两个原始闭合轮廓，在 `PersonTabIcon.kt` 中分别缩放，头部附加少量纵向位移，不改写路径坐标。动效节奏参考用户提供的 Play Store 录屏，由 Compose 实现，不引入其图形或代码。参数见[底栏动效](../../docs/implementation/navigation.md#主界面切换与底栏动效)。 [home.svg](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Cerasus/blob/dd5b8cdcabaac4d03ad190f6b7037bfab494c72b/assets/icons/home.svg) · [person.svg](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Cerasus/blob/dd5b8cdcabaac4d03ad190f6b7037bfab494c72b/assets/icons/person.svg)
+「首页」与「我」沿用 Cerasus 的 `ic_icon_home` 和 `ic_icon_person`，选中与未选中均保持实心。首页以反向的宽高缩放形成挤压拉伸，并伴随上抬回落；个人图标从资源读取头部与身体的两个原始闭合轮廓，在 `PersonNavigationIcon.kt` 中分别缩放，头部附加少量纵向位移，不改写路径坐标。动效节奏参考用户提供的 Play Store 录屏，由 Compose 实现，不引入其图形或代码。参数见[底栏动效](../../docs/implementation/navigation.md#主界面切换与底栏动效)。 [home.svg](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Cerasus/blob/dd5b8cdcabaac4d03ad190f6b7037bfab494c72b/assets/icons/home.svg) · [person.svg](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Cerasus/blob/dd5b8cdcabaac4d03ad190f6b7037bfab494c72b/assets/icons/person.svg)
 
 ## 播放器图标
 
@@ -69,6 +69,6 @@ Compose 进度条沿用 Cerasus `ProgressBar` 的 2 秒周期、两段位移与�
 ## 设置搜索空结果 Logo
 
 - 来源：[LogoSettings.vue](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Cerasus/blob/03047bcec32cc5007a47440c590d643a2e0db04b/components/Logo/LogoSettings.vue) 与该版本的 `assets/styles/theme/_eases.scss`，许可沿用本目录 GNU AGPL v3.0。
-- Compose 实现位于 `ui/components/illustration/SettingsSearchLogo.kt`：保留 512 × 512 齿轮与长阴影路径、三色内环和中心圆，按原始 128dp 大小展示；外齿轮 −90° → 0°、内环 +90° → 0°，以原曲线 `cubic-bezier(0.1, 0.9, 0.2, 1)` 播放一次 1 秒入场动画，不循环。
+- Compose 实现位于 `ui/components/illustration/SettingsSearchIllustration.kt`：保留 512 × 512 齿轮与长阴影路径、三色内环和中心圆，按原始 128dp 大小展示；外齿轮 −90° → 0°、内环 +90° → 0°，以原曲线 `cubic-bezier(0.1, 0.9, 0.2, 1)` 播放一次 1 秒入场动画，不循环。
 - 配色沿用同版本 `assets/styles/theme/_colors.scss` 的浅深模式混色规则，以应用的 `primary` 为强调色。齿轮使用 `neutral-50`，内环与中心圆保留原版的颜色映射及透明度。配色实现见[搜索空结果图形](../../docs/implementation/components.md#搜索空结果图形)。网页模糊投影适配为原生图层阴影。路径、内环与旋转均由 Compose 绘制，不依赖 SVG 运行时或 WebView；遵循系统动画缩放，关闭动画时显示最终状态。
 - 仅设置搜索无匹配结果时使用，保留原空结果标题。历史搜索参考用户提供的 Android L Clock 图形，独立绘制大表盘和回转箭头，不复用上游齿轮路径；实现见[搜索空结果图形](../../docs/implementation/components.md#搜索空结果图形)。

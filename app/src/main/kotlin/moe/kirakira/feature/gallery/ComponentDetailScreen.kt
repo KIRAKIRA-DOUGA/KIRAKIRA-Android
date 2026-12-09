@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 import moe.kirakira.R
 import moe.kirakira.feature.settings.SettingsDefaults
 import moe.kirakira.feature.settings.SettingsScaffold
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.theme.ThemeColorDefaults
 
@@ -101,7 +101,7 @@ private fun ComponentDetailPage(
         imePadding = component == GalleryComponent.TEXT_FIELD ||
             component == GalleryComponent.PASSWORD || component == GalleryComponent.OTP ||
             component == GalleryComponent.COLOR_PICKER || component == GalleryComponent.ICON,
-        actions = { FlatTextButton(onClick = onReset) { Text(stringResource(R.string.component_gallery_reset)) } },
+        actions = { KiraTextButton(onClick = onReset) { Text(stringResource(R.string.component_gallery_reset)) } },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (component == GalleryComponent.ICON) {

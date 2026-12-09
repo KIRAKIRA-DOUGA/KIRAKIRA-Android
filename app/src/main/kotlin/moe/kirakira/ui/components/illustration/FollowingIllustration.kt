@@ -60,7 +60,7 @@ import kotlin.math.ceil
  * shadow that fades toward the bottom right, and the whole icon receives the top-left radial finish.
  */
 @Composable
-internal fun FollowingLogo(modifier: Modifier = Modifier) {
+internal fun FollowingIllustration(modifier: Modifier = Modifier) {
     val scales = remember { followingPaperLayers.map { Animatable(1f) } }
     val inspecting = LocalInspectionMode.current
     val durationScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]
@@ -72,11 +72,11 @@ internal fun FollowingLogo(modifier: Modifier = Modifier) {
             }
         }
     }
-    FollowingLogoArtwork(layerScale = { scales[it].value }, modifier = modifier)
+    FollowingIllustrationArtwork(layerScale = { scales[it].value }, modifier = modifier)
 }
 
 @Composable
-private fun FollowingLogoArtwork(layerScale: (Int) -> Float, modifier: Modifier = Modifier) {
+private fun FollowingIllustrationArtwork(layerScale: (Int) -> Float, modifier: Modifier = Modifier) {
     val paperColor = MaterialTheme.colorScheme.primary
     // Light sheets cast a deepened paper colour onto the paper, never a grey that dulls it.
     val signalShadowColor = paperColor.shadowShade(0.5f)
@@ -252,14 +252,14 @@ private val followingPaperLayers = listOf(
 
 @Preview(name = "Following paper signal", widthDp = 208, heightDp = 208)
 @Composable
-private fun FollowingLogoPreview() {
-    FollowingPreviewFrame { FollowingLogoArtwork(layerScale = { 1f }) }
+private fun FollowingIllustrationPreview() {
+    FollowingPreviewFrame { FollowingIllustrationArtwork(layerScale = { 1f }) }
 }
 
 @Preview(name = "Following paper signal dark", widthDp = 208, heightDp = 208, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun FollowingLogoDarkPreview() {
-    FollowingLogoPreview()
+private fun FollowingIllustrationDarkPreview() {
+    FollowingIllustrationPreview()
 }
 
 internal class FollowingMotionPreviewProvider : PreviewParameterProvider<Int> {
@@ -268,14 +268,14 @@ internal class FollowingMotionPreviewProvider : PreviewParameterProvider<Int> {
 
 @Preview(name = "Following pulse phases", widthDp = 208, heightDp = 208)
 @Composable
-private fun FollowingLogoMotionPreview(@PreviewParameter(FollowingMotionPreviewProvider::class) elapsedMillis: Int) {
+private fun FollowingIllustrationMotionPreview(@PreviewParameter(FollowingMotionPreviewProvider::class) elapsedMillis: Int) {
     val animations = remember {
         followingPaperLayers.map { layer ->
             TargetBasedAnimation(followingPulseSpec(layer), Float.VectorConverter, 1f, 1f)
         }
     }
     FollowingPreviewFrame {
-        FollowingLogoArtwork(layerScale = { animations[it].getValueFromNanos(elapsedMillis * 1_000_000L) })
+        FollowingIllustrationArtwork(layerScale = { animations[it].getValueFromNanos(elapsedMillis * 1_000_000L) })
     }
 }
 

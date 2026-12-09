@@ -47,7 +47,7 @@
 
 [SystemAccentColor](../../app/src/main/kotlin/moe/kirakira/ui/theme/SystemAccentColor.kt) 通过 `colorResource` 读取 Android 12+ 的公开资源 `android.R.color.system_accent1_500`。读取跟随系统资源配置更新，不缓存快照；低版本返回空值，主题回退到保存的手动原色。这个颜色来自系统的配色设置，不一定是壁纸取色。
 
-控件底色与 Chip 的取色入口是 [ThemeColorDefaults](../../app/src/main/kotlin/moe/kirakira/ui/theme/ThemeColorDefaults.kt) 和 [AppChipDefaults](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/AppChipDefaults.kt)，规则见[主题配色约束](../ui-guidelines.md#主题配色约束)。
+控件底色与 Chip 的取色入口是 [ThemeColorDefaults](../../app/src/main/kotlin/moe/kirakira/ui/theme/ThemeColorDefaults.kt) 和 [KiraChipDefaults](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraChipDefaults.kt)，规则见[主题配色约束](../ui-guidelines.md#主题配色约束)。
 
 配色依赖带来的 APK 体积增量没有测量过，需要在相同构建配置下比较，不能用依赖包的大小代替。
 
@@ -158,14 +158,14 @@ Oklab 的转换采用[原作者公开的公式](https://bottosson.github.io/post
 | Android 8.1–11 | 不透明的主题 `surface`，背景图层 alpha 为 0.9，阴影透明度同步为 0.9 |
 | Android 12+ | 背景图层 alpha 为 1；先显式画一层不透明的 `surface`，再叠加 Haze 的模糊 |
 
-Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在效果实际绘制时才生效，采样源或坐标未就绪时效果会被跳过。只靠它的话，首帧和转场淡入期间阴影下面没有实际填充。`FrostedScaffold` 的普通顶栏把不透明底层与裁剪在栏面内的 Haze 分开绘制，阴影才能投到正文上。
+Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在效果实际绘制时才生效，采样源或坐标未就绪时效果会被跳过。只靠它的话，首帧和转场淡入期间阴影下面没有实际填充。`KiraScaffold` 的普通顶栏把不透明底层与裁剪在栏面内的 Haze 分开绘制，阴影才能投到正文上。
 
 ### 谁来承载阴影
 
 | 场景 | 承载方式 |
 | --- | --- |
 | 普通顶栏、胶囊底栏 | 独立的背景子节点，尺寸跟随实际栏高且不参与测量 |
-| 认证与账号安全流程的顶栏 | `AccountFlowScaffold` 持有正文的滚动状态，按是否在顶部向 `FrostedScaffold.topBarShadowElevation` 传入对应高度 |
+| 认证与账号安全流程的顶栏 | `AccountFlowScaffold` 持有正文的滚动状态，按是否在顶部向 `KiraScaffold.topBarShadowElevation` 传入对应高度 |
 | 宽窗口侧栏 | 显式传入更高的 elevation，背景不透明 |
 | 视频页 | 一个共享背景涵盖播放器占位区域与 Tab，下沿跟随两者高度之和；Tab 上缘不单独投影，播放器本身独立绘制 |
 | 资料页 | 封面、资料区与 Tab 共用的不透明顶部背景，下沿跟随 Tab 的实测位置；这样 Tab 上缘的投影不会落到同一表面的资料区上 |
@@ -185,14 +185,14 @@ Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在�
 
 ### 封装
 
-[ShadowButtons](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ShadowButtons.kt) 为填充、浅色填充、实心图标按钮和 FAB 封装官方组件，把官方的高度投影设为零，避免重复叠加。
+[KiraButtons](../../app/src/main/kotlin/moe/kirakira/ui/components/button/KiraButtons.kt) 为填充、浅色填充、实心图标按钮和 FAB 封装官方组件，把官方的高度投影设为零，避免重复叠加。
 
 - **按可见轮廓绘制**。投影读取官方的 `MinimumInteractiveLeftAlignmentLine` 和 `MinimumInteractiveTopAlignmentLine`，按实际可见轮廓内缩并平移。否则最小触摸目标的留白会被当成按钮表面，投影比按钮大一圈。
 - **形状与投影共用一个交互源**。带文字的按钮在静止和按压形状之间用公开的 `Interpolatable` API 插值，同一个动画形状用于按钮轮廓、投影和装饰裁剪，不访问 Material 3 的内部 API。
 - **禁用优先**。禁用时立即移除投影，优先于按压、悬停和聚焦。
 - **容器要给投影留空间**。投影画在按钮外侧，状态提示、账号流程、头像裁剪、规则管理页和邀请码页的 FAB 等位置在各自的容器里预留了空间。
 
-[ShadowToggleButton](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ShadowToggleButton.kt) 是通用选择按钮的封装，`FollowButton` 基于它实现；`Segmented` 的强调色指示块也共用按钮的高度动画与双层投影。接入见[选择按钮阴影](components.md#选择按钮阴影)和[分段选择](components.md#分段选择)，按压形变见[按钮按压轮廓](components.md#按钮按压轮廓)。
+[KiraToggleButton](../../app/src/main/kotlin/moe/kirakira/ui/components/button/KiraToggleButton.kt) 是通用选择按钮的封装，`FollowButton` 基于它实现；`KiraSegmentedControl` 的强调色指示块也共用按钮的高度动画与双层投影。接入见[选择按钮阴影](components.md#选择按钮阴影)和[分段选择](components.md#分段选择)，按压形变见[按钮按压轮廓](components.md#按钮按压轮廓)。
 
 ### 两个容易出错的地方
 
@@ -207,17 +207,17 @@ Android 12+ 之所以要先显式画底色：Haze 的 `backgroundColor` 只在�
 
 ## 单选框与复选框动态阴影
 
-[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 与 [ClassicCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ClassicCheckbox.kt) 的投影都由 [SelectionShadow](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionShadow.kt) 绘制，与按钮共用 `materialColorShadow` 的几何与高度插值。两者共用交互高度和 `SelectionShadowOpacityScale`（0.5，即按钮强度的一半），投影层与绘制共用缩放动画；两者都开启 `knockout`，由共享渲染器擦掉轮廓内部，空心区域不会透出投影，也不再叠加单独的裁剪修饰符。
+[KiraRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraRadioButton.kt) 与 [KiraCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraCheckbox.kt) 的投影都由 [SelectionShadow](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionShadow.kt) 绘制，与按钮共用 `materialColorShadow` 的几何与高度插值。两者共用交互高度和 `SelectionShadowOpacityScale`（0.5，即按钮强度的一半），投影层与绘制共用缩放动画；两者都开启 `knockout`，由共享渲染器擦掉轮廓内部，空心区域不会透出投影，也不再叠加单独的裁剪修饰符。
 
 - **投影层依赖一个未公开的尺寸**。居中的 20dp 圆形轮廓对应官方内部的 `RadioButtonTokens.IconSize`，这个 token 没有公开，所以尺寸记录在封装内。**更新 Material 3 时需要核对它。**
 - **擦除只作用于阴影层**。`knockout` 防止投影染进空心单选框的内部，以及复选框镂空的勾里；官方组件的布局、触摸目标、涟漪和绘制不被裁剪。
 - **单选框投影按选中状态淡入淡出**，用 `defaultEffects`，颜色取当前圆环颜色。
 - **复选框投影跟随方框的绘制**。投影层是居中的 18dp、2dp 圆角方框；透明度乘以方框的填充进度，取消时在勾收拢期间保持，随方框镂空淡出。颜色取当前方框颜色，所以取消后转为中性色投影。
-- **整行点击时共用交互源**。每行创建一个 `MutableInteractionSource`，同时传给 `SegmentedListItem` 和 `ShadowRadioButton`，单选框的 `onClick` 为 `null`；按压、悬停或聚焦整行，就会驱动单选框的阴影。`SettingsRadioItem` 已经这样接好。
+- **整行点击时共用交互源**。每行创建一个 `MutableInteractionSource`，同时传给 `SegmentedListItem` 和 `KiraRadioButton`，单选框的 `onClick` 为 `null`；按压、悬停或聚焦整行，就会驱动单选框的阴影。`SettingsRadioItem` 已经这样接好。
 
 ## 开关阴影
 
-[DraggableSwitch](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/DraggableSwitch.kt) 有三层阴影，都只在绘制阶段读取开关进度，拖动时跟手变化、不触发重组。禁用时全部关闭。
+[KiraSwitch](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraSwitch.kt) 有三层阴影，都只在绘制阶段读取开关进度，拖动时跟手变化、不触发重组。禁用时全部关闭。
 
 - **轨道内阴影**：关闭的轨道是凹槽，用共享的 `insetShadow`，透明度为 `1 − 进度`，开启后填平。它夹在轨道填充与描边之间绘制，所以填充和描边分成两个绘制修饰符；原因同[输入框](components.md#输入框)的绘制顺序。
 - **轨道投影**：开启的轨道与选中的单选框、复选框同级，取开启的轨道色、`SelectionShadowOpacityScale`，透明度等于进度。

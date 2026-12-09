@@ -72,7 +72,7 @@ import moe.kirakira.ui.components.motion.rememberValueChangeAnimationSpec
 
 /** Animates track presses without interpolating input values or delaying completion callbacks. */
 @Composable
-internal fun SmoothSlider(
+internal fun KiraSlider(
     state: SliderState,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,

@@ -61,14 +61,14 @@ import moe.kirakira.feature.settings.SettingsSectionHeader
 import moe.kirakira.feature.settings.search.LocalSettingsSearchTarget
 import moe.kirakira.feature.settings.search.settingsSearchAnchor
 import moe.kirakira.ui.components.avatar.AccountAvatar
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
-import moe.kirakira.ui.components.button.ShadowFilledTonalButton
-import moe.kirakira.ui.components.button.ShadowFloatingActionButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
+import moe.kirakira.ui.components.button.KiraFilledTonalButton
+import moe.kirakira.ui.components.button.KiraFloatingActionButton
 import moe.kirakira.ui.components.button.pressToRoundButtonShapes
 import moe.kirakira.ui.components.form.CharacterCount
-import moe.kirakira.ui.components.form.FilledTextField
-import moe.kirakira.ui.components.form.FilledTextFieldDefaults
+import moe.kirakira.ui.components.form.KiraTextField
+import moe.kirakira.ui.components.form.KiraTextFieldDefaults
 import moe.kirakira.ui.components.form.ObserveTextFieldBinding
 import moe.kirakira.ui.components.form.TextFieldBinding
 import moe.kirakira.ui.components.list.ConnectedListGroup
@@ -76,8 +76,8 @@ import moe.kirakira.ui.components.list.connectedListItemShapes
 import moe.kirakira.ui.components.search.TagSearchDialog
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.status.ContentUnavailable
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.components.text.AnimatedCountLabel
 import moe.kirakira.ui.components.text.AnimatedNumberText
 import moe.kirakira.ui.components.text.dateOnlyText
@@ -237,7 +237,7 @@ internal fun RuleManagementScreen(
         message = message, onDismissMessage = onDismissMessage,
         onRetry = if (state.appending) onMore else onRefresh,
         floatingActionButton = {
-            ShadowFloatingActionButton(
+            KiraFloatingActionButton(
                 onClick = onAdd,
                 enabled = !busy,
                 // Together with Scaffold's 16dp margins, keep the elevation shadow clear of the edges.
@@ -303,8 +303,8 @@ internal fun RuleManagementScreen(
             }
             if (page.entries.size < page.total) item {
                 Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                    if (state.loading && state.appending) IndeterminateCircularProgressIndicator()
-                    else FlatTextButton(
+                    if (state.loading && state.appending) KiraCircularProgressIndicator()
+                    else KiraTextButton(
                         onClick = onMore,
                         enabled = !busy && !state.loading && (state.error == null || state.appending),
                     ) {
@@ -315,7 +315,7 @@ internal fun RuleManagementScreen(
         }
         state.error?.let { error ->
             item("error") {
-                ContentUnavailableView(
+                ContentUnavailable(
                     state = ContentUnavailableState.ERROR,
                     modifier = Modifier.fillMaxWidth().then(
                         if (page?.entries.isNullOrEmpty()) statusModifier
@@ -364,9 +364,9 @@ private fun RuleEditorSheet(
         ) {
             Icon(painterResource(category.iconRes()), contentDescription = null, modifier = Modifier.size(24.dp))
             Text(stringResource(category.titleRes()), style = MaterialTheme.typography.headlineSmall)
-            FilledTextField(
+            KiraTextField(
                 state = binding.editor, modifier = Modifier.fillMaxWidth(), enabled = !busy,
-                colors = FilledTextFieldDefaults.colors(sheetColor),
+                colors = KiraTextFieldDefaults.colors(sheetColor),
                 lineLimits = if (category == RuleCategory.REGEX) {
                     TextFieldLineLimits.Default
                 } else {
@@ -392,7 +392,7 @@ private fun RuleEditorSheet(
                     )
                 }
             }
-            ShadowButton(
+            KiraButton(
                 onClick = {
                     binding.publish(onInput)
                     onSubmit()
@@ -405,7 +405,7 @@ private fun RuleEditorSheet(
                 val action = if (user && state.profile == null) R.string.management_lookup else R.string.management_confirm_add
                 Text(stringResource(action))
             }
-            ShadowFilledTonalButton(
+            KiraFilledTonalButton(
                 onClick = onClose,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),

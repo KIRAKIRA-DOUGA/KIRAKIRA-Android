@@ -51,10 +51,10 @@ import kotlinx.coroutines.CancellationException
 import moe.kirakira.R
 import moe.kirakira.feature.settings.SettingsPrimaryButton
 import moe.kirakira.ui.components.button.ButtonShadowBottomPadding
-import moe.kirakira.ui.components.button.ShadowFilledTonalIconButton
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
-import moe.kirakira.ui.components.scaffold.appTopAppBarColors
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.button.KiraFilledTonalIconButton
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBarDefaults
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.theme.BrandTitleFontFamily
 import moe.kirakira.ui.theme.ThemeColorDefaults
 
@@ -112,7 +112,7 @@ internal fun AvatarCropScreen(
             }
         }
     }
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             TopAppBar(
@@ -123,7 +123,7 @@ internal fun AvatarCropScreen(
                         fontFamily = BrandTitleFontFamily,
                     )
                 },
-                colors = appTopAppBarColors(),
+                colors = KiraTopAppBarDefaults.colors(),
                 navigationIcon = {
                     IconButton(
                         onClick = onCancel,
@@ -150,7 +150,7 @@ internal fun AvatarCropScreen(
                         tooltip = { PlainTooltip { Text(stringResource(R.string.profile_rotate)) } },
                         state = rememberTooltipState(),
                     ) {
-                        ShadowFilledTonalIconButton(
+                        KiraFilledTonalIconButton(
                             onClick = { cropper?.rotateImage(90) },
                             enabled = state.cropReady && !state.cropBusy,
                             modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
@@ -230,7 +230,7 @@ internal fun AvatarCropScreen(
                         }
                     },
             )
-            if (!state.cropReady) IndeterminateCircularProgressIndicator()
+            if (!state.cropReady) KiraCircularProgressIndicator()
         }
     }
 }

@@ -38,11 +38,11 @@ import androidx.navigation3.scene.SceneStrategyScope
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import moe.kirakira.R
 import moe.kirakira.ui.adaptive.WindowPane
-import moe.kirakira.ui.components.illustration.SettingsSearchLogo
+import moe.kirakira.ui.components.illustration.SettingsSearchIllustration
 import moe.kirakira.ui.components.scaffold.LocalPageBackButtonVisible
 import moe.kirakira.ui.components.scaffold.LocalStatusBarScrollToTopEnabled
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.barSurfaceLayer
 
@@ -382,13 +382,13 @@ internal data class ActivityScene<T : Any>(
     private fun SettingsDetail(page: ActivityScenePage<T>, isActive: Boolean) {
         if (page.top == page.directory) {
             NavigationPage {
-                ContentUnavailableView(
+                ContentUnavailable(
                     state = ContentUnavailableState.EMPTY,
                     modifier = Modifier.background(MaterialTheme.colorScheme.surface)
                         .windowInsetsPadding(WindowInsets.safeDrawing),
                     title = stringResource(R.string.settings_select_item),
                     description = null,
-                    icon = { SettingsSearchLogo(isActive = isActive) },
+                    icon = { SettingsSearchIllustration(isActive = isActive) },
                 )
             }
         } else {

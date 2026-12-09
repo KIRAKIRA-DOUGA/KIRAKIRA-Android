@@ -60,13 +60,13 @@ import moe.kirakira.R
 import moe.kirakira.data.content.DanmakuFontSize
 import moe.kirakira.data.content.DanmakuMode
 import moe.kirakira.data.content.DanmakuStyle
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.selection.DraggableSwitch
-import moe.kirakira.ui.components.selection.Segmented
-import moe.kirakira.ui.components.selection.SegmentedItemHorizontalPadding
-import moe.kirakira.ui.components.selection.ShadowRadioButton
+import moe.kirakira.ui.components.selection.KiraSwitch
+import moe.kirakira.ui.components.selection.KiraSegmentedControl
+import moe.kirakira.ui.components.selection.KiraSegmentedItemHorizontalPadding
+import moe.kirakira.ui.components.selection.KiraRadioButton
 import moe.kirakira.ui.components.video.DanmakuColors
 import moe.kirakira.ui.theme.KIRAKIRATheme
 import moe.kirakira.ui.theme.MonoFontFamily
@@ -179,7 +179,7 @@ internal fun DanmakuStyleContent(
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.headlineSmall,
             )
-            FlatTextButton(
+            KiraTextButton(
                 onClick = { onStyle(DanmakuStyle()) },
                 enabled = style != DanmakuStyle(),
             ) {
@@ -228,7 +228,7 @@ internal fun DanmakuStyleContent(
                         },
                     leadingContent = { CreatorGradientSample() },
                     trailingContent = {
-                        DraggableSwitch(
+                        KiraSwitch(
                             style.enableRainbow,
                             onCheckedChange = null,
                             onDragCheckedChange = { onStyle(style.copy(enableRainbow = it)) },
@@ -239,7 +239,7 @@ internal fun DanmakuStyleContent(
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.danmaku_style_size), style = MaterialTheme.typography.titleSmall)
-                Segmented(
+                KiraSegmentedControl(
                     items = DanmakuFontSize.entries,
                     selected = style.fontSize,
                     onSelectedChange = { onStyle(style.copy(fontSize = it)) },
@@ -306,7 +306,7 @@ private fun DanmakuModeSelector(
     val maxLabelLines = 2
     BoxWithConstraints(modifier) {
         val segmentWidth = constraints.maxWidth / options.size
-        val labelWidth = with(density) { segmentWidth - 2 * SegmentedItemHorizontalPadding.roundToPx() }
+        val labelWidth = with(density) { segmentWidth - 2 * KiraSegmentedItemHorizontalPadding.roundToPx() }
         val labelLayouts = options.map { option ->
             textMeasurer.measure(
                 text = option.label,
@@ -317,7 +317,7 @@ private fun DanmakuModeSelector(
         }
         if (segmentWidth >= with(density) { 48.dp.roundToPx() } && labelLayouts.none { it.hasVisualOverflow }) {
             val labelLines = labelLayouts.maxOf { it.lineCount }
-            Segmented(
+            KiraSegmentedControl(
                 items = options,
                 selected = options.first { it.mode == selectedMode },
                 onSelectedChange = { onModeChange(it.mode) },
@@ -349,7 +349,7 @@ private fun DanmakuModeSelector(
                             Icon(painterResource(option.icon), contentDescription = null, modifier = Modifier.size(24.dp))
                         },
                         trailingContent = {
-                            ShadowRadioButton(
+                            KiraRadioButton(
                                 selected = isSelected,
                                 onClick = null,
                                 interactionSource = interactionSource,

@@ -67,10 +67,10 @@ import moe.kirakira.feature.settings.SettingsScaffold
 import moe.kirakira.feature.settings.SettingsSection
 import moe.kirakira.feature.settings.search.settingsSearchAnchor
 import moe.kirakira.ui.components.avatar.AccountAvatar
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowFilledIconButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraFilledIconButton
 import moe.kirakira.ui.components.form.CharacterCount
-import moe.kirakira.ui.components.form.FilledTextField
+import moe.kirakira.ui.components.form.KiraTextField
 import moe.kirakira.ui.components.form.LocalTextFieldEdits
 import moe.kirakira.ui.components.form.ObserveTextFieldBinding
 import moe.kirakira.ui.components.form.TextFieldBinding
@@ -78,15 +78,14 @@ import moe.kirakira.ui.components.form.TextFieldEdits
 import moe.kirakira.ui.components.form.dismissKeyboardOnBlankTap
 import moe.kirakira.ui.components.form.rememberBoundTextField
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.overlay.MenuDivider
-import moe.kirakira.ui.components.overlay.MenuPopup
-import moe.kirakira.ui.components.overlay.menuItemColors
-import moe.kirakira.ui.components.overlay.menuItemShapes
-import moe.kirakira.ui.components.selection.AppChipDefaults
-import moe.kirakira.ui.components.status.ContentLoadingView
+import moe.kirakira.ui.components.overlay.KiraMenuDivider
+import moe.kirakira.ui.components.overlay.KiraDropdownMenu
+import moe.kirakira.ui.components.overlay.KiraMenuDefaults
+import moe.kirakira.ui.components.selection.KiraChipDefaults
+import moe.kirakira.ui.components.status.ContentLoading
 import moe.kirakira.ui.components.status.ContentUnavailableAction
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.status.messageRes
 import moe.kirakira.ui.components.text.UsernameText
 import moe.kirakira.ui.components.text.dateOnlyText
@@ -134,7 +133,7 @@ internal fun ProfileEditorScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         actions = {
             if (state.draft != null) {
-                FlatTextButton(
+                KiraTextButton(
                     onClick = {
                         edits.flush()
                         if (labelInput.editor.text.isNotBlank()) addLabel()
@@ -156,12 +155,12 @@ internal fun ProfileEditorScreen(
         },
     ) { padding ->
         when {
-            state.loading && state.draft == null -> ContentLoadingView(modifier = Modifier.fillMaxSize().padding(padding))
-            state.draft == null && state.error != null -> ContentUnavailableView(
+            state.loading && state.draft == null -> ContentLoading(modifier = Modifier.fillMaxSize().padding(padding))
+            state.draft == null && state.error != null -> ContentUnavailable(
                 ContentUnavailableState.ERROR, description = stringResource(state.error.messageRes()), onRetry = onRetry,
                 modifier = Modifier.padding(padding),
             )
-            state.draft == null -> ContentUnavailableView(
+            state.draft == null -> ContentUnavailable(
                 ContentUnavailableState.EMPTY,
                 title = stringResource(R.string.profile_sign_in), description = null,
                 iconRes = R.drawable.ic_icon_badge,
@@ -230,7 +229,7 @@ private fun ProfileIdentity(state: ProfileEditorState, onPick: () -> Unit) {
                     ) {
                         // The ring keeps the button legible over both the avatar and the banner.
                         Box(Modifier.background(ring, CircleShape).padding(AvatarRing)) {
-                            ShadowFilledIconButton(
+                            KiraFilledIconButton(
                                 onClick = onPick,
                                 enabled = state.editable,
                                 loading = state.preparingImage,
@@ -268,7 +267,7 @@ private fun ProfileTextField(
     @DrawableRes icon: Int, onEdit: (String, String) -> Unit, multiline: Boolean = false,
 ) {
     val error = state.fieldErrors[field]
-    FilledTextField(
+    KiraTextField(
         state = rememberBoundTextField(value, { onEdit(field, it) }, state.editable),
         modifier = Modifier.settingsSearchAnchor(label).fillMaxWidth(), enabled = state.editable,
         label = { Text(label) }, leadingIcon = { ProfileIcon(icon) },
@@ -335,12 +334,12 @@ private fun PersonalInformation(state: ProfileEditorState, onEdit: (String, Stri
                         contentDescription = null,
                         modifier = Modifier.size(24.dp).rotate(90f),
                     )
-                    MenuPopup(
+                    KiraDropdownMenu(
                         expanded = showGender,
                         onDismissRequest = { showGender = false },
                     ) {
-                        val colors = menuItemColors()
-                        val shapes = menuItemShapes()
+                        val colors = KiraMenuDefaults.itemColors()
+                        val shapes = KiraMenuDefaults.itemShapes()
                         val customGender = state.original?.gender?.takeIf { it.isNotBlank() && it !in genderValues }
                         if (customGender != null) {
                             SelectableDropdownMenuItem(
@@ -356,7 +355,7 @@ private fun PersonalInformation(state: ProfileEditorState, onEdit: (String, Stri
                                     { ProfileIcon(R.drawable.ic_icon_check) }
                                 } else null,
                             )
-                            MenuDivider()
+                            KiraMenuDivider()
                         }
                         genderValues.forEachIndexed { index, value ->
                             SelectableDropdownMenuItem(
@@ -407,7 +406,7 @@ private fun ProfileLabels(
                                 enabled = state.editable,
                                 shape = CircleShape,
                                 border = null,
-                                colors = AppChipDefaults.inputColors(),
+                                colors = KiraChipDefaults.inputColors(),
                                 label = { Text(label.labelName, maxLines = 3, overflow = TextOverflow.Ellipsis) },
                                 trailingIcon = {
                                     ProfileIcon(R.drawable.ic_icon_close,
@@ -418,7 +417,7 @@ private fun ProfileLabels(
                     }
                 }
             }
-            FilledTextField(
+            KiraTextField(
                 state = binding.editor,
                 modifier = Modifier.settingsSearchAnchor(stringResource(R.string.profile_add_label)).fillMaxWidth(),
                 enabled = state.editable,

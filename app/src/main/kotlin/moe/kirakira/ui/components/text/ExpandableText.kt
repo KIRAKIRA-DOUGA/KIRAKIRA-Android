@@ -41,12 +41,12 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
 /** Selectable text with an externally owned expansion state and theme-driven content/label transitions. */
 @Composable
-fun ExpandableText(
+internal fun ExpandableText(
     text: String,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
@@ -117,7 +117,7 @@ fun ExpandableText(
                 enter = expandVertically(spatial, expandFrom = Alignment.Top),
                 exit = shrinkVertically(spatial, shrinkTowards = Alignment.Top),
             ) {
-                FlatTextButton(
+                KiraTextButton(
                     onClick = { onExpandedChange(!expanded) },
                     modifier = Modifier
                         .defaultMinSize(minWidth = 48.dp)

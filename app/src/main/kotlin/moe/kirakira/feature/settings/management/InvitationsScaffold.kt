@@ -56,17 +56,17 @@ import moe.kirakira.ui.components.scaffold.LocalPageBackButtonVisible
 import moe.kirakira.ui.components.scaffold.LocalStatusBarScrollToTopEnabled
 import moe.kirakira.ui.components.scaffold.PagerTabRow
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopHeader
-import moe.kirakira.ui.components.scaffold.appTopAppBarColors
+import moe.kirakira.ui.components.scaffold.KiraTopAppBarDefaults
 import moe.kirakira.ui.components.scaffold.centeredTopAppBarContent
 import moe.kirakira.ui.components.scaffold.frostedBarBackground
 import moe.kirakira.ui.components.scaffold.rememberCollapsingTabState
 import moe.kirakira.ui.components.scaffold.rememberTabChangeHandler
-import moe.kirakira.ui.components.status.ContentLoadingView
+import moe.kirakira.ui.components.status.ContentLoading
 import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentUnavailableAction
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.theme.BarShadowElevation
 import moe.kirakira.ui.theme.BrandTitleFontFamily
 import moe.kirakira.ui.theme.ThemeColorDefaults
@@ -149,7 +149,7 @@ internal fun InvitationsScaffold(
                                 )
                             }
                         },
-                        colors = appTopAppBarColors(),
+                        colors = KiraTopAppBarDefaults.colors(),
                     )
                 }
             },
@@ -165,7 +165,7 @@ internal fun InvitationsScaffold(
                 modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
             ) {
                 if (!signedIn) {
-                    ContentUnavailableView(
+                    ContentUnavailable(
                         state = ContentUnavailableState.EMPTY,
                         modifier = Modifier.padding(padding),
                         title = stringResource(R.string.management_sign_in),
@@ -175,7 +175,7 @@ internal fun InvitationsScaffold(
                         primaryAction = ContentUnavailableAction(stringResource(R.string.management_login), onLogin),
                     )
                 } else if (!showContent) {
-                    ContentLoadingView(modifier = Modifier.fillMaxSize().padding(padding))
+                    ContentLoading(modifier = Modifier.fillMaxSize().padding(padding))
                 } else {
                     Box(
                         Modifier.align(Alignment.TopCenter)

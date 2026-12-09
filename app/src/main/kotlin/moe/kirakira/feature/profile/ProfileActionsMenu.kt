@@ -15,10 +15,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import moe.kirakira.R
 import moe.kirakira.data.settings.RuleCategory
-import moe.kirakira.ui.components.overlay.MenuDivider
-import moe.kirakira.ui.components.overlay.MenuPopup
-import moe.kirakira.ui.components.overlay.menuItemColors
-import moe.kirakira.ui.components.overlay.menuItemShapes
+import moe.kirakira.ui.components.overlay.KiraMenuDivider
+import moe.kirakira.ui.components.overlay.KiraDropdownMenu
+import moe.kirakira.ui.components.overlay.KiraMenuDefaults
 
 internal data class ProfileMenuState(
     val accountRevision: Long,
@@ -41,7 +40,7 @@ internal fun ProfileActionsMenu(
     var expanded by remember(state.accountRevision) { mutableStateOf(false) }
     Box(modifier) {
         anchor { expanded = true }
-        MenuPopup(expanded, onDismissRequest = { expanded = false }) {
+        KiraDropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             SelectableDropdownMenuItem(
                 selected = false,
                 onClick = {
@@ -50,11 +49,11 @@ internal fun ProfileActionsMenu(
                 },
                 text = { Text(stringResource(R.string.share)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_icon_share), contentDescription = null) },
-                shapes = menuItemShapes(),
-                colors = menuItemColors(),
+                shapes = KiraMenuDefaults.itemShapes(),
+                colors = KiraMenuDefaults.itemColors(),
             )
             if (showRelationshipActions) {
-                MenuDivider()
+                KiraMenuDivider()
                 ProfileRelationshipMenuItems(state, onChangeRule = {
                     expanded = false
                     onChangeRule(it)
@@ -73,7 +72,7 @@ private fun ProfileRelationshipMenuItems(
     onChangeRule: (RuleCategory) -> Unit,
     onRetry: () -> Unit,
 ) {
-    val shapes = menuItemShapes()
+    val shapes = KiraMenuDefaults.itemShapes()
     listOf(RuleCategory.HIDE, RuleCategory.BLOCK).forEach { category ->
         val block = category == RuleCategory.BLOCK
         val selected = if (block) state.blocked else state.hidden
@@ -99,7 +98,7 @@ private fun ProfileRelationshipMenuItems(
                 { Icon(painterResource(R.drawable.ic_icon_check), contentDescription = null) }
             } else null,
             shapes = shapes,
-            colors = menuItemColors(textColor = foreground, leadingIconColor = foreground),
+            colors = KiraMenuDefaults.itemColors(textColor = foreground, leadingIconColor = foreground),
         )
     }
     if (state.canRetry) {
@@ -108,7 +107,7 @@ private fun ProfileRelationshipMenuItems(
             onClick = onRetry,
             text = { Text(stringResource(R.string.content_unavailable_retry)) },
             shapes = shapes,
-            colors = menuItemColors(),
+            colors = KiraMenuDefaults.itemColors(),
         )
     }
 }

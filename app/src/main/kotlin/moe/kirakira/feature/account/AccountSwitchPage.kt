@@ -15,9 +15,9 @@ import androidx.compose.ui.res.stringResource
 import moe.kirakira.R
 import moe.kirakira.data.auth.SessionState
 import moe.kirakira.ui.components.button.DestructiveActionIcon
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
-import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
 
 @Composable
 internal fun AccountSwitchPage(
@@ -63,13 +63,13 @@ internal fun AccountSwitchPage(
 
     val pendingAccount = accounts.firstOrNull { it.id == pendingRemovalId && it.id != GUEST_ACCOUNT_ID }
     if (pendingAccount != null) {
-        ActionDialog(
+        KiraAlertDialog(
             onDismissRequest = { pendingRemovalId = null },
             icon = { DestructiveActionIcon(R.drawable.ic_icon_logout) },
             title = { Text(stringResource(R.string.account_remove_title)) },
             text = { Text(stringResource(R.string.account_remove_message, pendingAccount.name)) },
             actions = {
-                ShadowButton(
+                KiraButton(
                     onClick = {
                         onRemoveAccount(pendingAccount.id)
                         pendingRemovalId = null
@@ -80,7 +80,7 @@ internal fun AccountSwitchPage(
                 ) {
                     Text(stringResource(R.string.settings_log_out))
                 }
-                FlatTextButton(
+                KiraTextButton(
                     contentPadding = ButtonDefaults.ContentPadding,
                     onClick = { pendingRemovalId = null },
                 ) {

@@ -32,7 +32,7 @@ import moe.kirakira.ui.theme.drawElevationShadow
 
 /** Forward, full-width connected rows with one shadow per visible group. */
 @Composable
-fun ConnectedLazyColumn(
+internal fun ConnectedLazyColumn(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -57,7 +57,7 @@ fun ConnectedLazyColumn(
 
 /** Builds ordinary items and contiguous groups together, keeping their indices in sync. */
 @LazyScopeMarker
-class ConnectedLazyListScope internal constructor() {
+internal class ConnectedLazyListScope internal constructor() {
     private val blocks = mutableListOf<LazyListScope.() -> Unit>()
     private val groups = mutableListOf<ConnectedLazyGroup>()
     private val groupKeys = mutableSetOf<Any>()

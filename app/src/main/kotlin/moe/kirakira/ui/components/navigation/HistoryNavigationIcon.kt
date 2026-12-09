@@ -27,7 +27,7 @@ private const val HAND_WIDTH = 1.5f
 private val rewindAngle = MotionTrack(0f, 0f, 0.2f, 6f, 0.46f, -30f, 0.72f, 3f, 1f, 0f)
 
 @Composable
-internal fun HistoryTabIcon(
+internal fun HistoryNavigationIcon(
     selected: Boolean,
     tint: ColorProducer,
     modifier: Modifier = Modifier,
@@ -37,7 +37,7 @@ internal fun HistoryTabIcon(
         val path = readVectorPathData(resources, NavigationIcon.HISTORY.resource).first()
         PathParser().parsePathString(vectorPathContours(path).first()).toPath()
     }
-    val motion = rememberTabSelectionMotion(selected, durationMillis = MOTION_DURATION_MILLIS)
+    val motion = rememberNavigationIconSelectionMotion(selected, durationMillis = MOTION_DURATION_MILLIS)
     val turns = rememberNavigationIconRotationSteps(selected, durationMillis = MOTION_DURATION_MILLIS)
     Canvas(modifier.size(24.dp)) {
         val color = tint()

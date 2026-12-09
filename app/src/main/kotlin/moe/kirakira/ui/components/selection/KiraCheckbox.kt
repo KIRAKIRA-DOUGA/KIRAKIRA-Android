@@ -37,10 +37,10 @@ import kotlinx.coroutines.launch
  * Two-state checkbox drawn in the Material Components (MD2) style: the box fills inwards, then a
  * rounded checkmark is written from its left end. Motion follows `MaterialTheme.motionScheme`.
  * The official `Checkbox` underneath stays transparent and keeps layout, touch target, ripple,
- * focus ring and semantics; the selected box casts the same shadow as `ShadowRadioButton`.
+ * focus ring and semantics; the selected box casts the same shadow as `KiraRadioButton`.
  */
 @Composable
-internal fun ClassicCheckbox(
+internal fun KiraCheckbox(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,

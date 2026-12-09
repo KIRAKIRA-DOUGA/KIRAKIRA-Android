@@ -17,7 +17,7 @@ import moe.kirakira.ui.components.icon.vectorPathContours
 private const val LAYER_SPAN = 0.8f
 
 @Composable
-internal fun FollowingTabIcon(
+internal fun FollowingNavigationIcon(
     icon: NavigationIcon,
     selected: Boolean,
     tint: ColorProducer,
@@ -33,7 +33,7 @@ internal fun FollowingTabIcon(
     }
     val viewport = if (cerasus) 24f else 960f
     val center = Offset(viewport / 2f, viewport * (13f / 24f))
-    val motion = rememberTabSelectionMotion(selected, durationMillis = 460)
+    val motion = rememberNavigationIconSelectionMotion(selected, durationMillis = 460)
     Canvas(modifier = modifier.size(24.dp)) {
         val color = tint()
         val t = motion.progress.value

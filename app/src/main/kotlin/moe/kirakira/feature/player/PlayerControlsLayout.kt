@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.components.video.durationText
 
 @Composable
@@ -138,7 +138,7 @@ internal fun PlayerPlaybackControl(
         contentAlignment = Alignment.Center,
     ) {
         if (state.buffering || state.initialLoading) {
-            IndeterminateCircularProgressIndicator(modifier = Modifier.size(40.dp), color = Color.White)
+            KiraCircularProgressIndicator(modifier = Modifier.size(40.dp), color = Color.White)
         } else {
             IconButton(
                 onClick = onToggle,
@@ -151,7 +151,7 @@ internal fun PlayerPlaybackControl(
             ) {
                 if (artworkLoading) {
                     val playLabel = stringResource(R.string.player_play)
-                    IndeterminateCircularProgressIndicator(
+                    KiraCircularProgressIndicator(
                         modifier = Modifier.size(40.dp).semantics { contentDescription = playLabel },
                         color = Color.White,
                     )

@@ -31,16 +31,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 import moe.kirakira.ui.components.button.DestructiveActionIcon
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.overlay.ActionDialog
-import moe.kirakira.ui.components.overlay.MenuDivider
-import moe.kirakira.ui.components.overlay.MenuPopup
-import moe.kirakira.ui.components.overlay.menuItemColors
-import moe.kirakira.ui.components.overlay.menuItemShapes
-import moe.kirakira.ui.components.selection.ShadowRadioButton
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
+import moe.kirakira.ui.components.overlay.KiraMenuDivider
+import moe.kirakira.ui.components.overlay.KiraDropdownMenu
+import moe.kirakira.ui.components.overlay.KiraMenuDefaults
+import moe.kirakira.ui.components.selection.KiraRadioButton
 
 internal enum class ComponentOverlay { PLAIN, ICON, DANGER, CHOICE, LONG_BUTTONS, THREE_ACTIONS, MENU, SHEET }
 
@@ -48,17 +47,17 @@ internal enum class ComponentOverlay { PLAIN, ICON, DANGER, CHOICE, LONG_BUTTONS
 internal fun DialogSamples(option: Int, onOpen: (ComponentOverlay) -> Unit) {
     SampleSection(R.string.component_gallery_variant_standard_dialogs) {
         SampleRow {
-            FlatTextButton(onClick = { onOpen(ComponentOverlay.PLAIN) }) { Text("普通 Dialog") }
-            FlatTextButton(onClick = { onOpen(ComponentOverlay.ICON) }) { Text("图标 Dialog") }
-            FlatTextButton(onClick = { onOpen(ComponentOverlay.DANGER) }) { Text("危险确认") }
-            FlatTextButton(onClick = { onOpen(ComponentOverlay.CHOICE) }) { Text("选择 Dialog") }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.PLAIN) }) { Text("普通 Dialog") }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.ICON) }) { Text("图标 Dialog") }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.DANGER) }) { Text("危险确认") }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.CHOICE) }) { Text("选择 Dialog") }
         }
         Text("当前选项 ${option + 1}")
     }
     SampleSection(R.string.component_gallery_variant_dialog_actions) {
         SampleRow {
-            FlatTextButton(onClick = { onOpen(ComponentOverlay.LONG_BUTTONS) }) { Text("长按钮 Dialog") }
-            FlatTextButton(onClick = { onOpen(ComponentOverlay.THREE_ACTIONS) }) { Text("三操作 Dialog") }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.LONG_BUTTONS) }) { Text("长按钮 Dialog") }
+            KiraTextButton(onClick = { onOpen(ComponentOverlay.THREE_ACTIONS) }) { Text("三操作 Dialog") }
         }
     }
 }
@@ -72,18 +71,18 @@ internal fun MenuSample(
     onFeedback: (String) -> Unit,
 ) {
     Box {
-        FlatTextButton(onClick = { onExpandedChange(true) }) { Text("弹出菜单") }
-        MenuPopup(
+        KiraTextButton(onClick = { onExpandedChange(true) }) { Text("弹出菜单") }
+        KiraDropdownMenu(
             expanded = expanded,
             onDismissRequest = {
                 onExpandedChange(false)
                 onFeedback("已关闭菜单")
             },
         ) {
-            val colors = menuItemColors()
-            val shapes = menuItemShapes()
+            val colors = KiraMenuDefaults.itemColors()
+            val shapes = KiraMenuDefaults.itemShapes()
             repeat(4) { index ->
-                if (index == 2) MenuDivider()
+                if (index == 2) KiraMenuDivider()
                 SelectableDropdownMenuItem(
                     selected = option == index,
                     enabled = index != 3,
@@ -100,14 +99,14 @@ internal fun MenuSample(
 
 @Composable
 internal fun SheetSample(onOpen: () -> Unit) {
-    FlatTextButton(onClick = onOpen) { Text("底部弹层") }
+    KiraTextButton(onClick = onOpen) { Text("底部弹层") }
 }
 
 @Composable
 internal fun SnackbarSamples(onFeedback: (String) -> Unit, onSnackbarAction: () -> Unit) {
     SampleRow {
-        FlatTextButton(onClick = { onFeedback("这是一条 Snackbar") }) { Text("普通 Snackbar") }
-        FlatTextButton(onClick = onSnackbarAction) { Text("带操作的 Snackbar") }
+        KiraTextButton(onClick = { onFeedback("这是一条 Snackbar") }) { Text("普通 Snackbar") }
+        KiraTextButton(onClick = onSnackbarAction) { Text("带操作的 Snackbar") }
     }
 }
 
@@ -138,7 +137,7 @@ internal fun ComponentOverlayHost(
                             leadingContent = { SampleIcon() }, content = { Text("条目 ${index + 1}") })
                     }
                 }
-                ShadowButton(onClick = { onClose("已完成底部弹层操作") }, modifier = Modifier.fillMaxWidth()) {
+                KiraButton(onClick = { onClose("已完成底部弹层操作") }, modifier = Modifier.fillMaxWidth()) {
                     Text("完成")
                 }
             }
@@ -148,7 +147,7 @@ internal fun ComponentOverlayHost(
             val danger = overlay == ComponentOverlay.DANGER
             val choice = overlay == ComponentOverlay.CHOICE
             val longButtons = overlay == ComponentOverlay.LONG_BUTTONS
-            ActionDialog(
+            KiraAlertDialog(
                 onDismissRequest = { onClose("已取消") },
                 modifier = modifier,
                 title = { Text(when (overlay) {
@@ -183,7 +182,7 @@ internal fun ComponentOverlayHost(
                                         ),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        ShadowRadioButton(draftOption == index, onClick = null)
+                                        KiraRadioButton(draftOption == index, onClick = null)
                                         Text("选项 ${index + 1}")
                                     }
                                 }
@@ -192,7 +191,7 @@ internal fun ComponentOverlayHost(
                     }
                 },
                 actions = {
-                    ShadowButton(
+                    KiraButton(
                         onClick = {
                             if (choice) onOptionChange(draftOption)
                             onClose(if (choice) "已选择选项 ${draftOption + 1}" else "已确认")
@@ -200,12 +199,12 @@ internal fun ComponentOverlayHost(
                         destructive = danger,
                     ) { Text(if (longButtons) "确认并继续执行当前选择的全部操作" else "确认") }
                     if (overlay == ComponentOverlay.THREE_ACTIONS) {
-                        FlatTextButton(
+                        KiraTextButton(
                             onClick = { onClose("已选择稍后处理") },
                             contentPadding = ButtonDefaults.ContentPadding,
                         ) { Text("稍后处理") }
                     }
-                    FlatTextButton(
+                    KiraTextButton(
                         onClick = { onClose("已取消") },
                         contentPadding = ButtonDefaults.ContentPadding,
                     ) { Text(if (longButtons) "暂不执行并返回继续检查当前设置" else "取消") }

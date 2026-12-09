@@ -72,13 +72,12 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.button.pressToRoundButtonShapes
 import moe.kirakira.ui.components.overlay.LocalMenuHazeState
-import moe.kirakira.ui.components.overlay.MenuPopup
+import moe.kirakira.ui.components.overlay.KiraDropdownMenu
 import moe.kirakira.ui.components.overlay.menuHazeSource
-import moe.kirakira.ui.components.overlay.menuItemColors
-import moe.kirakira.ui.components.overlay.menuItemShapes
+import moe.kirakira.ui.components.overlay.KiraMenuDefaults
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopPauseEffect
 import moe.kirakira.ui.components.text.dateOnlyText
 import moe.kirakira.ui.theme.KIRAKIRATheme
@@ -125,7 +124,7 @@ internal fun BirthdayDialog(
         onDismissRequest = onDismiss,
         colors = dateColors,
         confirmButton = {
-            FlatTextButton(
+            KiraTextButton(
                 onClick = {
                     selectedDate?.let { onSelect(formatProfileBirthdayWire(it, calendar, value)) }
                 },
@@ -136,10 +135,10 @@ internal fun BirthdayDialog(
         },
         dismissButton = {
             Row {
-                FlatTextButton(onClick = { onSelect("") }) {
+                KiraTextButton(onClick = { onSelect("") }) {
                     Text(stringResource(R.string.profile_clear))
                 }
-                FlatTextButton(onClick = onDismiss) {
+                KiraTextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.account_cancel))
                 }
             }
@@ -227,7 +226,7 @@ private fun BirthdayCalendarDropdown(
             .padding(start = 12.dp, top = 8.dp, end = 12.dp),
     ) {
         Box {
-            FlatTextButton(
+            KiraTextButton(
                 onClick = { expanded = true },
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -247,12 +246,12 @@ private fun BirthdayCalendarDropdown(
                         .rotate(chevronRotation),
                 )
             }
-            MenuPopup(
+            KiraDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
             ) {
-                val colors = menuItemColors()
-                val shapes = menuItemShapes()
+                val colors = KiraMenuDefaults.itemColors()
+                val shapes = KiraMenuDefaults.itemShapes()
                 BirthdayCalendar.entries.forEach { entry ->
                     SelectableDropdownMenuItem(
                         selected = calendar == entry,
@@ -410,7 +409,7 @@ private fun ChineseLunarBirthdayPicker(
                     R.string.profile_birthday_back_to_calendar
                 },
             )
-            FlatTextButton(
+            KiraTextButton(
                 onClick = {
                     onModeChange(
                         if (mode == LunarPickerMode.DAYS) LunarPickerMode.YEARS else LunarPickerMode.DAYS,

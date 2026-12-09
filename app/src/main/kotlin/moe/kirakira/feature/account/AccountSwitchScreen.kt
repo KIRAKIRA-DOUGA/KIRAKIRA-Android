@@ -65,16 +65,16 @@ import moe.kirakira.R
 import moe.kirakira.data.auth.SessionOperation
 import moe.kirakira.data.auth.SessionOperationType
 import moe.kirakira.ui.components.avatar.AccountAvatar
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.icon.ShadingIcon
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
-import moe.kirakira.ui.components.scaffold.PageTopAppBar
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBar
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.centeredTopAppBarContent
-import moe.kirakira.ui.components.selection.ShadowRadioButton
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.selection.KiraRadioButton
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.components.text.UsernameText
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
@@ -116,7 +116,7 @@ internal fun AccountSwitchScreen(
         if (editing || scrollState.isScrollInProgress) swipedAccountId = null
     }
 
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier
             .fillMaxSize()
             .testTag("account_switch_screen"),
@@ -130,14 +130,14 @@ internal fun AccountSwitchScreen(
                     endPadding = 0.dp,
                     offset = DpOffset(32.dp, 32.dp),
                 )
-                PageTopAppBar(
+                KiraTopAppBar(
                     title = stringResource(R.string.settings_switch_account),
                     onBack = onBack,
                     modifier = Modifier.centeredTopAppBarContent(AccountSwitchContentWidth),
                     backButtonModifier = Modifier.testTag("account_back"),
                     actions = {
                         if (accounts.any { it.id != GUEST_ACCOUNT_ID }) {
-                            FlatTextButton(
+                            KiraTextButton(
                                 enabled = !busy,
                                 onClick = {
                                     swipedAccountId = null
@@ -360,7 +360,7 @@ private fun AccountRow(
         // Selection, progress and editing share a centered slot, including the non-removable guest.
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             if (operationType != null) {
-                IndeterminateCircularProgressIndicator(
+                KiraCircularProgressIndicator(
                     modifier = Modifier.size(24.dp).testTag("account_loading_${account.id}"),
                     strokeWidth = 2.dp,
                 )
@@ -388,7 +388,7 @@ private fun AccountRow(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (!showRemove) {
-                            ShadowRadioButton(
+                            KiraRadioButton(
                                 selected = isSelected,
                                 onClick = null,
                                 enabled = enabled,

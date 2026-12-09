@@ -103,7 +103,7 @@ private fun FrostedTopBarBackground(hazeState: HazeState, shadowElevation: Dp, m
 }
 
 @Composable
-internal fun FrostedScaffold(
+internal fun KiraScaffold(
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},

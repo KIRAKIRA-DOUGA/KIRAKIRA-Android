@@ -39,7 +39,7 @@ import moe.kirakira.ui.components.icon.IconBadge
 import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.components.text.dateOnlyText
 import moe.kirakira.ui.theme.cardColorShadow
 import moe.kirakira.ui.theme.semanticColors
@@ -308,7 +308,7 @@ private fun SecurityItem(
         supportingContent = { Text(summary) },
         trailingContent = {
             if (busy) {
-                IndeterminateCircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                KiraCircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
             } else {
                 Icon(painterResource(R.drawable.ic_icon_chevron_right), null, Modifier.size(24.dp))
             }

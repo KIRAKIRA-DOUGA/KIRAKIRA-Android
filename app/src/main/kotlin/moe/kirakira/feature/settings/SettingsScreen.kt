@@ -37,15 +37,15 @@ import moe.kirakira.feature.settings.search.SettingsSearchPage
 import moe.kirakira.feature.settings.search.settingsSearchCatalog
 import moe.kirakira.ui.adaptive.pageContentWidth
 import moe.kirakira.ui.components.button.DestructiveActionIcon
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.icon.ShadingIcon
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.SectionHeader
-import moe.kirakira.ui.components.list.SegmentedMenuItem
-import moe.kirakira.ui.components.overlay.ActionDialog
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
-import moe.kirakira.ui.components.scaffold.PageTopAppBar
+import moe.kirakira.ui.components.list.ConnectedListItem
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBar
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.topAppBarContentWidth
 import moe.kirakira.ui.theme.KIRAKIRATheme
@@ -75,13 +75,13 @@ internal fun SettingsScreen(
 ) {
     var confirmLogout by rememberSaveable(signedIn) { mutableStateOf(false) }
     if (confirmLogout && signedIn && isActive) {
-        ActionDialog(
+        KiraAlertDialog(
             onDismissRequest = { confirmLogout = false },
             icon = { DestructiveActionIcon(R.drawable.ic_icon_logout) },
             title = { Text(stringResource(R.string.settings_log_out)) },
             text = { Text(stringResource(R.string.account_logout_message)) },
             actions = {
-                ShadowButton(
+                KiraButton(
                     onClick = {
                         confirmLogout = false
                         onLogout()
@@ -91,7 +91,7 @@ internal fun SettingsScreen(
                 ) {
                     Text(stringResource(R.string.settings_log_out))
                 }
-                FlatTextButton(
+                KiraTextButton(
                     onClick = { confirmLogout = false },
                     contentPadding = ButtonDefaults.ContentPadding,
                 ) {
@@ -117,7 +117,7 @@ internal fun SettingsScreen(
             } else onSearchDestination(entry)
         },
     ) { searchBar ->
-        FrostedScaffold(
+        KiraScaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = ThemeColorDefaults.settingsBackgroundColor(),
             topBar = {
@@ -131,7 +131,7 @@ internal fun SettingsScreen(
                             alignment = Alignment.BottomEnd,
                             offset = DpOffset(32.dp, 32.dp),
                         )
-                        PageTopAppBar(
+                        KiraTopAppBar(
                             title = stringResource(R.string.me_settings),
                             onBack = onBack,
                             modifier = Modifier.topAppBarContentWidth(SettingsDefaults.MaxContentWidth),
@@ -193,7 +193,7 @@ internal fun SettingsScreen(
                                 modifier = Modifier.padding(horizontal = 16.dp),
                             )
                             ConnectedListGroup {
-                                SegmentedMenuItem(
+                                ConnectedListItem(
                                     title = stringResource(accountSetting.title),
                                     icon = accountSetting.icon,
                                     index = 0,
@@ -203,7 +203,7 @@ internal fun SettingsScreen(
                                     selected = if (twoPane) selectedCategory == accountSetting.page else null,
                                 )
                                 if (signedIn) {
-                                    SegmentedMenuItem(
+                                    ConnectedListItem(
                                         title = stringResource(R.string.settings_log_out),
                                         icon = R.drawable.ic_icon_logout,
                                         index = 1,
@@ -238,7 +238,7 @@ private fun SettingsGroup(
         )
         ConnectedListGroup {
             entries.forEachIndexed { index, entry ->
-                SegmentedMenuItem(
+                ConnectedListItem(
                     title = stringResource(entry.title),
                     icon = entry.icon,
                     index = index,

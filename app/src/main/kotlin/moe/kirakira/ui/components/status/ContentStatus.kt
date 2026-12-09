@@ -20,8 +20,8 @@ internal fun ContentStatus(
     emptyDescription: String? = stringResource(ContentUnavailableState.EMPTY.descriptionRes),
 ) {
     when {
-        state.loading -> ContentLoadingView(modifier = modifier, presentation = presentation)
-        state.error != null -> ContentUnavailableView(
+        state.loading -> ContentLoading(modifier = modifier, presentation = presentation)
+        state.error != null -> ContentUnavailable(
             state = ContentUnavailableState.ERROR,
             modifier = modifier,
             description = stringResource(state.error.messageRes()),
@@ -29,7 +29,7 @@ internal fun ContentStatus(
             retryEnabled = retryEnabled,
             presentation = presentation,
         )
-        empty -> ContentUnavailableView(
+        empty -> ContentUnavailable(
             state = ContentUnavailableState.EMPTY,
             modifier = modifier,
             title = emptyTitle,

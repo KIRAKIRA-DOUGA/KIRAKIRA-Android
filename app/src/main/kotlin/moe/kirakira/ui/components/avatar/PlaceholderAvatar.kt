@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 
 @Composable
-fun PlaceholderAvatar(
+internal fun PlaceholderAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
     contentDescription: String? = null,

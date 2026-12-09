@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 
 /** Gives every scroll container in [content] an iOS-style rubber band instead of the platform stretch/glow. */
 @Composable
-fun ProvideBounceOverscroll(content: @Composable () -> Unit) {
+internal fun ProvideBounceOverscroll(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalOverscrollFactory provides BounceOverscrollFactory, content = content)
 }
 

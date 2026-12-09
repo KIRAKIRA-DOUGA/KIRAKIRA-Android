@@ -32,16 +32,16 @@ import moe.kirakira.R
 import moe.kirakira.data.content.FollowListKind
 import moe.kirakira.data.content.FollowListUser
 import moe.kirakira.ui.components.avatar.AccountAvatar
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
+import moe.kirakira.ui.components.scaffold.KiraScaffold
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
-import moe.kirakira.ui.components.scaffold.appTopAppBarColors
+import moe.kirakira.ui.components.scaffold.KiraTopAppBarDefaults
 import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentStatusList
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.status.ContentUnavailable
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.components.status.messageRes
 import moe.kirakira.ui.components.text.UsernameText
 import moe.kirakira.ui.theme.BrandTitleFontFamily
@@ -87,7 +87,7 @@ internal fun FollowListScreen(
             FollowListKind.FOLLOWERS -> R.string.follow_list_followers_empty
         },
     )
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
@@ -103,7 +103,7 @@ internal fun FollowListScreen(
                         Icon(painterResource(R.drawable.ic_icon_arrow_left), stringResource(R.string.navigate_back))
                     }
                 },
-                colors = appTopAppBarColors(),
+                colors = KiraTopAppBarDefaults.colors(),
             )
         },
     ) { padding ->
@@ -127,7 +127,7 @@ internal fun FollowListScreen(
                     }
                 } else if (users.isEmpty()) {
                     item(key = "empty", contentType = "status") {
-                        ContentUnavailableView(
+                        ContentUnavailable(
                             state = ContentUnavailableState.EMPTY,
                             title = emptyTitle,
                             description = null,
@@ -151,7 +151,7 @@ internal fun FollowListScreen(
                 }
                 if (content.data != null && content.error != null) {
                     item(key = "refresh_error", contentType = "status") {
-                        ContentUnavailableView(
+                        ContentUnavailable(
                             state = ContentUnavailableState.ERROR,
                             description = stringResource(content.error.messageRes()),
                             onRetry = onRefresh,
@@ -166,12 +166,12 @@ internal fun FollowListScreen(
                         Box(Modifier
                             .fillMaxWidth()
                             .padding(24.dp), contentAlignment = Alignment.Center) {
-                            IndeterminateCircularProgressIndicator()
+                            KiraCircularProgressIndicator()
                         }
                     }
                 } else if (state.moreError != null) {
                     item(key = "more_error", contentType = "status") {
-                        ContentUnavailableView(
+                        ContentUnavailable(
                             state = ContentUnavailableState.ERROR,
                             description = stringResource(state.moreError.messageRes()),
                             onRetry = onRetryMore,

@@ -46,7 +46,7 @@
 | 裸图标按钮，包括返回、关闭及输入框辅助操作 | 固定圆形，保留官方涟漪 |
 | 关注按钮、独立选择按钮和颜色选择块 | 未选中时为圆角矩形，按住时变为药丸形或圆形，松开后恢复当前选择状态的轮廓 |
 | 视频赞踩／收藏／分享／更多操作条、裁剪底栏的旋转图标 | 固定轮廓，保留选中状态反馈；裁剪“完成”按独立实心按钮处理 |
-| `Segmented` 分段选择 | 空选时按下即显示滑块并跟手，已有选择时沿用底栏的按压与拖动动效；拖动时逐段吸附 |
+| `KiraSegmentedControl` 分段选择 | 空选时按下即显示滑块并跟手，已有选择时沿用底栏的按压与拖动动效；拖动时逐段吸附 |
 | FAB、播放器控制、图片／资料页叠层工具按钮、资料编辑页头像按钮、评论／弹幕发送按钮、账号侧滑删除按钮 | 固定轮廓 |
 
 - 按上表判断，不按页面自行开启或关闭形变，不增加动画开关。
@@ -76,9 +76,9 @@
 
 强度不随交互状态变化，并乘以容器（或选中颜色）的透明度。
 
-- **实心按钮**统一使用 `ShadowButtons` 中的共享封装，它保留了官方的填充、浅色填充、实心图标按钮与 FAB。不叠加第二条外层投影。文字、描边与裸图标按钮保持平面。实现见[按钮动态阴影](implementation/theme.md#按钮动态阴影)。
-- **单选框**统一使用 `ShadowRadioButton`。它保留官方的布局、触摸目标、涟漪与配色参数，选中动画换成 Material Components（MD2）的样式：选中时圆环收紧填成实心，再弹出圆点；取消时圆点胀满圆环，再从中心镂空。曲线取自 `MaterialTheme.motionScheme`，颜色在状态切换时立即改变。投影只画在可见圆圈外侧，随选中淡入淡出。整行处理点击时，行与单选框共用同一个交互源，单选框的 `onClick` 为 `null`。实现见[单选框与复选框动态阴影](implementation/theme.md#单选框与复选框动态阴影)。
-- **复选框**统一使用 `ClassicCheckbox`，投影规则与单选框相同，只画在方框外侧；投影随方框填满淡入、随方框镂空淡出。
+- **实心按钮**统一使用 `KiraButtons` 中的共享封装，它保留了官方的填充、浅色填充、实心图标按钮与 FAB。不叠加第二条外层投影。文字、描边与裸图标按钮保持平面。实现见[按钮动态阴影](implementation/theme.md#按钮动态阴影)。
+- **单选框**统一使用 `KiraRadioButton`。它保留官方的布局、触摸目标、涟漪与配色参数，选中动画换成 Material Components（MD2）的样式：选中时圆环收紧填成实心，再弹出圆点；取消时圆点胀满圆环，再从中心镂空。曲线取自 `MaterialTheme.motionScheme`，颜色在状态切换时立即改变。投影只画在可见圆圈外侧，随选中淡入淡出。整行处理点击时，行与单选框共用同一个交互源，单选框的 `onClick` 为 `null`。实现见[单选框与复选框动态阴影](implementation/theme.md#单选框与复选框动态阴影)。
+- **复选框**统一使用 `KiraCheckbox`，投影规则与单选框相同，只画在方框外侧；投影随方框填满淡入、随方框镂空淡出。
 - **设置页顶部特色卡片**（关于页页头、安全状态横幅、二步验证已启用卡片）使用 `MaterialTheme.shapes.large` 和共享的 `cardColorShadow`。阴影不随卡片内部控件的交互改变；待核对状态的横幅使用中性色。主题明暗与个性色卡片用 `materialColorShadow` 保留同一组交互高度。实现见[彩色卡片阴影](implementation/theme.md#彩色卡片阴影)。
 - **评论／弹幕输入框与发送按钮**固定 4dp。输入框使用 `elevationShadow`，发送按钮使用 `materialColorShadow`；彩色容器取容器色，中性色和禁用状态自动使用主题中性阴影。发送按钮禁用时使用不透明的灰色容器与图标。
 - **应用栏、刷新指示器**的阴影固定开启。`AccountFlowScaffold` 的认证与账号安全流程顶栏是例外：正文位于顶部时无阴影，滚离顶部后显示，仅由页面滚动状态驱动。见[栏面阴影](implementation/theme.md#栏面阴影)。
@@ -86,17 +86,17 @@
 ### 各类按钮
 
 - **尺寸**：指定 Expressive 按钮尺寸时使用 `ButtonDefaults` 的官方尺寸常量（如 `MediumContainerHeight`），并把同一尺寸传给 `contentPaddingFor`、`textStyleFor`；有图标时同步使用 `iconSizeFor` 和 `iconSpacingFor`。需要按压形变时使用同尺寸的 `pressToRoundButtonShapes`。不得手写标准尺寸的高度、圆角、内边距或字号，也不得只放大容器而保留默认小字号。最小高度用 `heightIn(min = …)`，让内容能随字体缩放增高。
-- **FAB**：表达“添加”的悬浮按钮使用 `ShadowFloatingActionButton`，默认圆形、`primary` 背景。只显示 Cerasus `add` 加号，不使用带文字的扩展 FAB；保留本地化的无障碍描述和操作期间的禁用语义。
-- **分段选择**：带滑动指示块的横向单选组使用共享 `Segmented`，选择状态由调用方提供，可为空选。见[分段选择](implementation/components.md#分段选择)。
+- **FAB**：表达“添加”的悬浮按钮使用 `KiraFloatingActionButton`，默认圆形、`primary` 背景。只显示 Cerasus `add` 加号，不使用带文字的扩展 FAB；保留本地化的无障碍描述和操作期间的禁用语义。
+- **分段选择**：带滑动指示块的横向单选组使用共享 `KiraSegmentedControl`，选择状态由调用方提供，可为空选。见[分段选择](implementation/components.md#分段选择)。
 - **关注按钮**：个人主页与视频页统一使用 `FollowButton`。未关注时为 `primary` 实底并带投影；已关注时为灰色容器，不绘制投影。关注状态仍由原有业务流程拥有。
-- **危险操作**：全应用使用主题错误色。实心按钮用 `ShadowButton(destructive = true)`，文字按钮用 `DestructiveTextButton`，菜单项用 `SegmentedMenuItem.destructive`。登出、移除账号、清除本机账号、关闭或解绑验证方式、舍弃未保存内容及隐私重置的确认操作都适用；取消和普通重试保留默认样式。页面只判断操作语义，不另配危险颜色。见[危险操作](implementation/components.md#危险操作)。
+- **危险操作**：全应用使用主题错误色。实心按钮用 `KiraButton(destructive = true)`，文字按钮用 `DestructiveTextButton`，菜单项用 `ConnectedListItem.destructive`。登出、移除账号、清除本机账号、关闭或解绑验证方式、舍弃未保存内容及隐私重置的确认操作都适用；取消和普通重试保留默认样式。页面只判断操作语义，不另配危险颜色。见[危险操作](implementation/components.md#危险操作)。
 
 以下场景直接使用官方按钮，不接入共享阴影：
 
 | 场景 | 做法 |
 | --- | --- |
 | 播放器黑底控制按钮 | 官方 `FilledIconButton`／`IconButton`／`TextButton`，不接入背景模糊；倍速入口在非默认值时使用主题强调色 |
-| 资料页 Tab 未吸顶时的顶部按钮 | `BackdropButtons`：黑色遮罩加背景模糊，无阴影；吸顶后恢复普通图标按钮。见[黑底毛玻璃按钮](implementation/components.md#黑底毛玻璃按钮) |
+| 资料页 Tab 未吸顶时的顶部按钮 | `KiraFrostedIconButton`：黑色遮罩加背景模糊，无阴影；吸顶后恢复普通图标按钮。见[黑底毛玻璃按钮](implementation/components.md#黑底毛玻璃按钮) |
 | 视频详情操作条 | 官方 `ToggleButton` 与 `TextButton`，上方图标、下方计数或标签，固定圆形轮廓、无阴影；选中的赞踩使用 `primary` 前景与同色淡底纹。见[视频简介](implementation/content.md#视频简介) |
 
 ## 列表、开关与弹层
@@ -115,7 +115,7 @@
 
 ### 开关
 
-- 开关统一使用 `DraggableSwitch`，不直接使用官方 `Switch`。它保留 Material 3 的外观、配色参数、触摸目标和语义，滑块还可以用手指横向拖动。
+- 开关统一使用 `KiraSwitch`，不直接使用官方 `Switch`。它保留 Material 3 的外观、配色参数、触摸目标和语义，滑块还可以用手指横向拖动。
 - 普通开关只通过开关表达开启状态，整行背景和形状不随状态变化。整行点击切换，并提供 `Role.Switch` 与 `toggleableState` 语义；尾部开关的 `onCheckedChange` 为 `null`，同一个回调传给 `onDragCheckedChange`，让滑块仍可拖动。
 - 只有功能总开关（如“显示弹幕”）使用 `checked` 重载保留整行强调样式。
 - 阴影由组件自带，调用处不另加：关闭时轨道是带内阴影的凹槽，开启后凹槽填平、轨道投出自身颜色的投影；滑块始终浮在轨道上。
@@ -124,18 +124,18 @@
 
 ### 复选框
 
-- 复选框统一使用 `ClassicCheckbox`，不直接使用官方 `Checkbox`。它保留 Material 3 的触摸目标、涟漪与配色参数，方框用 MD2 的 18dp，勾选动画换成 Material Components（MD2）的样式：选中时方框向内填满，再按笔顺从左端写出圆角的勾；取消时勾收拢，方框再向外镂空，颜色在状态切换时立即改变。曲线取自 `MaterialTheme.motionScheme`。只有选中和未选中两态，不提供半选。
+- 复选框统一使用 `KiraCheckbox`，不直接使用官方 `Checkbox`。它保留 Material 3 的触摸目标、涟漪与配色参数，方框用 MD2 的 18dp，勾选动画换成 Material Components（MD2）的样式：选中时方框向内填满，再按笔顺从左端写出圆角的勾；取消时勾收拢，方框再向外镂空，颜色在状态切换时立即改变。曲线取自 `MaterialTheme.motionScheme`。只有选中和未选中两态，不提供半选。
 - 整行点击时与开关相同：整行提供 `Role.Checkbox` 与 `toggleableState` 语义，尾部复选框的 `onCheckedChange` 为 `null`。
 
 实现见[经典复选框](implementation/components.md#经典复选框)。
 
 ### 菜单、对话框与弹层
 
-- **下拉菜单**统一使用 `MenuPopup`，选项组之间用 `MenuDivider`。条目使用官方 `SelectableDropdownMenuItem` 和共享的 `menuItemShapes()`。见[弹出菜单](implementation/components.md#弹出菜单)。
+- **下拉菜单**统一使用 `KiraDropdownMenu`，选项组之间用 `KiraMenuDivider`。条目使用官方 `SelectableDropdownMenuItem` 和共享的 `KiraMenuDefaults.itemShapes()`。见[弹出菜单](implementation/components.md#弹出菜单)。
 - **单项选择用菜单还是底部 Sheet**取决于选择的语义，不按页面统一：
-  - 表单里只改草稿的字段（如资料页的性别），选项是少量短文本、不需要图标或说明时，用锚定在该行的 `MenuPopup`，选中项尾部显示对勾。
-  - 选择后立即提交（写服务端或设置），选项需要图标或说明，或多个入口共用同一个选择器、需要标题说明当前对象时（如隐私可见性），用 `ModalBottomSheet`，选项为连接列表，尾部用 `ShadowRadioButton`。
-- **对话框**复用 `ActionDialog`：标题居中，图标是可选插槽。操作按钮按可用宽度自适应排列——一行放得下时横向靠右、主操作在末端，否则纵向全宽、主操作在前；不按操作数量或业务场景固定排列。主操作用 `ShadowButton`，次操作用平面文字按钮，关闭或取消放最后。日期选择器保留官方结构。见[普通对话框](implementation/components.md#普通对话框)。
+  - 表单里只改草稿的字段（如资料页的性别），选项是少量短文本、不需要图标或说明时，用锚定在该行的 `KiraDropdownMenu`，选中项尾部显示对勾。
+  - 选择后立即提交（写服务端或设置），选项需要图标或说明，或多个入口共用同一个选择器、需要标题说明当前对象时（如隐私可见性），用 `ModalBottomSheet`，选项为连接列表，尾部用 `KiraRadioButton`。
+- **对话框**复用 `KiraAlertDialog`：标题居中，图标是可选插槽。操作按钮按可用宽度自适应排列——一行放得下时横向靠右、主操作在末端，否则纵向全宽、主操作在前；不按操作数量或业务场景固定排列。主操作用 `KiraButton`，次操作用平面文字按钮，关闭或取消放最后。日期选择器保留官方结构。见[普通对话框](implementation/components.md#普通对话框)。
 - **危险确认弹窗**通过 `DestructiveActionIcon` 让顶部图标与确认按钮共用主题 `error` 色。
 - **弹层背景**按内容决定：对话框、底部 Sheet、日期选择和开源组件详情中，包含连接列表条目时使用灰色（业务 Sheet 为 `surfaceContainerLow`），否则使用 `surface`。空列表、首次加载与错误占位使用 `surface`；刷新时已有条目则保持灰色。调用处按实际内容直接选择颜色，不探测组件树。见[弹层背景](implementation/theme.md#弹层背景)。
 
@@ -183,10 +183,10 @@
 
 ### 字段、错误与验证码
 
-- 普通输入框复用 `FilledTextField`；密码输入复用 `PasswordTextField`，显隐状态只存流程内存，提交或页面失活后恢复遮蔽。
+- 普通输入框复用 `KiraTextField`；密码输入复用 `KiraPasswordTextField`，显隐状态只存流程内存，提交或页面失活后恢复遮蔽。
 - 字段错误在输入框尾部显示 24dp 的 Cerasus `error` 图标（主题 `error` 色），说明使用官方 supporting text。错误图标只是装饰：不可点击，不单独提供无障碍描述。
 - 全局错误使用错误色文字并向无障碍播报。错误和页面级反馈的出现与消失使用主题的快速过渡，移除后不留空占位。
-- 六位验证码复用 `OtpInputField`。视觉上是六个独立的格子，底层只有一个编辑器，因此粘贴、退格、选择替换和 IME 操作都可用；不自动提交。邮箱验证码与普通 TOTP 为六位数字，允许备用码的输入同时接受数字和大写字母；TOTP 登录保留 24 位恢复码的完整输入入口。
+- 六位验证码复用 `KiraOtpInputField`。视觉上是六个独立的格子，底层只有一个编辑器，因此粘贴、退格、选择替换和 IME 操作都可用；不自动提交。邮箱验证码与普通 TOTP 为六位数字，允许备用码的输入同时接受数字和大写字母；TOTP 登录保留 24 位恢复码的完整输入入口。
 - 验证码和恢复码只存流程内存，选择位置不使用可保存状态。
 - 二步验证的状态横幅与已启用卡片：已启用用主题成功绿色，未启用用主题警告色，待核对用中性色。
 - 二维码、设置密钥与一次性代码使用专用的浅色展示区；“打开验证器”和“复制”使用官方描边按钮，在所属区域末端对齐。
@@ -231,11 +231,11 @@
 - **分页与写请求**：分页失败保留已加载的条目和分页位置，在对应区域手动重试。失败或取消后不自动重放写请求。
 - **错误反馈的载体**：
   - 瞬时错误用 `Snackbar`，不使用 `Toast`。操作可能在页面关闭后才完成时，由导航宿主持有 Snackbar 状态并显示结果；系统画中画内不显示。
-  - 页面级加载失败和需要点击重试的内容错误用 `ContentUnavailableView`。
+  - 页面级加载失败和需要点击重试的内容错误用 `ContentUnavailable`。
   - 字段校验保留输入框的错误状态和 supporting text。
 - **首次加载与刷新要区分**：已有内容刷新时保留内容与布局，不在列表顶部插入占位的加载指示器。已加载的空结果也算已有状态，刷新时保留空状态。刷新指示器只反馈用户的下拉：`ContentPullToRefresh` 只在下拉开始的刷新期间显示覆盖式指示器，首次加载由页面自己的加载状态反馈，进入页面、操作之后或返回页面时的程序化重新读取保留内容、静默更新。指示器不与列表内的加载指示器同时出现。调用 `ContentStatus` 时检查传入的 `loading`，不要把刷新状态直接映射为列表内加载状态。
-- **首次加载的出现时机**：页面与列表的首次加载用 `ContentLoadingView`（或经 `ContentStatus`），不直接放置加载器。它延迟 300ms 后出现，读取更快时不显示；加载器与加载完成的内容都不加过渡。
-- **圆形加载器**：页面、列表、媒体与条目内的不确定进度复用 `IndeterminateCircularProgressIndicator`。它封装的是官方 Material 2 的圆形加载器——这是 Material 3 Expressive 界面中有意保留的例外，不使用 Expressive 形变加载器。默认颜色为主题 `primary`。
+- **首次加载的出现时机**：页面与列表的首次加载用 `ContentLoading`（或经 `ContentStatus`），不直接放置加载器。它延迟 300ms 后出现，读取更快时不显示；加载器与加载完成的内容都不加过渡。
+- **圆形加载器**：页面、列表、媒体与条目内的不确定进度复用无 `progress` 参数的 `KiraCircularProgressIndicator`。它封装的是官方 Material 2 的圆形加载器——这是 Material 3 Expressive 界面中有意保留的例外，不使用 Expressive 形变加载器。默认颜色为主题 `primary`。
 
   | 场景 | 直径／线宽 |
   | --- | --- |
@@ -244,13 +244,13 @@
   | 下拉刷新内部（40dp 白色圆形容器） | 20dp／2.5dp |
 
 - **按钮加载反馈**：带文字的操作按钮在可见表面底边显示 4dp 的横向不确定进度条，保留原有文案和图标；圆形图标按钮在图标位置显示居中的圆形加载器。两类按钮加载时保持正常配色和触摸区域，阻止重复操作，并向读屏提供操作名称和进度状态。共用忙碌状态的多个按钮只在实际执行操作的那个上显示进度。见[按钮加载反馈](implementation/components.md#按钮加载反馈)。
-- **下拉刷新**保留官方手势，拉动和刷新两个阶段的图形按 Material 2 的 swipe-to-refresh 表现。有可量化进度的其他加载使用确定进度指示器 `SmoothLinearProgressIndicator`／`SmoothCircularProgressIndicator`，数值改变时滑到新值，不直接使用官方的确定进度指示器。见[确定进度动画](implementation/components.md#确定进度动画)。
+- **下拉刷新**保留官方手势，拉动和刷新两个阶段的图形按 Material 2 的 swipe-to-refresh 表现。有可量化进度的其他加载使用确定进度指示器 `KiraLinearProgressIndicator(progress)`／`KiraCircularProgressIndicator(progress)`，数值改变时滑到新值，不直接使用官方的确定进度指示器。见[确定进度动画](implementation/components.md#确定进度动画)。
 - **骨架**：资料页首次读取关注／粉丝数时，用静态圆角骨架占住数字位置，并向读屏保留加载状态。
 
 ## 毛玻璃应用栏
 
 - **范围**：普通顶部栏（含认证、设置、历史、标签和头像裁剪页面）、主界面底部的胶囊导航栏和视频页的 Tab 栏固定开启毛玻璃，不提供开关。视频画面与播放控件、图片查看器和系统导航栏不在此范围。
-- **接入**：普通页面使用 `FrostedScaffold`，由它管理采样状态和顶部背景。页面不重复添加顶栏阴影。
+- **接入**：普通页面使用 `KiraScaffold`，由它管理采样状态和顶部背景。页面不重复添加顶栏阴影。
 - **栏面绘制**：背景复用 `ElevationShadow.kt` 中的 `barSurfaceLayer`。表面统一使用 `elevationShadow`／`barSurfaceLayer`（彩色容器使用 `materialColorShadow`／`cardColorShadow`），不使用平台原生 elevation。半透明表面通过渲染器的 `knockout` 擦掉内部阴影，调用方不另加阴影蒙版、`clipPath` 差集裁剪或按系统版本分支出阴影；前景的文字、图标和指示器独立绘制、不随背景变淡。不对整栏设置 alpha。
 - **系统版本**：Android 12+ 使用 Haze 背景采样；Android 8.1–11 使用 90% 不透明度的栏面，不采样、不模糊。不使用原生 backdrop，也不启用它的全局实验开关，原因见[实现说明](implementation/components.md#毛玻璃应用栏)。
 - **样式**：模糊使用主题 `surface`、16dp 模糊半径和 80% 不透明度的底色遮罩，不加噪点或折射。
@@ -263,7 +263,7 @@
 
 ## 固定页面顶栏
 
-带标题和返回入口的普通二级页面使用 `PageTopAppBar`。顶栏固定在页面顶部，不随正文滚动；搜索、认证流程和媒体等场景保留各自的布局。
+带标题和返回入口的普通二级页面使用 `KiraTopAppBar`。顶栏固定在页面顶部，不随正文滚动；搜索、认证流程和媒体等场景保留各自的布局。
 
 - 顶栏只接收解析后的标题与事件；内容、滚动状态和 Snackbar 仍归页面。
 - 顶部与底部的系统内边距必须随内容滚动：`Column` 把内边距放在 `verticalScroll()` 之后，`LazyColumn` 使用 `contentPadding`。不要在滚动容器外应用完整的 `innerPadding`，那会截短底部的 edge-to-edge 区域；同时消费 Insets，避免重复避让，确保末项能滚到导航栏上方。
@@ -277,7 +277,7 @@
 - **系统强调色**是主题色板中的一个选项，默认关闭，仅在 Android 12+ 显示。选择它不会覆盖手动或自定义的色值。
 - **直接引用角色**：主色文字、选中标签与指示线直接引用 `MaterialTheme.colorScheme.primary`，不逐组件计算对比度或调整明度。`onPrimary` 在主题生成阶段按“白色优先”决定：白色与原色的对比度达到 2.5:1 时用白色，否则用黑色。这个取舍接受极浅或极深选色时前景对比不足，也不保证按钮文字达到 4.5:1。
 - **栏面**：底色浅色为纯白、深色为深灰，关闭色调高度叠加，避免栏面被重新染色。
-- **控件底色**：普通输入框、验证码格、主搜索与标签选择器的输入区域、设置与历史收起的搜索栏、`Segmented` 轨道和 Chip 的普通态共用 `ThemeColorDefaults.controlContainerColor`，按紧贴的背景取色：
+- **控件底色**：普通输入框、验证码格、主搜索与标签选择器的输入区域、设置与历史收起的搜索栏、`KiraSegmentedControl` 轨道和 Chip 的普通态共用 `ThemeColorDefaults.controlContainerColor`，按紧贴的背景取色：
 
   | 控件所在的背景 | 底色 |
   | --- | --- |
@@ -285,8 +285,8 @@
   | 浅灰或深灰（如灰色隐私页面、播放设置弹层） | `surfaceContainerHigh` |
 
   默认以主题 `surface` 为父背景；控件直接放在其他底色上时，传入实际颜色。
-- **输入框**：普通输入框复用 `FilledTextField`，默认配色、圆角、内阴影和错误过渡由组件提供，不在调用处重复配置。验证码格、主搜索、标签选择器和收起的搜索栏复用同一套底色与内阴影。内阴影统一使用 `insetShadow`，不直接调用 `innerShadow` 或自定阴影颜色；彩色凹陷容器传入 `containerColor`，阴影随容器色压暗。评论／弹幕编辑器使用自己的容器配色与阴影。
-- **Chip**：官方 `FilterChip`、`InputChip`、`AssistChip` 和 `SuggestionChip` 使用无描边的 `CircleShape`。普通态文字为 `onSurface`、图标为 `onSurfaceVariant`；可用且选中时为 `primary` 实底与 `onPrimary` 前景。`FilterChip` 和 `InputChip` 通过 `AppChipDefaults` 取配色，另外两种直接使用各自的官方配色 API。
+- **输入框**：普通输入框复用 `KiraTextField`，默认配色、圆角、内阴影和错误过渡由组件提供，不在调用处重复配置。验证码格、主搜索、标签选择器和收起的搜索栏复用同一套底色与内阴影。内阴影统一使用 `insetShadow`，不直接调用 `innerShadow` 或自定阴影颜色；彩色凹陷容器传入 `containerColor`，阴影随容器色压暗。评论／弹幕编辑器使用自己的容器配色与阴影。
+- **Chip**：官方 `FilterChip`、`InputChip`、`AssistChip` 和 `SuggestionChip` 使用无描边的 `CircleShape`。普通态文字为 `onSurface`、图标为 `onSurfaceVariant`；可用且选中时为 `primary` 实底与 `onPrimary` 前景。`FilterChip` 和 `InputChip` 通过 `KiraChipDefaults` 取配色，另外两种直接使用各自的官方配色 API。
 - **共享入口**：`ThemeColorDefaults` 提供栏面颜色、普通页面背景、设置页面背景和控件底色。对比度与 HCT 工具是主题生成器的私有实现，不对外使用。
 - **自定义颜色**：草稿只在确认后保存，取消不改变主题。自定义色值与当前生效的色值分开存储，并保存“预设／自定义”的选择状态，不能只凭色值相等判断选中项。
 

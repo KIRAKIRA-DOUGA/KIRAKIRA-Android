@@ -14,17 +14,17 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 import moe.kirakira.ui.components.icon.ShadingIcon
-import moe.kirakira.ui.components.illustration.FavoritesLogo
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
-import moe.kirakira.ui.components.scaffold.PageTopAppBar
+import moe.kirakira.ui.components.illustration.FavoritesIllustration
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBar
 import moe.kirakira.ui.components.scaffold.topAppBarContentWidth
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
 @Composable
 internal fun FavoritesPage(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             Box {
@@ -35,7 +35,7 @@ internal fun FavoritesPage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     alignment = Alignment.BottomEnd,
                     offset = DpOffset(32.dp, 32.dp),
                 )
-                PageTopAppBar(
+                KiraTopAppBar(
                     title = stringResource(R.string.me_favorites),
                     onBack = onBack,
                     modifier = Modifier.topAppBarContentWidth(),
@@ -43,12 +43,12 @@ internal fun FavoritesPage(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
         },
     ) { padding ->
-        ContentUnavailableView(
+        ContentUnavailable(
             state = ContentUnavailableState.EMPTY,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             title = stringResource(R.string.content_not_available_yet),
             description = null,
-            icon = { FavoritesLogo() },
+            icon = { FavoritesIllustration() },
         )
     }
 }

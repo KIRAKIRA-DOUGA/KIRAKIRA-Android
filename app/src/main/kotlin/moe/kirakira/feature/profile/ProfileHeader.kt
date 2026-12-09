@@ -46,9 +46,9 @@ import moe.kirakira.R
 import moe.kirakira.core.image.deliveryImageUrl
 import moe.kirakira.data.content.FollowListKind
 import moe.kirakira.ui.components.avatar.AccountAvatar
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.button.FollowButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.button.pressToRoundButtonShapes
 import moe.kirakira.ui.components.text.AnimatedCountLabel
 import moe.kirakira.ui.components.text.ExpandableText
@@ -195,7 +195,7 @@ internal fun ProfileHeader(
             }
             if (state.isSelf) {
                 val buttonHeight = ButtonDefaults.MediumContainerHeight
-                ShadowButton(
+                KiraButton(
                     onClick = onEditProfile,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -226,7 +226,7 @@ internal fun ProfileHeader(
 private fun ProfileStat(count: Int?, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = count?.let { stringResource(R.string.profile_stat_description, it, label) }
     val motion = MaterialTheme.motionScheme
-    FlatTextButton(
+    KiraTextButton(
         onClick = onClick,
         enabled = count != null,
         modifier = modifier

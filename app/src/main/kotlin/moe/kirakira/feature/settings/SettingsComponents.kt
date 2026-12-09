@@ -51,20 +51,20 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import moe.kirakira.R
 import moe.kirakira.feature.settings.search.settingsSearchAnchor
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.button.pressToRoundButtonShapes
 import moe.kirakira.ui.components.icon.ErrorIcon
 import moe.kirakira.ui.components.icon.ShadingIcon
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.SectionHeader
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
-import moe.kirakira.ui.components.scaffold.PageTopAppBar
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBar
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.centeredTopAppBarContent
-import moe.kirakira.ui.components.selection.DraggableSwitch
-import moe.kirakira.ui.components.selection.ShadowRadioButton
-import moe.kirakira.ui.components.selection.SmoothSlider
+import moe.kirakira.ui.components.selection.KiraSwitch
+import moe.kirakira.ui.components.selection.KiraRadioButton
+import moe.kirakira.ui.components.selection.KiraSlider
 import moe.kirakira.ui.theme.ThemeColorDefaults
 
 /** Shared spacing for settings subpages so every page lines up with the settings list. */
@@ -94,7 +94,7 @@ internal fun SettingsScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier
             .fillMaxSize()
             .then(if (imePadding) Modifier.imePadding() else Modifier),
@@ -108,7 +108,7 @@ internal fun SettingsScaffold(
                     endPadding = 0.dp,
                     offset = DpOffset(32.dp, 32.dp),
                 )
-                PageTopAppBar(
+                KiraTopAppBar(
                     title = title,
                     onBack = onBack,
                     modifier = Modifier.centeredTopAppBarContent(SettingsDefaults.MaxContentWidth),
@@ -300,7 +300,7 @@ internal fun SettingsSwitchItem(
         },
         onClick = { onCheckedChange(!checked) },
         trailing = {
-            DraggableSwitch(checked, onCheckedChange = null, enabled = enabled, onDragCheckedChange = onCheckedChange)
+            KiraSwitch(checked, onCheckedChange = null, enabled = enabled, onDragCheckedChange = onCheckedChange)
         },
     )
 }
@@ -330,7 +330,7 @@ internal fun SettingsMasterSwitchItem(
             }
         },
         trailingContent = {
-            DraggableSwitch(checked, onCheckedChange = null, enabled = enabled, onDragCheckedChange = onCheckedChange)
+            KiraSwitch(checked, onCheckedChange = null, enabled = enabled, onDragCheckedChange = onCheckedChange)
         },
         content = { Text(title, style = MaterialTheme.typography.titleMedium) },
     )
@@ -359,7 +359,7 @@ internal fun SettingsRadioItem(
         onClick = onClick,
         interactionSource = interactionSource,
         trailing = {
-            ShadowRadioButton(
+            KiraRadioButton(
                 selected = selected,
                 onClick = null,
                 enabled = enabled,
@@ -410,7 +410,7 @@ internal fun SettingsSliderItem(
             }
         },
         supportingContent = {
-            SmoothSlider(
+            KiraSlider(
                 state = slider,
                 onValueChange = { onValueChange((it / step).roundToInt() * step) },
                 enabled = enabled,
@@ -487,7 +487,7 @@ internal fun SettingsPrimaryButton(
     colors: ButtonColors = ButtonDefaults.buttonColors(),
 ) {
     val height = ButtonDefaults.MediumContainerHeight
-    ShadowButton(
+    KiraButton(
         onClick = onClick,
         enabled = enabled,
         loading = busy,

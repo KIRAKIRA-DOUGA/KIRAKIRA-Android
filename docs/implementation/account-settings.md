@@ -38,7 +38,7 @@
 - 排序依次为完整标题匹配、标题包含、路径匹配，同级保留目录顺序。
 - 系统强调色条目受系统版本限制，账号设置条目受登录状态限制。
 
-无匹配时显示 `SettingsSearchLogo`，持续无结果时不随每次输入重播入场动画；来源见 [Cerasus 图标说明](../../third_party/cerasus-icons/README.md#设置搜索空结果-logo)。
+无匹配时显示 `SettingsSearchIllustration`，持续无结果时不随每次输入重播入场动画；来源见 [Cerasus 图标说明](../../third_party/cerasus-icons/README.md#设置搜索空结果-logo)。
 
 ### 定位到结果
 
@@ -103,7 +103,7 @@
 
 - **资料编辑**通过 `SettingsScaffold.actions` 在顶栏右侧放保存按钮，承载保存、加载语义和“重试同步”入口。
 - **隐私设置**没有提交按钮，选择直接交给 ViewModel 提交；重置与保存反馈位于顶栏尾侧。
-- **认证与账号安全流程**通过 `AccountFlowActionBar` 复用 `FormActionBar`，承载固定在底部的通栏主按钮。`SettingsScaffold` 的可选 `bottomBar` 插槽直接交给 `FrostedScaffold` 内的官方 Scaffold。
+- **认证与账号安全流程**通过 `AccountFlowActionBar` 复用 `FormActionBar`，承载固定在底部的通栏主按钮。`SettingsScaffold` 的可选 `bottomBar` 插槽直接交给 `KiraScaffold` 内的官方 Scaffold。
 
 Insets 的分工：宿主用 `imePadding` 避让并消费键盘 Insets；操作区只处理尚未消费的横向和底部安全区域；Scaffold 把底栏的实测高度写进内容 padding，滚动的 Column 把它放在 `verticalScroll` **之后**的底部 padding 里，滚动视口才是完整的。Snackbar 由 Scaffold 自动放在底栏上方。
 

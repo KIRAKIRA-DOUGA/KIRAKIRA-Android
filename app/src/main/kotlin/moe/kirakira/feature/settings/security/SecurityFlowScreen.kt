@@ -30,11 +30,11 @@ import moe.kirakira.ui.components.form.AccountFlowProgress
 import moe.kirakira.ui.components.form.AccountFlowScaffold
 import moe.kirakira.ui.components.form.AccountFlowSection
 import moe.kirakira.ui.components.form.AccountFlowSubmitButton
-import moe.kirakira.ui.components.status.ContentLoadingView
+import moe.kirakira.ui.components.status.ContentLoading
 import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.status.messageRes
 
 @Composable
@@ -84,8 +84,8 @@ internal fun SecurityFlowScreen(
         },
     ) { padding, scrollState ->
         when {
-            sessionBusy || (state.loading && state.status == null && !state.statusPending) -> ContentLoadingView(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding))
-            email == null -> ContentUnavailableView(
+            sessionBusy || (state.loading && state.status == null && !state.statusPending) -> ContentLoading(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding))
+            email == null -> ContentUnavailable(
                 state = ContentUnavailableState.EMPTY,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 title = stringResource(R.string.security_sign_in),
@@ -93,7 +93,7 @@ internal fun SecurityFlowScreen(
                 iconRes = R.drawable.ic_icon_lock,
                 presentation = ContentUnavailablePresentation.PAGE,
             )
-            state.status == null && !state.statusPending -> ContentUnavailableView(
+            state.status == null && !state.statusPending -> ContentUnavailable(
                 state = ContentUnavailableState.ERROR,
                 modifier = Modifier.padding(padding).consumeWindowInsets(padding),
                 description = state.error?.let { stringResource(it.messageRes()) },

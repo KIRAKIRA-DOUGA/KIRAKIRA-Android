@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.form.ColorEditorControls
 import moe.kirakira.ui.components.form.rememberColorEditorState
 
@@ -43,8 +43,8 @@ internal fun DanmakuColorEditor(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            FlatTextButton(onClick = onDismiss) { Text(stringResource(R.string.theme_color_cancel)) }
-            ShadowButton(onClick = { state.parsedColor?.let { onConfirm(it and 0xFFFFFF) } }, enabled = parsedColor != null) {
+            KiraTextButton(onClick = onDismiss) { Text(stringResource(R.string.theme_color_cancel)) }
+            KiraButton(onClick = { state.parsedColor?.let { onConfirm(it and 0xFFFFFF) } }, enabled = parsedColor != null) {
                 Text(stringResource(R.string.theme_color_apply))
             }
         }

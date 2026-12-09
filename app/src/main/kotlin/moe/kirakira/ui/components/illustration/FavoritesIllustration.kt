@@ -25,7 +25,7 @@ import moe.kirakira.ui.theme.elevationShadow
 
 /** Cerasus star cut from themed paper, with a folded face and the shared elevation shadow. */
 @Composable
-internal fun FavoritesLogo(modifier: Modifier = Modifier, isActive: Boolean = true) {
+internal fun FavoritesIllustration(modifier: Modifier = Modifier, isActive: Boolean = true) {
     val paperColor = MaterialTheme.colorScheme.primary
     val foldColor = lerp(paperColor, Color.Black, 0.11f).copy(alpha = 0.22f)
     val paperBrush = remember(paperColor) {

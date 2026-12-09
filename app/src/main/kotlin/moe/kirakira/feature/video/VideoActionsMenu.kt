@@ -13,9 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import moe.kirakira.R
-import moe.kirakira.ui.components.overlay.MenuPopup
-import moe.kirakira.ui.components.overlay.menuItemColors
-import moe.kirakira.ui.components.overlay.menuItemShapes
+import moe.kirakira.ui.components.overlay.KiraDropdownMenu
+import moe.kirakira.ui.components.overlay.KiraMenuDefaults
 
 @Composable
 internal fun VideoActionsMenu(
@@ -29,7 +28,7 @@ internal fun VideoActionsMenu(
     var expanded by remember(videoId) { mutableStateOf(false) }
     Box(modifier) {
         anchor { expanded = true }
-        MenuPopup(expanded, onDismissRequest = { expanded = false }) {
+        KiraDropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             SelectableDropdownMenuItem(
                 selected = false,
                 onClick = {
@@ -38,8 +37,8 @@ internal fun VideoActionsMenu(
                 },
                 text = { Text(stringResource(R.string.video_watch_later)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_icon_watch_later), contentDescription = null) },
-                shapes = menuItemShapes(),
-                colors = menuItemColors(),
+                shapes = KiraMenuDefaults.itemShapes(),
+                colors = KiraMenuDefaults.itemColors(),
             )
             SelectableDropdownMenuItem(
                 selected = false,
@@ -50,8 +49,8 @@ internal fun VideoActionsMenu(
                 },
                 text = { Text(stringResource(R.string.video_view_cover)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_icon_photo), contentDescription = null) },
-                shapes = menuItemShapes(),
-                colors = menuItemColors(),
+                shapes = KiraMenuDefaults.itemShapes(),
+                colors = KiraMenuDefaults.itemColors(),
             )
             SelectableDropdownMenuItem(
                 selected = false,
@@ -61,8 +60,8 @@ internal fun VideoActionsMenu(
                 },
                 text = { Text(stringResource(R.string.video_download)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_icon_download), contentDescription = null) },
-                shapes = menuItemShapes(),
-                colors = menuItemColors(),
+                shapes = KiraMenuDefaults.itemShapes(),
+                colors = KiraMenuDefaults.itemColors(),
             )
             SelectableDropdownMenuItem(
                 selected = false,
@@ -72,8 +71,8 @@ internal fun VideoActionsMenu(
                 },
                 text = { Text(stringResource(R.string.video_report)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_icon_flag), contentDescription = null) },
-                shapes = menuItemShapes(),
-                colors = menuItemColors(),
+                shapes = KiraMenuDefaults.itemShapes(),
+                colors = KiraMenuDefaults.itemColors(),
             )
         }
     }

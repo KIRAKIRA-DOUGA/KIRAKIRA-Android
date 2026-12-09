@@ -47,7 +47,7 @@ import moe.kirakira.ui.components.form.TextFieldBinding
 import moe.kirakira.ui.components.search.LocalTagSearchAnchor
 import moe.kirakira.ui.components.search.QuerySearchBar
 import moe.kirakira.ui.components.search.TagSearchField
-import moe.kirakira.ui.components.selection.AppChipDefaults
+import moe.kirakira.ui.components.selection.KiraChipDefaults
 
 @Composable
 internal fun SearchTopBar(
@@ -164,7 +164,7 @@ internal fun SearchTopBar(
                             label = { Text(stringResource(mode.label)) },
                             shape = CircleShape,
                             border = null,
-                            colors = AppChipDefaults.filterColors(),
+                            colors = KiraChipDefaults.filterColors(),
                             leadingIcon = {
                                 Icon(
                                     painter = painterResource(

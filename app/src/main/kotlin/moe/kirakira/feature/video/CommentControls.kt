@@ -38,10 +38,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
-import moe.kirakira.ui.components.form.FilledTextField
-import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
+import moe.kirakira.ui.components.form.KiraTextField
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
 import moe.kirakira.ui.components.text.AnimatedCountLabel
 import moe.kirakira.ui.components.text.AnimatedPageCount
 import moe.kirakira.ui.theme.BarShadowElevation
@@ -91,7 +91,7 @@ internal fun CommentToolbar(
                 modifier = Modifier.graphicsLayer { rotationZ = if (rtl) 0f else 180f },
             )
         }
-        FlatTextButton(
+        KiraTextButton(
             onClick = onOpenJump,
             enabled = enabled,
             modifier = Modifier.weight(1f, fill = false).semantics { contentDescription = pageDescription },
@@ -139,7 +139,7 @@ internal fun CommentJumpDialog(
         }
     }
     val jumpLabel = stringResource(R.string.video_comments_jump)
-    ActionDialog(
+    KiraAlertDialog(
         onDismissRequest = { if (!loading) onDismiss() },
         icon = { Icon(painterResource(R.drawable.ic_icon_keyboard), contentDescription = null) },
         title = { Text(stringResource(R.string.video_comments_jump_title)) },
@@ -148,7 +148,7 @@ internal fun CommentJumpDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                FilledTextField(
+                KiraTextField(
                     state = input,
                     modifier = Modifier.fillMaxWidth(),
                     readOnly = loading,
@@ -171,10 +171,10 @@ internal fun CommentJumpDialog(
             }
         },
         actions = {
-            ShadowButton(onClick = jump, enabled = valid, loading = loading) {
+            KiraButton(onClick = jump, enabled = valid, loading = loading) {
                 Text(jumpLabel)
             }
-            FlatTextButton(
+            KiraTextButton(
                 contentPadding = ButtonDefaults.ContentPadding,
                 enabled = !loading,
                 onClick = onDismiss,

@@ -48,33 +48,31 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlin.math.roundToInt
 import moe.kirakira.R
 import moe.kirakira.ui.components.form.CharacterCount
-import moe.kirakira.ui.components.form.FilledTextField
-import moe.kirakira.ui.components.form.FilledTextFieldDefaults
-import moe.kirakira.ui.components.form.OtpInputField
-import moe.kirakira.ui.components.form.PasswordTextField
+import moe.kirakira.ui.components.form.KiraTextField
+import moe.kirakira.ui.components.form.KiraTextFieldDefaults
+import moe.kirakira.ui.components.form.KiraOtpInputField
+import moe.kirakira.ui.components.form.KiraPasswordTextField
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.selection.AppChipDefaults
-import moe.kirakira.ui.components.selection.ClassicCheckbox
-import moe.kirakira.ui.components.selection.DraggableSwitch
-import moe.kirakira.ui.components.selection.ShadowRadioButton
-import moe.kirakira.ui.components.selection.SmoothSlider
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
-import moe.kirakira.ui.components.status.IndeterminateLinearProgressIndicator
-import moe.kirakira.ui.components.status.SmoothCircularProgressIndicator
-import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
+import moe.kirakira.ui.components.selection.KiraChipDefaults
+import moe.kirakira.ui.components.selection.KiraCheckbox
+import moe.kirakira.ui.components.selection.KiraSwitch
+import moe.kirakira.ui.components.selection.KiraRadioButton
+import moe.kirakira.ui.components.selection.KiraSlider
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
+import moe.kirakira.ui.components.status.KiraLinearProgressIndicator
 import moe.kirakira.ui.theme.ThemeColorDefaults
 
 @Composable
 internal fun SwitchSamples() {
     var checked by rememberSaveable { mutableStateOf(false) }
     SampleRow {
-        DraggableSwitch(
+        KiraSwitch(
             checked = checked,
             onCheckedChange = { checked = it },
             modifier = Modifier.semantics { contentDescription = "开关" },
         )
-        DraggableSwitch(
+        KiraSwitch(
             checked = true,
             onCheckedChange = {},
             enabled = false,
@@ -87,12 +85,12 @@ internal fun SwitchSamples() {
 internal fun CheckboxSamples() {
     var checked by rememberSaveable { mutableStateOf(false) }
     SampleRow {
-        ClassicCheckbox(
+        KiraCheckbox(
             checked = checked,
             onCheckedChange = { checked = it },
             modifier = Modifier.semantics { contentDescription = "复选框" },
         )
-        ClassicCheckbox(
+        KiraCheckbox(
             checked = true,
             onCheckedChange = {},
             enabled = false,
@@ -114,7 +112,7 @@ internal fun RadioSamples() {
                 ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ShadowRadioButton(selected = selected == index, onClick = null)
+                KiraRadioButton(selected = selected == index, onClick = null)
                 Text("单选 ${index + 1}")
             }
         }
@@ -148,11 +146,11 @@ internal fun SliderSamples() {
 internal fun InputSamples(component: GalleryComponent, parentContainerColor: Color) {
     var showError by rememberSaveable { mutableStateOf(false) }
     val editor = remember(component) { TextFieldState() }
-    val colors = FilledTextFieldDefaults.colors(parentContainerColor)
+    val colors = KiraTextFieldDefaults.colors(parentContainerColor)
     if (component == GalleryComponent.TEXT_FIELD) {
         SampleSection(R.string.component_gallery_variant_editable) {
             InputErrorToggle(showError) { showError = it }
-            FilledTextField(
+            KiraTextField(
                 state = editor,
                 inputTransformation = InputTransformation.byValue { _, proposed -> proposed.take(SAMPLE_TEXT_LIMIT) },
                 modifier = Modifier.fillMaxWidth(),
@@ -172,11 +170,11 @@ internal fun InputSamples(component: GalleryComponent, parentContainerColor: Col
             )
         }
         SampleSection(R.string.component_gallery_variant_read_only_disabled) {
-            FilledTextField(
+            KiraTextField(
                 state = remember { TextFieldState("只读内容") }, readOnly = true,
                 modifier = Modifier.fillMaxWidth(), colors = colors, label = { Text("只读输入框") },
             )
-            FilledTextField(
+            KiraTextField(
                 state = remember { TextFieldState("禁用内容") }, enabled = false,
                 modifier = Modifier.fillMaxWidth(), colors = colors, label = { Text("禁用输入框") },
             )
@@ -195,14 +193,14 @@ internal fun InputSamples(component: GalleryComponent, parentContainerColor: Col
                         lifecycle.addObserver(observer)
                         onDispose { lifecycle.removeObserver(observer) }
                     }
-                    PasswordTextField(
+                    KiraPasswordTextField(
                         state = editor,
                         passwordVisible = visible, onPasswordVisibilityChange = { visible = !visible },
                         modifier = Modifier.fillMaxWidth(), colors = colors, label = { Text("密码") },
                         errorMessage = if (showError) "密码格式有误" else null,
                     )
                 }
-                GalleryComponent.OTP -> OtpInputField(
+                GalleryComponent.OTP -> KiraOtpInputField(
                     state = editor,
                     label = "六位验证码", enabled = true, modifier = Modifier.fillMaxWidth(),
                     error = if (showError) "验证码有误" else null, colors = colors,
@@ -224,7 +222,7 @@ private fun InputErrorToggle(checked: Boolean, onCheckedChange: (Boolean) -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.component_gallery_show_error), Modifier.weight(1f))
-        DraggableSwitch(checked, onCheckedChange = null, onDragCheckedChange = onCheckedChange)
+        KiraSwitch(checked, onCheckedChange = null, onDragCheckedChange = onCheckedChange)
     }
 }
 
@@ -236,16 +234,16 @@ internal fun ProgressSamples() {
             val sizes = listOf(40 to 4.dp, 24 to 2.dp, 20 to 2.5.dp)
             sizes.forEach { (size, strokeWidth) ->
                 SampleLabeledItem(stringResource(R.string.component_gallery_size_dp, size), minPreviewHeight = 40.dp) {
-                    IndeterminateCircularProgressIndicator(Modifier.size(size.dp), strokeWidth = strokeWidth)
+                    KiraCircularProgressIndicator(Modifier.size(size.dp), strokeWidth = strokeWidth)
                 }
             }
         }
-        IndeterminateLinearProgressIndicator(Modifier.fillMaxWidth())
+        KiraLinearProgressIndicator(Modifier.fillMaxWidth())
     }
     SampleSection(R.string.component_gallery_variant_determinate) {
         SamplePercent(progress)
-        SmoothCircularProgressIndicator(progress = progress, modifier = Modifier.size(40.dp))
-        SmoothLinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
+        KiraCircularProgressIndicator(progress = progress, modifier = Modifier.size(40.dp))
+        KiraLinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
         SampleSlider(
             value = progress,
             onValueChange = { progress = it },
@@ -277,11 +275,11 @@ internal fun ConnectedListSamples() {
                     supportingContent = { Text("连接列表说明") },
                     trailingContent = {
                         when (index) {
-                            0 -> DraggableSwitch(
+                            0 -> KiraSwitch(
                                 switched, { switched = it },
                                 modifier = Modifier.semantics { contentDescription = "列表开关" },
                             )
-                            1 -> ClassicCheckbox(
+                            1 -> KiraCheckbox(
                                 checked, { checked = it },
                                 modifier = Modifier.semantics { contentDescription = "列表复选框" },
                             )
@@ -326,10 +324,10 @@ internal fun ChipSamples(parentContainerColor: Color, onFeedback: (String) -> Un
         )
         FilterChip(selected = filter, onClick = { filter = !filter },
             shape = CircleShape, border = null,
-            label = { Text("筛选标签") }, colors = AppChipDefaults.filterColors(parentContainerColor))
+            label = { Text("筛选标签") }, colors = KiraChipDefaults.filterColors(parentContainerColor))
         InputChip(selected = chip, onClick = { chip = !chip },
             shape = CircleShape, border = null,
-            label = { Text("输入标签") }, colors = AppChipDefaults.inputColors(parentContainerColor))
+            label = { Text("输入标签") }, colors = KiraChipDefaults.inputColors(parentContainerColor))
         FilterChip(selected = true, onClick = {}, enabled = false, label = { Text("禁用标签") },
             shape = CircleShape, border = null)
     }
@@ -353,5 +351,5 @@ internal fun SampleSlider(
 ) {
     val slider = rememberSliderState(value = value, steps = steps)
     SideEffect { slider.value = value }
-    SmoothSlider(state = slider, onValueChange = onValueChange, modifier = modifier)
+    KiraSlider(state = slider, onValueChange = onValueChange, modifier = modifier)
 }

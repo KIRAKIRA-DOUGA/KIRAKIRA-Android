@@ -53,10 +53,10 @@ import moe.kirakira.data.content.VideoSummary
 import moe.kirakira.data.content.VideoTag
 import moe.kirakira.ui.components.list.ConnectedLazyColumn
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
-import moe.kirakira.ui.components.scaffold.PageTopAppBar
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBar
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
-import moe.kirakira.ui.components.status.ContentLoadingView
+import moe.kirakira.ui.components.status.ContentLoading
 import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentStatusViewport
@@ -109,10 +109,10 @@ internal fun TagScreen(
     var identityHeight by remember { mutableIntStateOf(0) }
     var tagStatusHeight by remember { mutableIntStateOf(0) }
     var countHeight by remember { mutableIntStateOf(0) }
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier,
         topBar = {
-            PageTopAppBar(
+            KiraTopAppBar(
                 title = stringResource(R.string.tag_title),
                 onBack = onBack,
                 actions = {
@@ -137,7 +137,7 @@ internal fun TagScreen(
             )
             val initialLoading = tag.loading && tag.data == null && videos.loading && videos.data == null
             if (initialLoading) {
-                ContentLoadingView(modifier = Modifier.fillMaxSize().padding(listContentPadding))
+                ContentLoading(modifier = Modifier.fillMaxSize().padding(listContentPadding))
             } else {
                 val showTagStatus = tag.error != null || value == null
                 val headerHeight = with(density) {

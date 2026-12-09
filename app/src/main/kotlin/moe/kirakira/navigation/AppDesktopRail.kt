@@ -78,7 +78,7 @@ import moe.kirakira.ui.components.avatar.AccountAvatar
 import moe.kirakira.ui.components.navigation.AnimatedNavigationIcon
 import moe.kirakira.ui.components.navigation.MotionTrack
 import moe.kirakira.ui.components.navigation.NavigationIcon
-import moe.kirakira.ui.components.navigation.rememberTabSelectionMotion
+import moe.kirakira.ui.components.navigation.rememberNavigationIconSelectionMotion
 import moe.kirakira.ui.components.selection.SlidingSelection
 import moe.kirakira.ui.components.selection.rememberSlidingSelection
 import moe.kirakira.ui.components.selection.rememberSlidingSelectionPressProgress
@@ -331,7 +331,7 @@ private val AvatarScale = MotionTrack(0f, 1f, 0.2f, 0.91f, 0.46f, 1.1f, 0.72f, 0
 
 @Composable
 private fun RailAccountAvatar(url: String?, selected: Boolean, pressProgress: State<Float>) {
-    val motion = rememberTabSelectionMotion(selected, durationMillis = 440)
+    val motion = rememberNavigationIconSelectionMotion(selected, durationMillis = 440)
     AccountAvatar(
         url = url,
         size = RailFaceSize,

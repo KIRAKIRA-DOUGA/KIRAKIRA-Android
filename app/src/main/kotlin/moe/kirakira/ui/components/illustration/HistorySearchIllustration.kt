@@ -36,7 +36,7 @@ import moe.kirakira.ui.theme.KIRAKIRATheme
 import moe.kirakira.ui.theme.elevationShadow
 import moe.kirakira.ui.theme.shadowShade
 
-internal data class HistorySearchLogoColors(
+internal data class HistorySearchIllustrationColors(
     val face: Brush,
     val frame: Color,
     val hands: Color,
@@ -45,17 +45,17 @@ internal data class HistorySearchLogoColors(
 
 /** A classic paper clock with a counterclockwise history arrow and one rewind on entry. */
 @Composable
-internal fun HistorySearchLogo(
+internal fun HistorySearchIllustration(
     modifier: Modifier = Modifier,
-    colors: HistorySearchLogoColors = historySearchLogoColors(),
+    colors: HistorySearchIllustrationColors = historySearchIllustrationColors(),
     isActive: Boolean = true,
 ) {
     val progress = rememberIllustrationEntranceProgress(isActive)
-    HistorySearchLogoArtwork(progress = { progress.value }, modifier = modifier, colors = colors)
+    HistorySearchIllustrationArtwork(progress = { progress.value }, modifier = modifier, colors = colors)
 }
 
 @Composable
-internal fun historySearchLogoColors(): HistorySearchLogoColors {
+internal fun historySearchIllustrationColors(): HistorySearchIllustrationColors {
     val frameColor = MaterialTheme.colorScheme.primary
     val faceBrush = remember(frameColor) {
         Brush.linearGradient(
@@ -67,7 +67,7 @@ internal fun historySearchLogoColors(): HistorySearchLogoColors {
             end = Offset(400f, 400f),
         )
     }
-    return HistorySearchLogoColors(
+    return HistorySearchIllustrationColors(
         face = faceBrush,
         frame = frameColor,
         hands = Color.White,
@@ -76,10 +76,10 @@ internal fun historySearchLogoColors(): HistorySearchLogoColors {
 }
 
 @Composable
-private fun HistorySearchLogoArtwork(
+private fun HistorySearchIllustrationArtwork(
     progress: () -> Float,
     modifier: Modifier = Modifier,
-    colors: HistorySearchLogoColors = historySearchLogoColors(),
+    colors: HistorySearchIllustrationColors = historySearchIllustrationColors(),
 ) {
     val dialClip = remember { Path().apply { addOval(Rect(64f, 64f, 448f, 448f)) } }
     val faceShape = remember {
@@ -196,11 +196,11 @@ private fun Path.addHandShadow(end: Offset) {
 
 @Preview(name = "History paper clock", widthDp = 240, heightDp = 240)
 @Composable
-private fun HistorySearchLogoPreview() {
+private fun HistorySearchIllustrationPreview() {
     KIRAKIRATheme {
         Surface {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                HistorySearchLogoArtwork(progress = { 1f })
+                HistorySearchIllustrationArtwork(progress = { 1f })
             }
         }
     }
@@ -208,8 +208,8 @@ private fun HistorySearchLogoPreview() {
 
 @Preview(name = "History paper clock dark", widthDp = 240, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-private fun HistorySearchLogoDarkPreview() {
-    HistorySearchLogoPreview()
+private fun HistorySearchIllustrationDarkPreview() {
+    HistorySearchIllustrationPreview()
 }
 
 internal class HistorySearchMotionPreviewProvider : PreviewParameterProvider<Float> {
@@ -224,7 +224,7 @@ private fun HistorySearchMotionPreview(
     KIRAKIRATheme {
         Surface {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                HistorySearchLogoArtwork(progress = { illustrationEntranceSpec.easing.transform(elapsed) })
+                HistorySearchIllustrationArtwork(progress = { illustrationEntranceSpec.easing.transform(elapsed) })
             }
         }
     }

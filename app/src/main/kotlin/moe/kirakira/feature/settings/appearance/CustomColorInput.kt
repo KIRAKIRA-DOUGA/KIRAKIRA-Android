@@ -24,12 +24,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
 import moe.kirakira.core.color.ColorValueFormat
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.form.ColorEditorInput
 import moe.kirakira.ui.components.form.ColorEditorState
-import moe.kirakira.ui.components.overlay.MenuPopup
-import moe.kirakira.ui.components.overlay.menuItemColors
-import moe.kirakira.ui.components.overlay.menuItemShapes
+import moe.kirakira.ui.components.overlay.KiraDropdownMenu
+import moe.kirakira.ui.components.overlay.KiraMenuDefaults
 
 @Composable
 internal fun CustomColorInput(
@@ -40,7 +39,7 @@ internal fun CustomColorInput(
     var expanded by remember { mutableStateOf(false) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box {
-            FlatTextButton(onClick = { expanded = true }) {
+            KiraTextButton(onClick = { expanded = true }) {
                 Text(stringResource(R.string.theme_color_format, state.format.name))
                 Icon(
                     painter = painterResource(R.drawable.ic_icon_chevron_right),
@@ -48,13 +47,13 @@ internal fun CustomColorInput(
                     modifier = Modifier.size(18.dp).rotate(90f),
                 )
             }
-            MenuPopup(
+            KiraDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
                 maxHeight = 240.dp,
             ) {
-                val colors = menuItemColors()
-                val shapes = menuItemShapes()
+                val colors = KiraMenuDefaults.itemColors()
+                val shapes = KiraMenuDefaults.itemShapes()
                 ColorValueFormat.entries.forEach { format ->
                     SelectableDropdownMenuItem(
                         selected = state.format == format,

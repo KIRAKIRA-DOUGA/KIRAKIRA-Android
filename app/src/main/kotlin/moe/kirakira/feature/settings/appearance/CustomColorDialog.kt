@@ -16,11 +16,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.rememberHazeState
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.form.ColorEditorControls
 import moe.kirakira.ui.components.form.rememberColorEditorState
-import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
 import moe.kirakira.ui.components.overlay.LocalMenuHazeState
 import moe.kirakira.ui.components.overlay.menuHazeSource
 
@@ -34,7 +34,7 @@ internal fun CustomColorDialog(
     val parsedColor = state.parsedColor
     val menuHazeState = rememberHazeState()
 
-    ActionDialog(
+    KiraAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.menuHazeSource(menuHazeState),
         icon = { Icon(painterResource(R.drawable.ic_icon_palette), contentDescription = null) },
@@ -57,13 +57,13 @@ internal fun CustomColorDialog(
             }
         },
         actions = {
-            ShadowButton(
+            KiraButton(
                 onClick = { state.parsedColor?.let(onConfirm) },
                 enabled = parsedColor != null,
             ) {
                 Text(stringResource(R.string.theme_color_apply))
             }
-            FlatTextButton(
+            KiraTextButton(
                 contentPadding = ButtonDefaults.ContentPadding,
                 onClick = onDismiss,
             ) { Text(stringResource(R.string.theme_color_cancel)) }

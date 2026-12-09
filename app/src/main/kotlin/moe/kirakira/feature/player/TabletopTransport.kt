@@ -24,8 +24,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.LoadingIconButton
-import moe.kirakira.ui.components.selection.SmoothSlider
+import moe.kirakira.ui.components.button.KiraIconButton
+import moe.kirakira.ui.components.selection.KiraSlider
 import moe.kirakira.ui.components.video.durationText
 
 @Composable
@@ -57,7 +57,7 @@ internal fun TabletopTransport(
     val playLabel = stringResource(if (showPause) R.string.player_pause else R.string.player_play)
     val motion = rememberPlaybackIconMotion(showPause)
     Row(modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        LoadingIconButton(
+        KiraIconButton(
             onClick = onToggle,
             enabled = canPlay,
             loading = loading,
@@ -65,7 +65,7 @@ internal fun TabletopTransport(
         ) {
             AnimatedPlaybackIcon(motion, playLabel)
         }
-        SmoothSlider(
+        KiraSlider(
             state = slider,
             onValueChange = { value -> slider.value = value; dragged = value },
             onValueChangeFinished = {

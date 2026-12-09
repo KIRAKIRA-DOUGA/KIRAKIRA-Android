@@ -71,7 +71,7 @@ import kotlin.math.roundToInt
  * @param onDragCheckedChange called when a drag ends on the other side; `null` disables dragging.
  */
 @Composable
-internal fun DraggableSwitch(
+internal fun KiraSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,

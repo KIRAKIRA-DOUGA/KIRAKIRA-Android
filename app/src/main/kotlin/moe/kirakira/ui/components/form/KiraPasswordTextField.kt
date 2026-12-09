@@ -21,7 +21,7 @@ import moe.kirakira.ui.components.icon.SlashIconType
 
 /** Shared password presentation; the caller owns visibility and resets it with the form lifecycle. */
 @Composable
-internal fun PasswordTextField(
+internal fun KiraPasswordTextField(
     state: TextFieldState,
     passwordVisible: Boolean,
     onPasswordVisibilityChange: () -> Unit,
@@ -30,11 +30,11 @@ internal fun PasswordTextField(
     errorMessage: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
     onKeyboardAction: KeyboardActionHandler? = null,
-    colors: TextFieldColors = FilledTextFieldDefaults.colors(),
+    colors: TextFieldColors = KiraTextFieldDefaults.colors(),
     label: @Composable (() -> Unit)? = null,
 ) {
     val visible = passwordVisible && enabled
-    FilledTextField(
+    KiraTextField(
         state = state,
         modifier = modifier,
         enabled = enabled,

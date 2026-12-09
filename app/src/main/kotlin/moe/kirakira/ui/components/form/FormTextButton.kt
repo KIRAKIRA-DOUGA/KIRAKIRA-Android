@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 
 internal enum class FormButtonEdge { START, END }
 
@@ -30,7 +30,7 @@ internal fun FormTextButton(
         FormButtonEdge.START -> -padding.calculateStartPadding(direction)
         FormButtonEdge.END -> padding.calculateEndPadding(direction)
     }
-    FlatTextButton(
+    KiraTextButton(
         onClick = onClick,
         modifier = modifier.offset(x = offset).defaultMinSize(minWidth = 48.dp),
         enabled = enabled,

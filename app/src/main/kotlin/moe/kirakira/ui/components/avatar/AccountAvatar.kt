@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import moe.kirakira.core.image.deliveryImageUrl
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 
 @Composable
 internal fun AccountAvatar(
@@ -53,7 +53,7 @@ internal fun AccountAvatar(
             )
         }
         if (showLoadingIndicator && loading) {
-            IndeterminateCircularProgressIndicator(
+            KiraCircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center).size(32.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

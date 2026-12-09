@@ -31,12 +31,12 @@ import kotlinx.coroutines.flow.first
 import moe.kirakira.R
 import moe.kirakira.data.auth.SecondFactor
 import moe.kirakira.ui.components.form.AccountFlowSection
-import moe.kirakira.ui.components.form.FilledTextField
+import moe.kirakira.ui.components.form.KiraTextField
 import moe.kirakira.ui.components.form.FormButtonEdge
 import moe.kirakira.ui.components.form.FormTextButton
-import moe.kirakira.ui.components.form.OtpInputField
-import moe.kirakira.ui.components.form.OtpInputType
-import moe.kirakira.ui.components.form.PasswordTextField
+import moe.kirakira.ui.components.form.KiraOtpInputField
+import moe.kirakira.ui.components.form.KiraOtpInputType
+import moe.kirakira.ui.components.form.KiraPasswordTextField
 import moe.kirakira.ui.components.form.rememberBoundTextField
 
 @Composable
@@ -73,13 +73,13 @@ internal fun SecurityTextField(
     }
     val editor = rememberBoundTextField(state.form[field], { onEdit(field, it) }, isActive && enabled)
     if (field == SecurityField.CODE || field == SecurityField.NEW_EMAIL_CODE) {
-        OtpInputField(
+        KiraOtpInputField(
             state = editor,
             label = stringResource(label),
             enabled = isActive && enabled,
             modifier = modifier.focusRequester(focusRequester),
             error = error,
-            inputType = if (keyboardType == KeyboardType.Ascii) OtpInputType.ALPHANUMERIC else OtpInputType.NUMERIC,
+            inputType = if (keyboardType == KeyboardType.Ascii) KiraOtpInputType.ALPHANUMERIC else KiraOtpInputType.NUMERIC,
             onNext = onNext,
             onDone = onDone,
         )
@@ -108,7 +108,7 @@ internal fun SecurityTextField(
         }
     }
     if (password) {
-        PasswordTextField(
+        KiraPasswordTextField(
             state = editor,
             passwordVisible = visible,
             onPasswordVisibilityChange = { visible = !visible },
@@ -120,7 +120,7 @@ internal fun SecurityTextField(
             label = { Text(stringResource(label)) },
         )
     } else {
-        FilledTextField(
+        KiraTextField(
             state = editor,
             modifier = fieldModifier,
             enabled = isActive && enabled,

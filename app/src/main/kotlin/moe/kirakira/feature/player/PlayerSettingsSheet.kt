@@ -98,10 +98,10 @@ import moe.kirakira.data.settings.DanmakuSettings
 import moe.kirakira.data.settings.PlaybackSettings
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.selection.AppChipDefaults
-import moe.kirakira.ui.components.selection.DraggableSwitch
-import moe.kirakira.ui.components.selection.ShadowRadioButton
-import moe.kirakira.ui.components.selection.SmoothSlider
+import moe.kirakira.ui.components.selection.KiraChipDefaults
+import moe.kirakira.ui.components.selection.KiraSwitch
+import moe.kirakira.ui.components.selection.KiraRadioButton
+import moe.kirakira.ui.components.selection.KiraSlider
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
 internal enum class PlayerSettingsPanel { QUALITY, SPEED, GENERAL }
@@ -442,7 +442,7 @@ private fun PlaybackOptionsContent(
                             selected = isSelected
                         },
                         leadingContent = {
-                            ShadowRadioButton(
+                            KiraRadioButton(
                                 selected = isSelected,
                                 onClick = null,
                                 interactionSource = interactionSource,
@@ -481,7 +481,7 @@ private fun PlaybackOptionsContent(
                     sliderDragging = slider.isDragging,
                     showPitchShift = !state.preservesPitch,
                 )
-                SmoothSlider(
+                KiraSlider(
                     state = slider,
                     onValueChange = { onSpeed(PlaybackSpeedRules.speedAtProgress(it)) },
                     modifier = Modifier.fillMaxWidth().semantics {
@@ -500,7 +500,7 @@ private fun PlaybackOptionsContent(
                     Text(speedLabel(PlaybackSpeedRules.range.endInclusive), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            val speedChipColors = AppChipDefaults.filterColors(parentContainerColor)
+            val speedChipColors = KiraChipDefaults.filterColors(parentContainerColor)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 playbackSpeeds.forEach { speed ->
                     FilterChip(
@@ -549,7 +549,7 @@ private fun SpeedSwitch(
             toggleableState = ToggleableState(checked)
         },
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
-        trailingContent = { DraggableSwitch(checked, onCheckedChange = null, onDragCheckedChange = onChange) },
+        trailingContent = { KiraSwitch(checked, onCheckedChange = null, onDragCheckedChange = onChange) },
         content = { Text(stringResource(label)) },
     )
 }

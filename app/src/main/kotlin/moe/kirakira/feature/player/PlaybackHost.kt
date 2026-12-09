@@ -112,7 +112,7 @@ import moe.kirakira.ui.adaptive.clampTo
 import moe.kirakira.ui.adaptive.windowCornerRadii
 import moe.kirakira.ui.components.motion.mediaZoomSpec
 import moe.kirakira.ui.components.motion.rememberEmphasizedEasing
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.navigation.NavigationPageTransform
 import moe.kirakira.ui.navigation.PlaybackViewportState
 import moe.kirakira.ui.navigation.VideoBackPreview
@@ -1001,7 +1001,7 @@ internal fun PlaybackHost(
                             },
                     ) {
                         if (loading) {
-                            IndeterminateCircularProgressIndicator(
+                            KiraCircularProgressIndicator(
                                 modifier = Modifier.size(iconSize),
                                 color = Color.White,
                                 strokeWidth = 2.dp,

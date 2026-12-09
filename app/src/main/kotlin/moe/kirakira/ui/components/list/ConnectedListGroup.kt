@@ -15,7 +15,7 @@ import moe.kirakira.ui.theme.elevationShadow
 internal val ConnectedListShadowElevation = 2.dp
 
 @Composable
-fun ConnectedListGroup(
+internal fun ConnectedListGroup(
     modifier: Modifier = Modifier,
     clipContent: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
@@ -32,7 +32,7 @@ fun ConnectedListGroup(
 }
 
 @Composable
-fun connectedListItemShapes(index: Int, count: Int): ListItemShapes {
+internal fun connectedListItemShapes(index: Int, count: Int): ListItemShapes {
     val shape = ListItemDefaults.segmentedShapes(
         index = index,
         count = count,

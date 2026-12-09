@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
 import moe.kirakira.R
 import moe.kirakira.data.content.VideoTag
-import moe.kirakira.ui.components.selection.AppChipDefaults
+import moe.kirakira.ui.components.selection.KiraChipDefaults
 
 @Composable
 internal fun TagSearchField(
@@ -118,7 +118,7 @@ internal fun SelectedSearchTags(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val language = LocalConfiguration.current.locales[0].toLanguageTag()
-    val chipColors = AppChipDefaults.inputColors(parentContainerColor)
+    val chipColors = KiraChipDefaults.inputColors(parentContainerColor)
     val minimumInteractiveSize = LocalMinimumInteractiveComponentSize.current.takeOrElse { 0.dp }
     val outerTouchPadding = ((minimumInteractiveSize - InputChipDefaults.Height) / 2f).coerceAtLeast(0.dp)
     val spacing = Arrangement.spacedBy(8.dp)

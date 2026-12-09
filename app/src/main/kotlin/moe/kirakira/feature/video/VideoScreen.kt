@@ -80,7 +80,7 @@ import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopPauseEffect
 import moe.kirakira.ui.components.scaffold.rememberTabChangeHandler
 import moe.kirakira.ui.components.scaffold.smoothScrollToTop
-import moe.kirakira.ui.components.selection.AppChipDefaults
+import moe.kirakira.ui.components.selection.KiraChipDefaults
 import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentStatusViewport
@@ -296,7 +296,7 @@ internal fun VideoScreen(
                     if (detail != null) {
                         if (detail.parts.size > 1) {
                             item("parts") {
-                                val partChipColors = AppChipDefaults.filterColors(pageColor)
+                                val partChipColors = KiraChipDefaults.filterColors(pageColor)
                                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     itemsIndexed(detail.parts, key = { _, part -> part.id }) { index, part ->
                                         FilterChip(

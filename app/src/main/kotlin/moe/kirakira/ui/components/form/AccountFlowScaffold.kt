@@ -56,12 +56,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moe.kirakira.R
 import moe.kirakira.ui.components.button.ButtonShadowBottomPadding
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.button.pressToRoundButtonShapes
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
+import moe.kirakira.ui.components.scaffold.KiraScaffold
+import moe.kirakira.ui.components.scaffold.KiraTopAppBarDefaults
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
-import moe.kirakira.ui.components.scaffold.appTopAppBarColors
-import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
+import moe.kirakira.ui.components.status.KiraLinearProgressIndicator
 import moe.kirakira.ui.theme.BarShadowElevation
 import moe.kirakira.ui.theme.BrandTitleFontFamily
 import moe.kirakira.ui.theme.MonoFontFamily
@@ -97,7 +97,7 @@ internal fun AccountFlowScaffold(
     val scrollState = rememberScrollState()
     StatusBarScrollToTopEffect(scrollState)
     val isScrolled by remember(scrollState) { derivedStateOf { scrollState.value > 0 } }
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier
             .fillMaxSize()
             .imePadding(),
@@ -105,7 +105,7 @@ internal fun AccountFlowScaffold(
         topBarShadowElevation = if (isScrolled) BarShadowElevation else 0.dp,
         topBar = {
             CenterAlignedTopAppBar(
-                colors = appTopAppBarColors(),
+                colors = KiraTopAppBarDefaults.colors(),
                 title = {
                     Icon(
                         painter = painterResource(icon),
@@ -239,7 +239,7 @@ internal fun AccountFlowProgress(currentStep: Int, stepCount: Int, modifier: Mod
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
-        SmoothLinearProgressIndicator(
+        KiraLinearProgressIndicator(
             progress = progress,
             modifier = Modifier
                 .weight(1f)
@@ -328,7 +328,7 @@ internal fun AccountFlowSubmitButton(
     actionDescription: String? = null,
 ) {
     val height = ButtonDefaults.MediumContainerHeight
-    ShadowButton(
+    KiraButton(
         onClick = onClick,
         enabled = enabled,
         loading = busy,

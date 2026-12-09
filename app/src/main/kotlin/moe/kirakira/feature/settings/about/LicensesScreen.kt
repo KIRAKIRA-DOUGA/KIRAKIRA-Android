@@ -51,13 +51,13 @@ import kotlinx.coroutines.withContext
 import moe.kirakira.R
 import moe.kirakira.feature.settings.SettingsDefaults
 import moe.kirakira.ui.components.icon.ShadingIcon
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
+import moe.kirakira.ui.components.scaffold.KiraScaffold
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
-import moe.kirakira.ui.components.scaffold.appTopAppBarColors
+import moe.kirakira.ui.components.scaffold.KiraTopAppBarDefaults
 import moe.kirakira.ui.components.scaffold.centeredTopAppBarContent
-import moe.kirakira.ui.components.status.ContentLoadingView
+import moe.kirakira.ui.components.status.ContentLoading
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.theme.BrandTitleFontFamily
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
@@ -107,7 +107,7 @@ internal fun LicensesContent(
     var sheetLibraryId by rememberSaveable { mutableStateOf<String?>(null) }
     StatusBarScrollToTopEffect(listState, enabled = sheetLibraryId == null)
 
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier
             .fillMaxSize()
             .testTag("licenses_screen"),
@@ -138,7 +138,7 @@ internal fun LicensesContent(
                             )
                         }
                     },
-                    colors = appTopAppBarColors(),
+                    colors = KiraTopAppBarDefaults.colors(),
                 )
             }
         },
@@ -190,15 +190,15 @@ internal fun LicensesContent(
                     contentAlignment = Alignment.Center,
                 ) {
                     when (state) {
-                        LicensesUiState.Loading -> ContentLoadingView()
+                        LicensesUiState.Loading -> ContentLoading()
 
-                        LicensesUiState.Failed -> ContentUnavailableView(
+                        LicensesUiState.Failed -> ContentUnavailable(
                             state = ContentUnavailableState.ERROR,
                             title = stringResource(R.string.licenses_error),
                             onRetry = onRetry,
                         )
 
-                        is LicensesUiState.Ready -> ContentUnavailableView(
+                        is LicensesUiState.Ready -> ContentUnavailable(
                             state = ContentUnavailableState.EMPTY,
                             title = stringResource(R.string.licenses_empty),
                             description = null,

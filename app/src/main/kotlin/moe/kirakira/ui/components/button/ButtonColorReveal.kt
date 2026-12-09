@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.IntOffset
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
-import moe.kirakira.ui.components.status.IndeterminateLinearProgressIndicator
+import moe.kirakira.ui.components.status.KiraLinearProgressIndicator
 import moe.kirakira.ui.theme.ElevationShadowTheme
 import moe.kirakira.ui.theme.ShadowTint
 
@@ -199,7 +199,7 @@ internal fun ButtonRevealLoadingIndicator(
     modifier: Modifier = Modifier,
 ) {
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    IndeterminateLinearProgressIndicator(
+    KiraLinearProgressIndicator(
         modifier = modifier.onGloballyPositioned { coordinates = it },
         trackColor = Color.Transparent,
         drawSegments = { draw ->

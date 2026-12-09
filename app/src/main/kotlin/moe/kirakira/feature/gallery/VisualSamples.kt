@@ -31,13 +31,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.illustration.FavoritesLogo
-import moe.kirakira.ui.components.illustration.FollowingLogo
-import moe.kirakira.ui.components.illustration.HistorySearchLogo
-import moe.kirakira.ui.components.illustration.SearchHistoryEmptyLogo
-import moe.kirakira.ui.components.illustration.SearchVideosEmptyLogo
-import moe.kirakira.ui.components.illustration.SettingsSearchLogo
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.illustration.FavoritesIllustration
+import moe.kirakira.ui.components.illustration.FollowingIllustration
+import moe.kirakira.ui.components.illustration.HistorySearchIllustration
+import moe.kirakira.ui.components.illustration.SearchHistoryEmptyIllustration
+import moe.kirakira.ui.components.illustration.SearchVideosEmptyIllustration
+import moe.kirakira.ui.components.illustration.SettingsSearchIllustration
 import moe.kirakira.ui.theme.ElevationShadowStyle
 import moe.kirakira.ui.theme.LocalElevationShadow
 import moe.kirakira.ui.theme.LocalThemeSemanticColors
@@ -195,7 +195,7 @@ private fun ShadowTuningSample() {
         ShadowKnob("intensity（浓度）", "×%.2f".format(intensity), intensity / SHADOW_SAMPLE_MAX_KNOB) {
             intensity = it * SHADOW_SAMPLE_MAX_KNOB
         }
-        FlatTextButton(
+        KiraTextButton(
             onClick = {
                 elevation = 4f
                 range = defaults.range
@@ -238,7 +238,7 @@ private fun ShadowSampleRow(content: @Composable FlowRowScope.() -> Unit) {
 internal fun LogoSamples() {
     var replay by rememberSaveable { mutableIntStateOf(0) }
     SampleSection(R.string.component_gallery_variant_all_logos) {
-        FlatTextButton(onClick = { replay++ }) { Text("重播入场动画") }
+        KiraTextButton(onClick = { replay++ }) { Text("重播入场动画") }
         // Recreating the logos restarts their entrance animations.
         key(replay) {
             FlowRow(
@@ -246,12 +246,12 @@ internal fun LogoSamples() {
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
-                SampleLabeledItem("关注（FollowingLogo）") { FollowingLogo() }
-                SampleLabeledItem("收藏（FavoritesLogo）") { FavoritesLogo() }
-                SampleLabeledItem("历史（HistorySearchLogo）") { HistorySearchLogo() }
-                SampleLabeledItem("设置搜索（SettingsSearchLogo）") { SettingsSearchLogo(isActive = true) }
-                SampleLabeledItem("搜索历史为空（SearchHistoryEmptyLogo）") { SearchHistoryEmptyLogo() }
-                SampleLabeledItem("视频搜索为空（SearchVideosEmptyLogo）") { SearchVideosEmptyLogo() }
+                SampleLabeledItem("关注（FollowingIllustration）") { FollowingIllustration() }
+                SampleLabeledItem("收藏（FavoritesIllustration）") { FavoritesIllustration() }
+                SampleLabeledItem("历史（HistorySearchIllustration）") { HistorySearchIllustration() }
+                SampleLabeledItem("设置搜索（SettingsSearchIllustration）") { SettingsSearchIllustration(isActive = true) }
+                SampleLabeledItem("搜索历史为空（SearchHistoryEmptyIllustration）") { SearchHistoryEmptyIllustration() }
+                SampleLabeledItem("视频搜索为空（SearchVideosEmptyIllustration）") { SearchVideosEmptyIllustration() }
             }
         }
     }

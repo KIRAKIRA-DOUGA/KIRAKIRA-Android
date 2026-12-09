@@ -19,7 +19,7 @@ Google Material Symbols 采用 [Apache 2.0](LICENSE)。原始 Android 矢量位�
 
 ## 底栏图标形变
 
-搜索沿用现有 `search` 资源，通过绘制层轻摆与同步缩放回弹提供选中反馈。关注在 `FollowingTabIcon.kt` 中将 `wifi_tethering` 的原始路径按中心点、内圈、外圈拆分，保留每段路径的全部坐标与命令，以 `(480, 520)` 为共同缩放中心。三层错峰收拢、展开后回弹，不改变透明度。节奏参考用户提供的 Play Store 录屏，具体时长与参数统一见[底栏动效](../../docs/implementation/navigation.md#主界面切换与底栏动效)。
+搜索沿用现有 `search` 资源，通过绘制层轻摆与同步缩放回弹提供选中反馈。关注在 `FollowingNavigationIcon.kt` 中将 `wifi_tethering` 的原始路径按中心点、内圈、外圈拆分，保留每段路径的全部坐标与命令，以 `(480, 520)` 为共同缩放中心。三层错峰收拢、展开后回弹，不改变透明度。节奏参考用户提供的 Play Store 录屏，具体时长与参数统一见[底栏动效](../../docs/implementation/navigation.md#主界面切换与底栏动效)。
 
 ## 设置子页面图标
 

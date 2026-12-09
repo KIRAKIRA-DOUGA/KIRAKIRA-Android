@@ -51,11 +51,11 @@ import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.insetShadow
 import moe.kirakira.ui.theme.materialColorShadow
 
-internal val SegmentedItemHorizontalPadding = 8.dp
+internal val KiraSegmentedItemHorizontalPadding = 8.dp
 
 /** Single choice from distinct [items]. A null or absent [selected] value leaves every segment unselected. */
 @Composable
-fun <T : Any> Segmented(
+internal fun <T : Any> KiraSegmentedControl(
     items: List<T>,
     selected: T?,
     onSelectedChange: (T) -> Unit,
@@ -202,7 +202,7 @@ fun <T : Any> Segmented(
                                 onClick = { if (enabled && index != selectedIndex) onSelectedChange(item) },
                             )
                             .fillMaxWidth()
-                            .padding(horizontal = SegmentedItemHorizontalPadding, vertical = 6.dp),
+                            .padding(horizontal = KiraSegmentedItemHorizontalPadding, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

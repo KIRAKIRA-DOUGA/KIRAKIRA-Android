@@ -47,13 +47,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import moe.kirakira.R
-import moe.kirakira.ui.components.illustration.SettingsSearchLogo
+import moe.kirakira.ui.components.illustration.SettingsSearchIllustration
 import moe.kirakira.ui.components.search.PageSearchBar
 import moe.kirakira.ui.components.search.PageSearchBarAnchor
 import moe.kirakira.ui.components.search.PageSearchOverlay
 import moe.kirakira.ui.components.search.isOpen
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.navigation.blockNavigationInput
 
 /** Keep a single search session as the directory moves between a page and a pane. */
@@ -139,12 +139,12 @@ private fun SettingsSearchResults(
     if (query.isBlank()) {
         Box(modifier)
     } else if (results.isEmpty()) {
-        ContentUnavailableView(
+        ContentUnavailable(
             state = ContentUnavailableState.EMPTY,
             title = stringResource(R.string.settings_search_empty),
             description = null,
             modifier = modifier.padding(contentPadding),
-            icon = { SettingsSearchLogo(isActive = isActive) },
+            icon = { SettingsSearchIllustration(isActive = isActive) },
         )
     } else LazyColumn(
         state = listState,

@@ -23,7 +23,7 @@ import moe.kirakira.R
 import moe.kirakira.core.network.ApiFailure
 import moe.kirakira.feature.settings.SettingsDefaults
 import moe.kirakira.ui.components.avatar.AccountAvatar
-import moe.kirakira.ui.components.button.FlatTextButton
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.icon.IconBadge
 import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.status.ContentStatus
@@ -42,14 +42,14 @@ internal fun ContentStateSamples(onFeedback: (String) -> Unit, modifier: Modifie
         SampleSection(R.string.component_gallery_variant_content_state) {
             SampleRow {
                 listOf("加载", "空状态", "错误").forEachIndexed { index, label ->
-                    FlatTextButton(onClick = { state = index }, enabled = state != index) { Text(label) }
+                    KiraTextButton(onClick = { state = index }, enabled = state != index) { Text(label) }
                 }
             }
         }
         SampleSection(R.string.component_gallery_variant_presentation) {
             SampleRow {
                 listOf("页面", "列表", "媒体").forEachIndexed { index, label ->
-                    FlatTextButton(onClick = { presentation = index }, enabled = presentation != index) { Text(label) }
+                    KiraTextButton(onClick = { presentation = index }, enabled = presentation != index) { Text(label) }
                 }
             }
         }
@@ -80,18 +80,18 @@ internal fun NumberSamples(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SampleRow {
-            FlatTextButton(onClick = { count-- }, enabled = count > -1000) { Text("减一") }
-            FlatTextButton(onClick = { count++ }, enabled = count < 1000) { Text("加一") }
-            FlatTextButton(onClick = { count = if (count == 9L) 10L else 9L }) { Text("9 ↔ 10") }
-            FlatTextButton(onClick = { count = if (count == 99L) 100L else 99L }) { Text("99 ↔ 100") }
-            FlatTextButton(onClick = { count = -count }) { Text("切换正负") }
+            KiraTextButton(onClick = { count-- }, enabled = count > -1000) { Text("减一") }
+            KiraTextButton(onClick = { count++ }, enabled = count < 1000) { Text("加一") }
+            KiraTextButton(onClick = { count = if (count == 9L) 10L else 9L }) { Text("9 ↔ 10") }
+            KiraTextButton(onClick = { count = if (count == 99L) 100L else 99L }) { Text("99 ↔ 100") }
+            KiraTextButton(onClick = { count = -count }) { Text("切换正负") }
         }
         // The same count in a narrow region exercises the label's overflow fallback.
         AnimatedCountLabel(count = count, template = "%1\$s 条结果", modifier = Modifier.widthIn(max = 80.dp))
         AnimatedPageCount(currentPage = page, totalPages = 12, template = "第 %1\$s / %2\$s 页")
         SampleRow {
-            FlatTextButton(onClick = { page-- }, enabled = page > 1) { Text("上一页") }
-            FlatTextButton(onClick = { page++ }, enabled = page < 12) { Text("下一页") }
+            KiraTextButton(onClick = { page-- }, enabled = page > 1) { Text("上一页") }
+            KiraTextButton(onClick = { page++ }, enabled = page < 12) { Text("下一页") }
         }
     }
 }

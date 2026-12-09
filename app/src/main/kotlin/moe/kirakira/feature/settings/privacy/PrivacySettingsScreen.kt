@@ -64,21 +64,21 @@ import moe.kirakira.feature.settings.SettingsSection
 import moe.kirakira.feature.settings.SettingsSectionHeader
 import moe.kirakira.feature.settings.search.settingsSearchAnchor
 import moe.kirakira.ui.components.button.DestructiveActionIcon
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.LoadingIconButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraIconButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.icon.IconBadge
 import moe.kirakira.ui.components.icon.IconBadgeTone
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.overlay.ActionDialog
-import moe.kirakira.ui.components.selection.Segmented
-import moe.kirakira.ui.components.selection.ShadowRadioButton
-import moe.kirakira.ui.components.status.ContentLoadingView
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
+import moe.kirakira.ui.components.selection.KiraSegmentedControl
+import moe.kirakira.ui.components.selection.KiraRadioButton
+import moe.kirakira.ui.components.status.ContentLoading
 import moe.kirakira.ui.components.status.ContentUnavailableAction
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.status.messageRes
 import moe.kirakira.ui.theme.KIRAKIRATheme
 import moe.kirakira.ui.theme.ThemeColorDefaults
@@ -149,7 +149,7 @@ internal fun PrivacySettingsScreen(
                     tooltip = { PlainTooltip { Text(resetLabel) } },
                     state = rememberTooltipState(),
                 ) {
-                    LoadingIconButton(
+                    KiraIconButton(
                         onClick = onRequestReset,
                         enabled = state.canReset,
                         loading = state.resetting,
@@ -163,8 +163,8 @@ internal fun PrivacySettingsScreen(
     ) { padding ->
         val initialLoading = sessionBusy || (state.loading && state.original == null)
         when {
-            initialLoading -> ContentLoadingView(modifier = Modifier.fillMaxSize().padding(padding))
-            !signedIn -> ContentUnavailableView(
+            initialLoading -> ContentLoading(modifier = Modifier.fillMaxSize().padding(padding))
+            !signedIn -> ContentUnavailable(
                 state = ContentUnavailableState.EMPTY,
                 modifier = Modifier.padding(padding),
                 title = stringResource(R.string.management_sign_in),
@@ -173,7 +173,7 @@ internal fun PrivacySettingsScreen(
                 presentation = ContentUnavailablePresentation.PAGE,
                 primaryAction = ContentUnavailableAction(stringResource(R.string.management_login), onLogin),
             )
-            state.confirmationPending -> ContentUnavailableView(
+            state.confirmationPending -> ContentUnavailable(
                 state = ContentUnavailableState.ERROR,
                 modifier = Modifier.padding(padding),
                 title = stringResource(R.string.privacy_confirmation_pending),
@@ -183,7 +183,7 @@ internal fun PrivacySettingsScreen(
                     stringResource(R.string.settings_retry_sync), onRefresh, enabled = !state.busy,
                 ),
             )
-            state.error != null -> ContentUnavailableView(
+            state.error != null -> ContentUnavailable(
                 state = ContentUnavailableState.ERROR,
                 modifier = Modifier.padding(padding),
                 description = stringResource(state.error.messageRes()),
@@ -208,20 +208,20 @@ internal fun PrivacySettingsScreen(
         PrivacyVisibilitySheet(state, onSelect, onCloseSelector)
     }
     if (state.confirmReset && signedIn && !sessionBusy) {
-        ActionDialog(
+        KiraAlertDialog(
             onDismissRequest = onCancelReset,
             icon = { DestructiveActionIcon(R.drawable.ic_icon_shield) },
             title = { Text(stringResource(R.string.privacy_reset_title)) },
             text = { Text(stringResource(R.string.privacy_reset_message)) },
             actions = {
-                ShadowButton(
+                KiraButton(
                     onClick = onReset,
                     enabled = state.canReset,
                     destructive = true,
                 ) {
                     Text(stringResource(R.string.privacy_reset))
                 }
-                FlatTextButton(
+                KiraTextButton(
                     contentPadding = ButtonDefaults.ContentPadding,
                     onClick = onCancelReset,
                 ) {
@@ -255,7 +255,7 @@ private fun PrivacySetAllGroup(state: PrivacySettingsState, onSelectAll: (Privac
     val uniformVisibility = state.values.values.distinct().singleOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsSectionHeader(stringResource(R.string.privacy_set_all))
-        Segmented(
+        KiraSegmentedControl(
             items = PrivacyVisibility.entries,
             selected = uniformVisibility,
             onSelectedChange = onSelectAll,
@@ -359,7 +359,7 @@ private fun PrivacyVisibilitySheet(
                         },
                         leadingContent = { PrivacyVisibilityBadge(visibility) },
                         trailingContent = {
-                            ShadowRadioButton(
+                            KiraRadioButton(
                                 selected = chosen == visibility,
                                 onClick = null,
                                 interactionSource = interactionSource,

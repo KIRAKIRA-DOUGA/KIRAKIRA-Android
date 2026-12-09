@@ -40,7 +40,7 @@ import moe.kirakira.ui.components.icon.ErrorIcon
 import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.insetShadow
 
-internal object FilledTextFieldDefaults {
+internal object KiraTextFieldDefaults {
     val IndicatorThickness = 2.dp
 
     @Composable
@@ -58,14 +58,14 @@ internal object FilledTextFieldDefaults {
 
 /** Keep the inset shadow below the official indicator and the editor's foreground content. */
 @Composable
-internal fun FilledTextFieldContainer(
+internal fun KiraTextFieldContainer(
     enabled: Boolean,
     isError: Boolean,
     interactionSource: InteractionSource,
     modifier: Modifier = Modifier,
-    colors: TextFieldColors = FilledTextFieldDefaults.colors(),
+    colors: TextFieldColors = KiraTextFieldDefaults.colors(),
     shape: Shape = MaterialTheme.shapes.large,
-    indicatorThickness: Dp = FilledTextFieldDefaults.IndicatorThickness,
+    indicatorThickness: Dp = KiraTextFieldDefaults.IndicatorThickness,
 ) {
     Box(
         modifier = modifier.indicatorLine(
@@ -95,7 +95,7 @@ internal fun FilledTextFieldContainer(
 
 /** Material filled field with a consistent 2dp indicator, matching Cerasus's 2px stripe. */
 @Composable
-internal fun FilledTextField(
+internal fun KiraTextField(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -109,7 +109,7 @@ internal fun FilledTextField(
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
     passwordObfuscationMode: TextObfuscationMode? = null,
     shape: Shape = MaterialTheme.shapes.large,
-    colors: TextFieldColors = FilledTextFieldDefaults.colors(),
+    colors: TextFieldColors = KiraTextFieldDefaults.colors(),
     label: @Composable (() -> Unit)? = null,
     placeholder: @Composable (() -> Unit)? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
@@ -146,7 +146,7 @@ internal fun FilledTextField(
         trailingIcon = trailingIcon,
         supportingText = supportingText,
         colors = colors,
-        container = { FilledTextFieldContainer(enabled, isError, interaction, colors = colors, shape = shape) },
+        container = { KiraTextFieldContainer(enabled, isError, interaction, colors = colors, shape = shape) },
     )
     CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
         if (passwordObfuscationMode != null) {

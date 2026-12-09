@@ -65,11 +65,11 @@ import moe.kirakira.ui.adaptive.browsePageMaxWidth
 import moe.kirakira.ui.components.avatar.AccountAvatar
 import moe.kirakira.ui.components.form.dismissKeyboardOnBlankTap
 import moe.kirakira.ui.components.icon.ShadingIcon
-import moe.kirakira.ui.components.illustration.FollowingLogo
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
+import moe.kirakira.ui.components.illustration.FollowingIllustration
+import moe.kirakira.ui.components.scaffold.KiraScaffold
 import moe.kirakira.ui.components.scaffold.LocalStatusBarScrollToTopEnabled
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
-import moe.kirakira.ui.components.scaffold.appTopAppBarColors
+import moe.kirakira.ui.components.scaffold.KiraTopAppBarDefaults
 import moe.kirakira.ui.components.scaffold.rememberTabReselectHandler
 import moe.kirakira.ui.components.scaffold.smoothScrollToTop
 import moe.kirakira.ui.components.scaffold.topAppBarContentWidth
@@ -77,7 +77,7 @@ import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentStatusViewport
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.video.FeedVideoCard
 import moe.kirakira.ui.components.video.VideoCardLayout
 import moe.kirakira.ui.components.video.VideoCardRowSpacing
@@ -147,7 +147,7 @@ internal fun MainScreen(
 
     var bottomBarHeight by remember(showBottomBar) { mutableIntStateOf(0) }
     SideEffect { onBottomBarHeightChange(bottomBarHeight) }
-    FrostedScaffold(
+    KiraScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = ThemeColorDefaults.pageBackgroundColor(),
         contentWindowInsets = if (showBottomBar) WindowInsets(0, 0, 0, 0)
@@ -202,7 +202,7 @@ internal fun MainScreen(
                         AppDestination.ME -> StatusBarScrollToTopEffect(meScrollState)
                         AppDestination.SEARCH, AppDestination.FOLLOWING -> Unit
                     }
-                    FrostedScaffold(
+                    KiraScaffold(
                         modifier = Modifier.fillMaxSize().blockNavigationFocus(!selected)
                             .dismissKeyboardOnBlankTap(enabled = selected && page == AppDestination.SEARCH),
                         containerColor = ThemeColorDefaults.pageBackgroundColor(),
@@ -291,11 +291,11 @@ internal fun MainScreen(
                                     ),
                                     registerSearchScrollToTop,
                                 )
-                                AppDestination.FOLLOWING -> ContentUnavailableView(
+                                AppDestination.FOLLOWING -> ContentUnavailable(
                                     state = ContentUnavailableState.EMPTY,
                                     title = stringResource(R.string.content_not_available_yet),
                                     description = null,
-                                    icon = { FollowingLogo() },
+                                    icon = { FollowingIllustration() },
                                     modifier = Modifier.fillMaxSize().testTag("following_screen"),
                                 )
 
@@ -333,7 +333,7 @@ private fun MainTopBar(
         AppDestination.FOLLOWING, AppDestination.ME -> TopAppBar(
             title = { MainPageTitle(destination.label) },
             modifier = Modifier.topAppBarContentWidth(),
-            colors = appTopAppBarColors(),
+            colors = KiraTopAppBarDefaults.colors(),
         )
 
         AppDestination.SEARCH -> searchTopBar()
@@ -362,7 +362,7 @@ private fun HomeTopBar(showWordmark: Boolean, onOpenMe: (() -> Unit)?, avatar: S
         )
         TopAppBar(
             modifier = Modifier.topAppBarContentWidth(browsePageMaxWidth),
-            colors = appTopAppBarColors(),
+            colors = KiraTopAppBarDefaults.colors(),
             title = {
                 if (showWordmark) {
                     Icon(

@@ -37,17 +37,17 @@ import moe.kirakira.R
 import moe.kirakira.ui.components.avatar.PlaceholderAvatar
 import moe.kirakira.ui.components.button.pressToRoundButtonShapes
 import moe.kirakira.ui.components.button.pressToRoundToggleButtonShapes
-import moe.kirakira.ui.components.form.FilledTextFieldContainer
-import moe.kirakira.ui.components.form.FilledTextFieldDefaults
+import moe.kirakira.ui.components.form.KiraTextFieldContainer
+import moe.kirakira.ui.components.form.KiraTextFieldDefaults
 import moe.kirakira.ui.components.icon.IconBadge
 import moe.kirakira.ui.components.icon.IconBadgeTone
-import moe.kirakira.ui.components.illustration.FavoritesLogo
+import moe.kirakira.ui.components.illustration.FavoritesIllustration
 import moe.kirakira.ui.components.list.ConnectedListGroup
 import moe.kirakira.ui.components.list.connectedListItemShapes
-import moe.kirakira.ui.components.selection.ClassicCheckbox
-import moe.kirakira.ui.components.selection.DraggableSwitch
-import moe.kirakira.ui.components.selection.ShadowRadioButton
-import moe.kirakira.ui.components.status.SmoothLinearProgressIndicator
+import moe.kirakira.ui.components.selection.KiraCheckbox
+import moe.kirakira.ui.components.selection.KiraSwitch
+import moe.kirakira.ui.components.selection.KiraRadioButton
+import moe.kirakira.ui.components.status.KiraLinearProgressIndicator
 import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.cardColorShadow
 import moe.kirakira.ui.theme.elevationShadow
@@ -120,14 +120,14 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
                     tint = colors.onSurfaceVariant,
                 )
             }
-            GalleryComponent.SWITCH -> DraggableSwitch(checked = true, onCheckedChange = null)
+            GalleryComponent.SWITCH -> KiraSwitch(checked = true, onCheckedChange = null)
             GalleryComponent.CHECKBOX -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ClassicCheckbox(checked = true, onCheckedChange = null)
-                ClassicCheckbox(checked = false, onCheckedChange = null)
+                KiraCheckbox(checked = true, onCheckedChange = null)
+                KiraCheckbox(checked = false, onCheckedChange = null)
             }
             GalleryComponent.RADIO -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ShadowRadioButton(selected = true, onClick = null)
-                ShadowRadioButton(selected = false, onClick = null)
+                KiraRadioButton(selected = true, onClick = null)
+                KiraRadioButton(selected = false, onClick = null)
             }
             GalleryComponent.SLIDER -> Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -163,7 +163,7 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
             ) {
                 PreviewIcon(R.drawable.ic_icon_palette, tint = colors.onPrimary)
             }
-            GalleryComponent.PROGRESS -> SmoothLinearProgressIndicator(
+            GalleryComponent.PROGRESS -> KiraLinearProgressIndicator(
                 progress = 0.6f,
                 modifier = Modifier.width(92.dp),
                 trackColor = colors.surface,
@@ -261,7 +261,7 @@ internal fun ComponentThumbnail(component: GalleryComponent, modifier: Modifier 
                     PreviewIcon(R.drawable.ic_icon_settings, tint = colors.onSurfaceVariant)
                 }
             }
-            GalleryComponent.LOGO -> FavoritesLogo(Modifier.size(72.dp), isActive = false)
+            GalleryComponent.LOGO -> FavoritesIllustration(Modifier.size(72.dp), isActive = false)
         }
     }
 }
@@ -299,12 +299,12 @@ private fun PreviewField(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Box(Modifier.width(96.dp).height(36.dp)) {
-        FilledTextFieldContainer(
+        KiraTextFieldContainer(
             enabled = true,
             isError = false,
             interactionSource = interactionSource,
             modifier = Modifier.matchParentSize(),
-            colors = FilledTextFieldDefaults.colors(parentColor),
+            colors = KiraTextFieldDefaults.colors(parentColor),
         )
         Row(
             modifier = Modifier.fillMaxSize().padding(horizontal = 9.dp),

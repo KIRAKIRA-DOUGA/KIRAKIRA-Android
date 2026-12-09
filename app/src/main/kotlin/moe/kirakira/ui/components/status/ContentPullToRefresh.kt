@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import moe.kirakira.ui.theme.elevationShadow
 
 /** Pixels [ContentPullToRefresh] currently shifts its content down; 0 at rest. */
-val LocalPullRefreshContentOffset = staticCompositionLocalOf<() -> Float> { { 0f } }
+internal val LocalPullRefreshContentOffset = staticCompositionLocalOf<() -> Float> { { 0f } }
 
 @Composable
 internal fun ContentPullToRefresh(
@@ -122,7 +122,7 @@ internal fun ContentPullToRefresh(
                     label = "RefreshIndicator",
                 ) { refreshing ->
                     if (refreshing) {
-                        IndeterminateCircularProgressIndicator(
+                        KiraCircularProgressIndicator(
                             modifier = Modifier.size(RefreshSpinnerSize),
                             strokeWidth = RefreshStrokeWidth,
                         )

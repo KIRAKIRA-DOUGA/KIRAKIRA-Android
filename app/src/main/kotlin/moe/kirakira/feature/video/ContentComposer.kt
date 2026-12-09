@@ -90,7 +90,7 @@ import kotlin.math.roundToInt
 import moe.kirakira.R
 import moe.kirakira.ui.components.button.ButtonShadowBottomPadding
 import moe.kirakira.ui.components.button.CircularButtonContent
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.button.buttonLoadingSemantics
 import moe.kirakira.ui.components.button.pressToRoundButtonShapes
 import moe.kirakira.ui.components.button.withEnabledAppearance
@@ -224,7 +224,7 @@ internal fun ContentComposer(
                 .padding(inputPadding),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            ShadowButton(
+            KiraButton(
                 onClick = onLogin,
                 modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().heightIn(min = buttonHeight),
                 shapes = pressToRoundButtonShapes(buttonHeight),

@@ -18,7 +18,7 @@ import moe.kirakira.ui.components.icon.vectorPathContours
 
 /** Animate the original filled contours independently, with follow-through in the head. */
 @Composable
-internal fun PersonTabIcon(
+internal fun PersonNavigationIcon(
     selected: Boolean,
     tint: ColorProducer,
     modifier: Modifier = Modifier,
@@ -28,7 +28,7 @@ internal fun PersonTabIcon(
         vectorPathContours(readVectorPathData(resources, R.drawable.ic_icon_person).first())
             .map { PathParser().parsePathString(it).toPath() }
     }
-    val motion = rememberTabSelectionMotion(selected, durationMillis = 460)
+    val motion = rememberNavigationIconSelectionMotion(selected, durationMillis = 460)
     Canvas(modifier = modifier.size(24.dp)) {
         val color = tint()
         scale(size.width / 24f, size.height / 24f, pivot = Offset.Zero) {

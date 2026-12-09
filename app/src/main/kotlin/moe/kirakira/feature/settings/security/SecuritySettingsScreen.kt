@@ -18,17 +18,17 @@ import moe.kirakira.feature.settings.SettingsColumn
 import moe.kirakira.feature.settings.SettingsErrorCard
 import moe.kirakira.feature.settings.SettingsScaffold
 import moe.kirakira.ui.components.button.DestructiveActionIcon
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.form.LocalTextFieldEdits
 import moe.kirakira.ui.components.form.TextFieldEdits
-import moe.kirakira.ui.components.overlay.ActionDialog
-import moe.kirakira.ui.components.status.ContentLoadingView
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
+import moe.kirakira.ui.components.status.ContentLoading
 import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentUnavailableAction
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.status.messageRes
 
 @Composable
@@ -79,9 +79,9 @@ internal fun SecuritySettingsScreen(
             ) {
                 when {
                     sessionBusy || (state.loading && state.status == null && !state.statusPending) -> {
-                        ContentLoadingView(modifier = Modifier.padding(padding))
+                        ContentLoading(modifier = Modifier.padding(padding))
                     }
-                    email == null -> ContentUnavailableView(
+                    email == null -> ContentUnavailable(
                         state = ContentUnavailableState.EMPTY,
                         modifier = Modifier.padding(padding),
                         title = stringResource(R.string.security_sign_in),
@@ -92,7 +92,7 @@ internal fun SecuritySettingsScreen(
                             stringResource(R.string.management_login), onLogin,
                         ),
                     )
-                    state.status == null && !state.statusPending -> ContentUnavailableView(
+                    state.status == null && !state.statusPending -> ContentUnavailable(
                         state = ContentUnavailableState.ERROR,
                         modifier = Modifier.padding(padding),
                         description = state.error?.let { stringResource(it.messageRes()) },
@@ -129,17 +129,17 @@ internal fun SecuritySettingsScreen(
         }
     }
     if (state.confirmDiscardCodes && isActive) {
-        ActionDialog(
+        KiraAlertDialog(
             onDismissRequest = onCancelDiscard,
             icon = { DestructiveActionIcon(R.drawable.ic_icon_lock) },
             title = { Text(stringResource(R.string.security_leave_codes_title)) },
             text = { Text(stringResource(R.string.security_leave_codes_message)) },
             actions = {
-                ShadowButton(
+                KiraButton(
                     onClick = onFinishCodes,
                     destructive = true,
                 ) { Text(stringResource(R.string.privacy_discard)) }
-                FlatTextButton(
+                KiraTextButton(
                     contentPadding = ButtonDefaults.ContentPadding,
                     onClick = onCancelDiscard,
                 ) {
@@ -149,7 +149,7 @@ internal fun SecuritySettingsScreen(
         )
     }
     if (state.confirmDiscardCredentials && isActive) {
-        ActionDialog(
+        KiraAlertDialog(
             onDismissRequest = onCancelDiscardCredentials,
             icon = { DestructiveActionIcon(R.drawable.ic_icon_lock) },
             title = { Text(stringResource(if (state.confirmAbandonCompletion) R.string.write_leave_confirmation_title
@@ -157,11 +157,11 @@ internal fun SecuritySettingsScreen(
             text = { Text(stringResource(if (state.confirmAbandonCompletion) R.string.write_leave_confirmation_message
                 else R.string.profile_discard_message)) },
             actions = {
-                ShadowButton(
+                KiraButton(
                     onClick = onDiscardCredentials,
                     destructive = true,
                 ) { Text(stringResource(R.string.privacy_discard)) }
-                FlatTextButton(
+                KiraTextButton(
                     contentPadding = ButtonDefaults.ContentPadding,
                     onClick = onCancelDiscardCredentials,
                 ) {

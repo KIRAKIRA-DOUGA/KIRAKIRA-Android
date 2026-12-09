@@ -19,12 +19,14 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MinimumInteractiveLeftAlignmentLine
 import androidx.compose.material3.MinimumInteractiveTopAlignmentLine
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -66,7 +68,7 @@ internal val ButtonShadowBottomPadding = 20.dp
  * [previewEnabledAppearance] keeps the enabled styling on a visible preview of the action.
  */
 @Composable
-internal fun ShadowButton(
+internal fun KiraButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -129,7 +131,7 @@ internal fun ShadowButton(
 }
 
 @Composable
-internal fun ShadowFilledTonalButton(
+internal fun KiraFilledTonalButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -164,7 +166,7 @@ internal fun ShadowFilledTonalButton(
 }
 
 @Composable
-internal fun ShadowFilledIconButton(
+internal fun KiraFilledIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -195,7 +197,7 @@ internal fun ShadowFilledIconButton(
 }
 
 @Composable
-internal fun ShadowFilledTonalIconButton(
+internal fun KiraFilledTonalIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -218,7 +220,7 @@ internal fun ShadowFilledTonalIconButton(
 }
 
 @Composable
-internal fun ShadowFloatingActionButton(
+internal fun KiraFloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -241,6 +243,56 @@ internal fun ShadowFloatingActionButton(
         interactionSource = source,
         content = content,
     )
+}
+
+@Composable
+internal fun KiraTextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shapes: ButtonShapes = pressToRoundButtonShapes(),
+    colors: ButtonColors = ButtonDefaults.textButtonColors(),
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    loading: Boolean = false,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val interactive = enabled && !loading
+    ButtonLoadingIndicator(
+        loading = loading,
+        shape = shapes.shape,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    ) { buttonModifier ->
+        TextButton(
+            onClick = { if (interactive) onClick() },
+            shapes = shapes,
+            modifier = buttonModifier,
+            enabled = interactive,
+            colors = colors.withEnabledAppearance(loading),
+            contentPadding = contentPadding,
+            content = content,
+        )
+    }
+}
+
+@Composable
+internal fun KiraIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    indicatorColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    content: @Composable () -> Unit,
+) {
+    val interactive = enabled && !loading
+    IconButton(
+        onClick = { if (interactive) onClick() },
+        modifier = modifier.buttonLoadingSemantics(loading),
+        enabled = interactive,
+        colors = IconButtonDefaults.iconButtonColors().withEnabledAppearance(loading),
+    ) {
+        CircularButtonContent(loading, indicatorColor, content)
+    }
 }
 
 @Composable

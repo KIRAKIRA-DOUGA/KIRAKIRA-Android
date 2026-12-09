@@ -47,7 +47,7 @@ internal fun Modifier.topAppBarContentWidth(maxWidth: Dp = Dp.Infinity): Modifie
 /** Fixed small top bar for pages with a back action. The host draws the bar surface. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PageTopAppBar(
+internal fun KiraTopAppBar(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -74,22 +74,24 @@ internal fun PageTopAppBar(
             }
         },
         actions = actions,
-        colors = appTopAppBarColors(),
+        colors = KiraTopAppBarDefaults.colors(),
     )
 }
 
-/** Shared colors for ordinary app-owned top bars. */
-@Composable
-internal fun appTopAppBarColors(
-    containerColor: Color = Color.Transparent,
-    scrolledContainerColor: Color = Color.Transparent,
-): TopAppBarColors {
-    val scheme = MaterialTheme.colorScheme
-    return TopAppBarDefaults.topAppBarColors(
-        containerColor = containerColor,
-        scrolledContainerColor = scrolledContainerColor,
-        navigationIconContentColor = scheme.onSurfaceVariant,
-        titleContentColor = scheme.primary,
-        actionIconContentColor = scheme.onSurfaceVariant,
-    )
+/** Shared defaults for ordinary app-owned top bars. */
+internal object KiraTopAppBarDefaults {
+    @Composable
+    fun colors(
+        containerColor: Color = Color.Transparent,
+        scrolledContainerColor: Color = Color.Transparent,
+    ): TopAppBarColors {
+        val scheme = MaterialTheme.colorScheme
+        return TopAppBarDefaults.topAppBarColors(
+            containerColor = containerColor,
+            scrolledContainerColor = scrolledContainerColor,
+            navigationIconContentColor = scheme.onSurfaceVariant,
+            titleContentColor = scheme.primary,
+            actionIconContentColor = scheme.onSurfaceVariant,
+        )
+    }
 }

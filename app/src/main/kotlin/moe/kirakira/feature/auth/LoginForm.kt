@@ -22,8 +22,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import moe.kirakira.R
 import moe.kirakira.ui.components.form.AccountFlowDefaults
-import moe.kirakira.ui.components.form.FilledTextField
-import moe.kirakira.ui.components.form.PasswordTextField
+import moe.kirakira.ui.components.form.KiraTextField
+import moe.kirakira.ui.components.form.KiraPasswordTextField
 import moe.kirakira.ui.components.form.rememberBoundTextField
 
 @Composable
@@ -44,7 +44,7 @@ internal fun LoginForm(
         ?: R.string.auth_email_invalid.takeIf { state.emailInvalid }
     val passwordError = state.fieldErrors[AuthField.PASSWORD]
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AccountFlowDefaults.FieldSpacing)) {
-        FilledTextField(
+        KiraTextField(
             state = rememberBoundTextField(state.email, onEmailChange, state.canEdit && isActive),
             modifier = Modifier
                 .fillMaxWidth()
@@ -63,7 +63,7 @@ internal fun LoginForm(
             ),
             onKeyboardAction = { passwordFocusRequester.requestFocus() },
         )
-        PasswordTextField(
+        KiraPasswordTextField(
             state = rememberBoundTextField(state.password, onPasswordChange, state.canEdit && isActive),
             passwordVisible = passwordVisible,
             onPasswordVisibilityChange = onPasswordVisibilityChange,

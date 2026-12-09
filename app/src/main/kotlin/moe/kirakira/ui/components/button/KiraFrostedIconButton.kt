@@ -20,7 +20,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
 
-private object BackdropButtonDefaults {
+private object KiraFrostedIconButtonDefaults {
     val containerColor = Color.Black.copy(alpha = 0.6f)
     val disabledContainerColor = Color.Black.copy(alpha = 0.3f)
     val disabledContentColor = Color.White.copy(alpha = 0.38f)
@@ -33,7 +33,7 @@ private object BackdropButtonDefaults {
 }
 
 @Composable
-internal fun BackdropIconButton(
+internal fun KiraFrostedIconButton(
     onClick: () -> Unit,
     hazeState: HazeState,
     modifier: Modifier = Modifier,
@@ -52,7 +52,7 @@ internal fun BackdropIconButton(
             containerColor = Color.Transparent,
             contentColor = contentColor,
             disabledContainerColor = Color.Transparent,
-            disabledContentColor = BackdropButtonDefaults.disabledContentColor,
+            disabledContentColor = KiraFrostedIconButtonDefaults.disabledContentColor,
         ),
         interactionSource = interactionSource,
     ) {
@@ -60,7 +60,7 @@ internal fun BackdropIconButton(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .buttonBackdropBackground(hazeState, enabled),
+                .frostedIconButtonBackground(hazeState, enabled),
             contentAlignment = Alignment.Center,
         ) {
             content()
@@ -69,7 +69,7 @@ internal fun BackdropIconButton(
 }
 
 @Composable
-private fun Modifier.buttonBackdropBackground(hazeState: HazeState, enabled: Boolean): Modifier {
+private fun Modifier.frostedIconButtonBackground(hazeState: HazeState, enabled: Boolean): Modifier {
     val input = remember(hazeState) {
         // Native backdrop can produce alpha/elevation compositing artifacts while the page fades.
         HazeInput.Sources(
@@ -79,11 +79,11 @@ private fun Modifier.buttonBackdropBackground(hazeState: HazeState, enabled: Boo
     }
     return then(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Modifier.hazeBlur(input = input, style = BackdropButtonDefaults.blurStyle)
+            Modifier.hazeBlur(input = input, style = KiraFrostedIconButtonDefaults.blurStyle)
         } else {
             Modifier
         },
     ).background(
-        if (enabled) BackdropButtonDefaults.containerColor else BackdropButtonDefaults.disabledContainerColor,
+        if (enabled) KiraFrostedIconButtonDefaults.containerColor else KiraFrostedIconButtonDefaults.disabledContainerColor,
     )
 }

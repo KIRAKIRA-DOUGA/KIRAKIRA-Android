@@ -173,7 +173,7 @@ internal fun ColorEditorInput(
     onColorChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
     leadingContent: (@Composable () -> Unit)? = null,
-    colors: TextFieldColors = FilledTextFieldDefaults.colors(),
+    colors: TextFieldColors = KiraTextFieldDefaults.colors(),
 ) {
     val syncPicker by rememberUpdatedState(onColorChanged)
     LaunchedEffect(state) {
@@ -197,7 +197,7 @@ internal fun ColorEditorInput(
         ColorValueFormat.OKLCH -> "oklch(70% 0.16 5)"
     }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FilledTextField(
+        KiraTextField(
             state = state.editor,
             modifier = Modifier.fillMaxWidth(),
             colors = colors,

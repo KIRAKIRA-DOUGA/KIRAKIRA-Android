@@ -58,24 +58,24 @@ import androidx.compose.ui.unit.dp
 import moe.kirakira.data.auth.VerificationCodeFormat
 import moe.kirakira.ui.components.icon.ErrorIcon
 
-internal enum class OtpInputType(val format: VerificationCodeFormat) {
+internal enum class KiraOtpInputType(val format: VerificationCodeFormat) {
     NUMERIC(VerificationCodeFormat.NUMERIC),
     ALPHANUMERIC(VerificationCodeFormat.BACKUP),
 }
 
 /** Six visual cells share one editor, preserving paste, deletion, selection, and IME behavior. */
 @Composable
-internal fun OtpInputField(
+internal fun KiraOtpInputField(
     state: TextFieldState,
     label: String,
     enabled: Boolean,
     modifier: Modifier = Modifier,
     error: String? = null,
-    inputType: OtpInputType = OtpInputType.NUMERIC,
+    inputType: KiraOtpInputType = KiraOtpInputType.NUMERIC,
     allowRecoveryCode: Boolean = false,
     onNext: (() -> Unit)? = null,
     onDone: (() -> Unit)? = null,
-    colors: TextFieldColors = FilledTextFieldDefaults.colors(),
+    colors: TextFieldColors = KiraTextFieldDefaults.colors(),
 ) {
     val value = state.text
     val editorSelection = state.selection
@@ -145,13 +145,13 @@ internal fun OtpInputField(
             textStyle = codeStyle.copy(color = Color.Transparent),
             cursorBrush = SolidColor(Color.Transparent),
             keyboardOptions = KeyboardOptions(
-                capitalization = if (inputType == OtpInputType.ALPHANUMERIC) {
+                capitalization = if (inputType == KiraOtpInputType.ALPHANUMERIC) {
                     KeyboardCapitalization.Characters
                 } else {
                     KeyboardCapitalization.None
                 },
                 autoCorrectEnabled = false,
-                keyboardType = if (inputType == OtpInputType.ALPHANUMERIC) KeyboardType.Ascii else KeyboardType.Number,
+                keyboardType = if (inputType == KiraOtpInputType.ALPHANUMERIC) KeyboardType.Ascii else KeyboardType.Number,
                 imeAction = if (onNext != null) ImeAction.Next else ImeAction.Done,
             ),
             onKeyboardAction = {
@@ -197,7 +197,7 @@ internal fun OtpInputField(
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                FilledTextFieldContainer(
+                                KiraTextFieldContainer(
                                     indicatorThickness = 0.dp,
                                     colors = colors,
                                     enabled = enabled,

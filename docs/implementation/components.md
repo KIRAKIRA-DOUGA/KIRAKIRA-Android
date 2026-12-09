@@ -51,9 +51,9 @@ internal fun Modifier.contentDescriptionWhenEnabled(enabled: Boolean, descriptio
 
 ### 统一内容状态
 
-[ContentStatus](../../app/src/main/kotlin/moe/kirakira/ui/components/status/ContentStatus.kt) 接收共享的 [ContentState](../../app/src/main/kotlin/moe/kirakira/ui/content/ContentState.kt)，把加载、错误、空三种状态映射到 `ContentLoadingView` 或 [ContentUnavailableView](../../app/src/main/kotlin/moe/kirakira/ui/components/status/ContentUnavailableView.kt)。错误说明经 `ApiFailure.messageRes()` 本地化，重试由调用方的回调执行。
+[ContentStatus](../../app/src/main/kotlin/moe/kirakira/ui/components/status/ContentStatus.kt) 接收共享的 [ContentState](../../app/src/main/kotlin/moe/kirakira/ui/content/ContentState.kt)，把加载、错误、空三种状态映射到 `ContentLoading` 或 [ContentUnavailable](../../app/src/main/kotlin/moe/kirakira/ui/components/status/ContentUnavailable.kt)。错误说明经 `ApiFailure.messageRes()` 本地化，重试由调用方的回调执行。
 
-`ContentLoadingView` 进入组合 300ms 后才显示加载器，300ms 内完成的读取不会闪出加载器；预览中直接显示。延迟期间用同尺寸的占位保住区域，行内状态不会在加载器出现时变高。加载器和替换它的内容都不做过渡。
+`ContentLoading` 进入组合 300ms 后才显示加载器，300ms 内完成的读取不会闪出加载器；预览中直接显示。延迟期间用同尺寸的占位保住区域，行内状态不会在加载器出现时变高。加载器和替换它的内容都不做过渡。
 
 **读取失败是否保留内容**集中在 `ApiFailure.retainsContent`：网络、超时、限流、解析异常和通用业务拒绝保留已确认的数据，只有 `CONTENT_UNAVAILABLE` 与 `SESSION_EXPIRED` 撤下旧内容。`ContentState.readFailed` 和管理列表的 `SettingsLoad.readFailed` 都用这一条规则。账号或查询变化时的重置仍由各状态的所有者负责。
 
@@ -76,7 +76,7 @@ internal fun Modifier.contentDescriptionWhenEnabled(enabled: Boolean, descriptio
 
 ### 圆形加载器
 
-[IndeterminateCircularProgressIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/status/IndeterminateCircularProgressIndicator.kt) 封装官方 Material 2 的 `CircularProgressIndicator`，使用它原生的旋转与圆弧伸缩动画，只把端点固定为圆头、轨道设为透明。尺寸见[加载与刷新](../ui-guidelines.md#加载与刷新)。
+[KiraCircularProgressIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/status/KiraCircularProgressIndicator.kt) 封装官方 Material 2 的 `CircularProgressIndicator`，使用它原生的旋转与圆弧伸缩动画，只把端点固定为圆头、轨道设为透明。尺寸见[加载与刷新](../ui-guidelines.md#加载与刷新)。
 
 ### 下拉刷新
 
@@ -133,16 +133,16 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 弹出菜单
 
-[MenuPopup](../../app/src/main/kotlin/moe/kirakira/ui/components/overlay/MenuPopup.kt) 使用官方的可聚焦 `Popup` 和 Material 3 Expressive 的定位器，支持点击外部和返回关闭，退出动画结束后才移除 Popup。
+[KiraDropdownMenu](../../app/src/main/kotlin/moe/kirakira/ui/components/overlay/KiraDropdownMenu.kt) 使用官方的可聚焦 `Popup` 和 Material 3 Expressive 的定位器，支持点击外部和返回关闭，退出动画结束后才移除 Popup。
 
 - 动画层使用 `LayerOutsets` 为面板的外阴影预留绘制空间，同时不改变菜单的测量和点击边界。见 [Compose 图层外扩说明](https://developer.android.com/develop/ui/compose/graphics/draw/modifiers#layer-outsets)。
-- 条目使用共享的 `menuItemShapes()` 和 `menuItemColors`；只在两个可见的选项组之间放 `MenuDivider`。
+- 条目使用共享的 `KiraMenuDefaults.itemShapes()` 和 `KiraMenuDefaults.itemColors`；只在两个可见的选项组之间放 `KiraMenuDivider`。
 - **毛玻璃的采样源**：Android 12+ 由 `HazeInput.Sources` 采样。普通页面的菜单从 `ActivityNavDisplay` 采样导航内容，视频页的菜单用 `VideoScreen` 的独立状态采样简介和详情，配色格式菜单和生日历法菜单从所在对话框采样。**驻留播放器和应用内小窗的 `SurfaceView` 不在这些采样节点里**，否则菜单录制 Compose 图层时会扰动视频合成。Haze 会自动对齐跨窗口的坐标，见 [Haze 跨窗口采样说明](https://chrisbanes.github.io/haze/2.1.0/core-concepts/)。
 - Android 8.1–11 和没有采样源的预览使用半透明的主题底色。
 
 ### 普通对话框
 
-[ActionDialog](../../app/src/main/kotlin/moe/kirakira/ui/components/overlay/ActionDialog.kt) 封装官方 `AlertDialog`。`onDismissRequest` 与标题插槽必填；`icon` 和正文插槽默认为 `null`，省略图标时官方组件会移除对应的空间。
+[KiraAlertDialog](../../app/src/main/kotlin/moe/kirakira/ui/components/overlay/KiraAlertDialog.kt) 封装官方 `AlertDialog`。`onDismissRequest` 与标题插槽必填；`icon` 和正文插槽默认为 `null`，省略图标时官方组件会移除对应的空间。
 
 - `actions` 是普通的内容插槽，**每个直接子项是一个按钮**，按主操作、其他操作、取消的优先级提供。调用方不固定按钮宽度，也不用行列容器把整组按钮包起来。
 - 布局在测量阶段查询各按钮的最大固有宽度（含单行标签、内边距和最小尺寸），加上间距后与操作区的实际宽度比较：放得下就横向靠右、首项在末端，否则纵向全宽、首项在顶部。排列不写入状态，宽度、字体或语言变化后会重新测量。
@@ -155,7 +155,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 按钮通过 `loading` 接收在途操作的状态。加载期间保留正常的前景、容器配色和静止投影，同时锁定点击与选择回调。`enabled` 仍然只控制空闲时能否操作：即使调用方在请求期间传入 `enabled = false`，正在执行操作的按钮仍显示加载外观。
 
-- **带文字的按钮**：[ButtonLoadingIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ButtonLoadingIndicator.kt) 先测量按钮，再用 Material 的最小触摸目标对齐线定位可见表面，在表面底边叠加 [IndeterminateLinearProgressIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/status/IndeterminateLinearProgressIndicator.kt)，并沿当前的按钮轮廓裁剪。覆盖层不参与按钮的尺寸计算。进度线的节奏来自 Cerasus，见[动画来源](../../third_party/cerasus-icons/README.md#不确定线形进度动画)。
+- **带文字的按钮**：[ButtonLoadingIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ButtonLoadingIndicator.kt) 先测量按钮，再用 Material 的最小触摸目标对齐线定位可见表面，在表面底边叠加 [KiraLinearProgressIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/status/KiraLinearProgressIndicator.kt)，并沿当前的按钮轮廓裁剪。覆盖层不参与按钮的尺寸计算。进度线的节奏来自 Cerasus，见[动画来源](../../third_party/cerasus-icons/README.md#不确定线形进度动画)。
 - **圆形图标按钮**：`CircularButtonContent` 在图标位置显示圆形加载器，图标保留占位和无障碍名称。
 - 系统关闭动画时，进度线显示为居中的静态线段。
 
@@ -163,13 +163,13 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 按场景选择形变还是固定轮廓的规则见[按钮、单选框与阴影](../ui-guidelines.md#按钮单选框与阴影)。
 
-[ButtonPressShapes](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ButtonPressShapes.kt) 交换官方 Expressive 的静止和按压形状：`pressToRoundButtonShapes()` 用于普通按钮（指定高度时传入 `pressToRoundButtonShapes(height)`），`pressToRoundToggleButtonShapes` 保留官方的选中形状。`ShadowButton` 与 `ShadowFilledTonalButton` 默认使用前者；两种实心图标按钮默认是固定圆形。
+[ButtonPressShapes](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ButtonPressShapes.kt) 交换官方 Expressive 的静止和按压形状：`pressToRoundButtonShapes()` 用于普通按钮（指定高度时传入 `pressToRoundButtonShapes(height)`），`pressToRoundToggleButtonShapes` 保留官方的选中形状。`KiraButton` 与 `KiraFilledTonalButton` 默认使用前者；两种实心图标按钮默认是固定圆形。
 
 | 按钮 | 写法 |
 | --- | --- |
 | 带文字的描边按钮 | `OutlinedButton(shapes = pressToRoundButtonShapes(), …)` |
 | 描边图标按钮 | `OutlinedIconButton(shape = CircleShape, …)` |
-| 平面文字按钮 | 共享的 `FlatTextButton` |
+| 平面文字按钮 | 共享的 `KiraTextButton` |
 | 固定轮廓的例外 | 让静止与按压形状相同，如 `ButtonShapes(CircleShape, CircleShape)`；共享组件识别到相同形状后直接使用固定轮廓 |
 
 **形变期间 `Shape` 对象的身份必须保持稳定。** Material 3 的水波纹节点工厂会比较形状，如果每帧给按钮传一个新的 `Shape`，节点重建会打断按压水波纹。所以共享动画保持同一个 `Shape` 对象，在 `createOutline` 里读取动画进度并插值轮廓。
@@ -178,7 +178,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 选择按钮阴影
 
-[ShadowToggleButton](../../app/src/main/kotlin/moe/kirakira/ui/components/button/ShadowToggleButton.kt) 封装官方 `ToggleButton`，用于独立的选择按钮。可选的 `icon` 和末尾的 `content` 插槽都会收到**当前绘制分支**的 `checked`：随状态变化的内容应读取这个参数，前景才能跟着对应的分支过渡。官方 elevation 设为 `null`，投影规则见[按钮动态阴影](theme.md#按钮动态阴影)。
+[KiraToggleButton](../../app/src/main/kotlin/moe/kirakira/ui/components/button/KiraToggleButton.kt) 封装官方 `ToggleButton`，用于独立的选择按钮。可选的 `icon` 和末尾的 `content` 插槽都会收到**当前绘制分支**的 `checked`：随状态变化的内容应读取这个参数，前景才能跟着对应的分支过渡。官方 elevation 设为 `null`，投影规则见[按钮动态阴影](theme.md#按钮动态阴影)。
 
 `FollowButton` 基于它实现。它用 `visualChecked` 在禁用期间保留原来的视觉选择，恢复可用后再同步；无障碍的选中语义始终使用实际的关注状态。`shadowWhenChecked = false` 让已关注状态的投影淡出。
 
@@ -194,7 +194,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 危险操作
 
-[DestructiveActions](../../app/src/main/kotlin/moe/kirakira/ui/components/button/DestructiveActions.kt) 提供共用的危险配色。`ShadowButton(destructive = true)` 的危险语义优先于调用方传入的 `colors`；安全流程通过 `AccountFlowSubmitButton.destructive` 传递。
+[DestructiveActions](../../app/src/main/kotlin/moe/kirakira/ui/components/button/DestructiveActions.kt) 提供共用的危险配色。`KiraButton(destructive = true)` 的危险语义优先于调用方传入的 `colors`；安全流程通过 `AccountFlowSubmitButton.destructive` 传递。
 
 [DestructiveDecoration](../../app/src/main/kotlin/moe/kirakira/ui/components/button/DestructiveDecoration.kt) 在可用的危险实心按钮的内容后方绘制漂浮的 Cerasus `close` 图标，悬停时放大并旋转。来源与移植差异见 [Cerasus 图标与动画](../../third_party/cerasus-icons/README.md#危险按钮装饰)。
 
@@ -204,7 +204,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 黑底毛玻璃按钮
 
-[BackdropButtons](../../app/src/main/kotlin/moe/kirakira/ui/components/button/BackdropButtons.kt) 提供资料页使用的 `BackdropIconButton`：在官方 `FilledIconButton` 的透明表面内部绘制背景，模糊不延伸到最小触摸目标的留白，也不作用于图标或水波纹。
+[KiraFrostedIconButton](../../app/src/main/kotlin/moe/kirakira/ui/components/button/KiraFrostedIconButton.kt) 提供资料页使用的 `KiraFrostedIconButton`：在官方 `FilledIconButton` 的透明表面内部绘制背景，模糊不延伸到最小触摸目标的留白，也不作用于图标或水波纹。
 
 - 按钮显式接收页面拥有的 `HazeState`，用 `HazeInput.Sources` 采样，并通过 `ClearWhenUnavailable` 清除失效的源。
 - **不使用原生 backdrop**，原因与[毛玻璃应用栏](#毛玻璃应用栏)相同：即使按钮自己没有阴影，原生 backdrop 仍可能与同一页面的 elevation 和返回淡出产生合成异常。
@@ -216,7 +216,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 分段选择
 
-[Segmented](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/Segmented.kt) 通过 `items` 接收互不相同的选项值，`selected` 由调用方持有，传 `null` 时隐藏指示块。`content` 为每项提供文字和可选的图标，组件负责等宽布局和单选语义。交互参考 [Cerasus Segmented](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Cerasus/blob/03047bcec32cc5007a47440c590d643a2e0db04b/components/Segmented/Segmented.vue)。
+[KiraSegmentedControl](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraSegmentedControl.kt) 通过 `items` 接收互不相同的选项值，`selected` 由调用方持有，传 `null` 时隐藏指示块。`content` 为每项提供文字和可选的图标，组件负责等宽布局和单选语义。交互参考 [Cerasus Segmented](https://github.com/KIRAKIRA-DOUGA/KIRAKIRA-Cerasus/blob/03047bcec32cc5007a47440c590d643a2e0db04b/components/Segmented/Segmented.vue)。
 
 - 已有选择时，滑块使用与底栏相同的按压收缩、弹性滑动和拖动吸附（共用 `SlidingSelection`）；空选后拖动跟手时同样逐段吸附。空选跟手也经由两条边缘的弹簧绘制，而不是直接画在手指目标上，否则越过中点时目标一跳，滑块就跟着瞬移。
 - 空选时，按下即在手指处显示滑块并跟手；键盘、无障碍和程序设置则从目标分段的中心展开。
@@ -226,11 +226,11 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 滑杆点击动画
 
-[SmoothSlider](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SmoothSlider.kt) 用于设置、倍速和播放进度。按下轨道即更新实际数值并回调，滑块和已填充轨道用短动画移到目标，不等松手；开始拖动时取消动画并直接跟手。分段滑杆拖动时做成卡槽手感：实际数值仍由官方逐档吸附；显示层让滑块被槽位轻轻吸住：离开档位时以约三成的速度跟手，越接近两档中点跟得越紧，最多拉出约 30% 档宽；越过中点后滑完剩下的距离落进下一档，并触发一次 `SegmentTick` 触感反馈；松手后平滑回到所在的一档。
+[KiraSlider](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraSlider.kt) 用于设置、倍速和播放进度。按下轨道即更新实际数值并回调，滑块和已填充轨道用短动画移到目标，不等松手；开始拖动时取消动画并直接跟手。分段滑杆拖动时做成卡槽手感：实际数值仍由官方逐档吸附；显示层让滑块被槽位轻轻吸住：离开档位时以约三成的速度跟手，越接近两档中点跟得越紧，最多拉出约 30% 档宽；越过中点后滑完剩下的距离落进下一档，并触发一次 `SegmentTick` 触感反馈；松手后平滑回到所在的一档。
 
 - 拖动中的换档直接按手指位置判断，与官方吸附用同一套几何，在同一个触摸事件里弹出和振动，不等调用方把新值写回来（设置项要经过 ViewModel 和存储，等回写会让落槽明显滞后）。松手时以调用方最终接受的值为准。
 - 手指位置按官方的几何换算：轨道两端各留半个滑块宽（滑块宽在输入层的插槽上测量），按布局方向镜像；未越过触摸阈值时停在按下的位置，越过后扣除阈值，和官方原始偏移一致。
-- 卡槽的形状、落槽弹簧和触感在 [Detent.kt](../../app/src/main/kotlin/moe/kirakira/ui/components/motion/Detent.kt)，以“槽位为整数”的单位表达，底栏和 `Segmented` 的拖动吸附也用它。
+- 卡槽的形状、落槽弹簧和触感在 [Detent.kt](../../app/src/main/kotlin/moe/kirakira/ui/components/motion/Detent.kt)，以“槽位为整数”的单位表达，底栏和 `KiraSegmentedControl` 的拖动吸附也用它。
 - 落槽用单独的弹簧（临界阻尼、刚度 1600）：约 150ms 到位，不回弹。更紧的设定（只拉出 15%、离开档位时几乎不动、刚度 3800）落槽感更强，但用起来过于生硬；运动方案里的规格也不合适：标准方案的快速空间弹簧（阻尼 0.9、刚度 1400）留有轻微过冲，Expressive 方案（阻尼 0.6、刚度 800）回弹过大且拖沓。进入拖动和松手仍用标准方案的快速空间弹簧。
 - 换档、松手和从按下动画进入拖动，都从当前画出的位置接着弹，并沿用当前速度，没有断档。
 - 官方分段几何不连续：中间的值按轨道圆角内缩（`c + (W − 2c)·f`），两端的档位却画在轨道最边缘，值刚好等于端点时滑块会跳过半个轨道高。显示层把所有动画先换算成连续的像素位置；落在最后这段圆角距离里时，按端点档位绘制，并在整个显示层上遮掉滑块间隙内的那段轨道（留出官方的内侧圆角）；滑块不在原位绘制，而是录进单独的图层，在遮罩之后画到平移后的位置。遮罩不能只给滑块留洞：按住或聚焦时官方滑块会收窄到一半，洞里会露出端点档位的轨道；平移也不能放在布局阶段，只改摆放位置时显示层不一定重绘，滑块会留在原处并被遮罩切断。
@@ -246,14 +246,14 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 确定进度动画
 
-[SmoothLinearProgressIndicator 与 SmoothCircularProgressIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/status/SmoothProgressIndicators.kt) 包装官方的确定进度指示器，数值改变时滑到新值，不瞬间跳过去。时长与曲线和滑杆的点击动画相同，都取自 [rememberValueChangeAnimationSpec](../../app/src/main/kotlin/moe/kirakira/ui/components/motion/ValueChangeMotion.kt)。
+[KiraLinearProgressIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/status/KiraLinearProgressIndicator.kt) 与 [KiraCircularProgressIndicator](../../app/src/main/kotlin/moe/kirakira/ui/components/status/KiraCircularProgressIndicator.kt) 的确定进度重载包装官方的确定进度指示器，数值改变时滑到新值，不瞬间跳过去。时长与曲线和滑杆的点击动画相同，都取自 [rememberValueChangeAnimationSpec](../../app/src/main/kotlin/moe/kirakira/ui/components/motion/ValueChangeMotion.kt)。
 
 - 与滑杆不同，进度来自外部状态，所以首次显示之后的每次变化都走动画；首次显示直接是目标值。
 - 动画值只在指示器的绘制阶段读取，不触发重组。系统关闭动画时直接显示目标值。
 
 ### 可拖动开关
 
-[DraggableSwitch](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/DraggableSwitch.kt) 是自绘的 Material 3 开关，因为官方 `Switch` 不支持拖动（滑块位置由内部的布局节点按 `checked` 决定，无法跟手）。尺寸取官方令牌：轨道 52×32dp、描边 2dp，滑块未选中 16dp、选中或带图标 24dp、按下或拖动时 28dp；颜色仍通过 `SwitchDefaults.colors()` 传入。
+[KiraSwitch](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraSwitch.kt) 是自绘的 Material 3 开关，因为官方 `Switch` 不支持拖动（滑块位置由内部的布局节点按 `checked` 决定，无法跟手）。尺寸取官方令牌：轨道 52×32dp、描边 2dp，滑块未选中 16dp、选中或带图标 24dp、按下或拖动时 28dp；颜色仍通过 `SwitchDefaults.colors()` 传入。
 
 - 位置是 0 到 1 的单个进度，由 `fastSpatialSpec` 的弹簧驱动。滑块中心距两端各 16dp，所以无论尺寸如何都只平移 20dp。位移和滑块尺寸是空间属性，跟随弹簧越过端点再回弹（官方 `Switch` 也不截断）；轨道、描边、滑块的颜色和阴影是有界属性，取截断到 0–1 的同一进度，不另起动画，颜色始终对应滑块所在的位置。图标颜色过半时切换。进度只在布局和绘制阶段读取，拖动中只在图标颜色切换时重组一次。
 - 超过横向触摸阈值才接管手势，所以整行点击和纵向滚动不受影响。松手时速度超过 400dp/s 按方向落位，否则落在较近的一侧；只有落位与 `checked` 不同时回调一次。落位弹簧以手指的速度为初速度。越过端点的幅度限制在 3dp 内（按下的 28dp 滑块距轨道边缘只有 2dp），初速度相应封顶。按布局方向镜像。
@@ -264,7 +264,7 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 经典复选框
 
-[ClassicCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ClassicCheckbox.kt) 的方框、方孔和勾形取自 AppCompat `abc_btn_check_material_anim` 的动画矢量（Material Components 1.6 之前的 `MaterialCheckBox` 沿用这套资源）。勾改成了圆角描边，动画改为按笔顺写出，曲线改用 `MaterialTheme.motionScheme` 的弹簧：
+[KiraCheckbox](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraCheckbox.kt) 的方框、方孔和勾形取自 AppCompat `abc_btn_check_material_anim` 的动画矢量（Material Components 1.6 之前的 `MaterialCheckBox` 沿用这套资源）。勾改成了圆角描边，动画改为按笔顺写出，曲线改用 `MaterialTheme.motionScheme` 的弹簧：
 
 - 动画状态是四个弹簧值：方框填充、勾的书写进度、勾的收拢程度和整体缩放。绘制只读这些值，不读 `checked`，所以状态切换后、效应运行前的那一帧仍是旧状态的静止帧，不会闪。
 - 空间弹簧用 `fastSpatial`（M3E 给小组件的档位）。各段之间用 [SelectionMotion](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SelectionMotion.kt) 的 `awaitNear` 衔接：前一段接近目标就开始下一段，不等弹簧收尾——弹簧末段肉眼看不出变化，等它结束会让两段之间出现停顿。
@@ -277,12 +277,12 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 - 勾沿用原资源 2dp 宽勾形的中线，改为圆头、圆角描边。两端各缩进 1dp 的圆头半径，外沿范围与原勾一致。
 - 勾仍是方框上的镂空，透出下层背景：画布放在离屏图层里，勾用 `BlendMode.Clear` 擦除。颜色随状态立即切换，因为原控件通过状态列表着色。
 - 投影见[单选框与复选框动态阴影](theme.md#单选框与复选框动态阴影)。
-- **交互交给官方 `Checkbox`**：最底层是投影，其上是全透明配色的官方复选框，保留触摸目标、涟漪、焦点环和语义，最上层只负责绘制，做法与 `ShadowRadioButton` 相同。不自建 `toggleable`，因为涟漪颜色随选中状态变化时会重建 indication，进行中的水波纹会被截断。官方在 `isCheckboxStylingFixEnabled` 关闭（默认）时涟漪不取方框色，所以透明配色不影响水波纹；开启这个标志前需要重新处理。
+- **交互交给官方 `Checkbox`**：最底层是投影，其上是全透明配色的官方复选框，保留触摸目标、涟漪、焦点环和语义，最上层只负责绘制，做法与 `KiraRadioButton` 相同。不自建 `toggleable`，因为涟漪颜色随选中状态变化时会重建 indication，进行中的水波纹会被截断。官方在 `isCheckboxStylingFixEnabled` 关闭（默认）时涟漪不取方框色，所以透明配色不影响水波纹；开启这个标志前需要重新处理。
 - 进度只在绘制阶段读取，动画期间不触发重组。
 
 ### 经典单选框
 
-[ShadowRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/ShadowRadioButton.kt) 的几何取自 AppCompat `abc_btn_radio_material_anim`：外径 20dp、2dp 宽的圆环和半径 5dp 的圆点。动画顺序沿用原资源，曲线改用 `MaterialTheme.motionScheme` 的弹簧。结构与[经典复选框](#经典复选框)相同：最底层投影，其上是全透明配色的官方 `RadioButton`，最上层绘制。官方单选框的涟漪不取配色，透明配色不影响水波纹。
+[KiraRadioButton](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/KiraRadioButton.kt) 的几何取自 AppCompat `abc_btn_radio_material_anim`：外径 20dp、2dp 宽的圆环和半径 5dp 的圆点。动画顺序沿用原资源，曲线改用 `MaterialTheme.motionScheme` 的弹簧。结构与[经典复选框](#经典复选框)相同：最底层投影，其上是全透明配色的官方 `RadioButton`，最上层绘制。官方单选框的涟漪不取配色，透明配色不影响水波纹。
 
 - 状态是三个弹簧值：圆环填充（0 为圆环，1 为实心圆）、圆点半径和整体缩放。空间弹簧与段间衔接的做法同[经典复选框](#经典复选框)。
 - 选中：圆环按 `fastEffects` 填成实心；圆点在实心圆下方换成 1.5 倍大小，随后按 `fastSpatial` 落回 5dp，圆环按 `defaultEffects` 从中心镂空，露出两者之间的空隙。
@@ -295,10 +295,10 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 毛玻璃应用栏
 
-[FrostedScaffold](../../app/src/main/kotlin/moe/kirakira/ui/components/scaffold/FrostedScaffold.kt) 为普通页面创建独立的 `HazeState`：用 `hazeSource` 采样内容，单独绘制顶部背景，再绘制透明的官方顶栏。文字和图标不参与模糊。背景的形状、alpha 与阴影如何承载，见[栏面阴影](theme.md#栏面阴影)。
+[KiraScaffold](../../app/src/main/kotlin/moe/kirakira/ui/components/scaffold/KiraScaffold.kt) 为普通页面创建独立的 `HazeState`：用 `hazeSource` 采样内容，单独绘制顶部背景，再绘制透明的官方顶栏。文字和图标不参与模糊。背景的形状、alpha 与阴影如何承载，见[栏面阴影](theme.md#栏面阴影)。
 
 - `frostedBarBackground` 的可选参数 `hazeState` 让自定义布局显式复用同一套背景样式；`shadowElevation` 默认为 0，普通顶栏、视频页的顶部共享背景和胶囊底栏显式传入 `BarShadowElevation`。
-- `FrostedScaffold.topBarShadowElevation` 供 `AccountFlowScaffold` 按正文的滚动位置调整顶栏高度。
+- `KiraScaffold.topBarShadowElevation` 供 `AccountFlowScaffold` 按正文的滚动位置调整顶栏高度。
 - 胶囊底栏的背景使用外层主页面的采样状态，内部各标签页的顶栏使用独立的状态。
 - 滚动列表把顶部和底部的安全区域放进 `contentPadding`（滚动的 Column 则放在 `verticalScroll` 之后）：初始时避开栏面，滚动后内容能进入栏后。
 - 视频页为 Tab 栏创建独立的 `HazeState`，只把下方的 Pager 接入采样，播放器不参与。横屏双栏时这个背景只覆盖右栏的 Tab。
@@ -316,14 +316,14 @@ ConnectedLazyColumn(state = listState, contentPadding = PaddingValues(16.dp)) {
 
 ### 固定页面顶栏
 
-[PageTopAppBar](../../app/src/main/kotlin/moe/kirakira/ui/components/scaffold/TopAppBar.kt) 封装 Material 3 的小尺寸 `TopAppBar`，不接入滚动行为；透明的栏面由 `FrostedScaffold` 提供毛玻璃与阴影。普通顶栏的配色复用同文件的 `appTopAppBarColors`。
+[KiraTopAppBar](../../app/src/main/kotlin/moe/kirakira/ui/components/scaffold/KiraTopAppBar.kt) 封装 Material 3 的小尺寸 `TopAppBar`，不接入滚动行为；透明的栏面由 `KiraScaffold` 提供毛玻璃与阴影。普通顶栏的配色复用同文件的 `KiraTopAppBarDefaults.colors()`。
 
 ```kotlin
 val layoutDirection = LocalLayoutDirection.current
-FrostedScaffold(
+KiraScaffold(
     containerColor = MaterialTheme.colorScheme.surfaceContainer,
     topBar = {
-        PageTopAppBar(
+        KiraTopAppBar(
             title = stringResource(R.string.me_settings),
             onBack = onBack,
         )
@@ -362,7 +362,7 @@ Box {
         alignment = Alignment.BottomEnd,
         offset = DpOffset(32.dp, 32.dp),
     )
-    PageTopAppBar(
+    KiraTopAppBar(
         title = stringResource(R.string.me_settings),
         onBack = onBack,
     )
@@ -413,20 +413,20 @@ Box {
 
 ### 输入框
 
-[FilledTextField](../../app/src/main/kotlin/moe/kirakira/ui/components/form/FilledTextField.kt) 接收 `TextFieldState`，内部是 `BasicTextField(state = …)` 加官方的 `TextFieldDefaults.decorator`。
+[KiraTextField](../../app/src/main/kotlin/moe/kirakira/ui/components/form/KiraTextField.kt) 接收 `TextFieldState`，内部是 `BasicTextField(state = …)` 加官方的 `TextFieldDefaults.decorator`。
 
-- **内阴影的绘制顺序**。`FilledTextFieldContainer` 先画官方的背景容器，再由一个同级、同尺寸的空 `Box` 应用共享的 `insetShadow`（内部是 Compose 的 `innerShadow`），最后由外层的官方 `indicatorLine` 画底线。当前 Compose 的 `innerShadow` 先于它后面的内容绘制，所以不能直接挂在不透明的背景容器外层，否则阴影会被背景盖住。
+- **内阴影的绘制顺序**。`KiraTextFieldContainer` 先画官方的背景容器，再由一个同级、同尺寸的空 `Box` 应用共享的 `insetShadow`（内部是 Compose 的 `innerShadow`），最后由外层的官方 `indicatorLine` 画底线。当前 Compose 的 `innerShadow` 先于它后面的内容绘制，所以不能直接挂在不透明的背景容器外层，否则阴影会被背景盖住。
 - **明暗的判断**用当前主题 `surface` 与 `onSurface` 的明度关系，不依赖系统模式，这样应用内手动切换明暗时也正确。
 - **错误**：传入 `errorMessage` 时，组件提供错误图标、supporting text 的过渡和具体的错误语义。只传 `isError` 时回退到项目自己的 `text_field_invalid_input` 字符串，不引用 Compose 的私有资源。
 - **编辑状态的归属**：编辑器持有文字、光标、选区和 IME 组合态，ViewModel 接收字符串并负责校验。[TextFieldEdits](../../app/src/main/kotlin/moe/kirakira/ui/components/form/TextFieldEdits.kt) 的绑定只转发已结束组合的文字变化，不把普通的回显写回编辑器；提交前同步读取当前输入，清空或外部替换才显式更新编辑状态。
 
-[PasswordTextField](../../app/src/main/kotlin/moe/kirakira/ui/components/form/PasswordTextField.kt) 用 `BasicSecureTextField` 处理密码编辑：可以粘贴，但即使显示明文也不能复制、剪切或拖出。显隐状态由调用方持有，只存内存。
+[KiraPasswordTextField](../../app/src/main/kotlin/moe/kirakira/ui/components/form/KiraPasswordTextField.kt) 用 `BasicSecureTextField` 处理密码编辑：可以粘贴，但即使显示明文也不能复制、剪切或拖出。显隐状态由调用方持有，只存内存。
 
 [AccountFlowFeedback](../../app/src/main/kotlin/moe/kirakira/ui/components/form/AccountFlowFeedback.kt) 在组合内保留非敏感的提示文字，供退出动画完成前绘制；退出中的提示清除无障碍语义。`textFieldSupportingError` 在字段错误退出完成后返回空插槽，输入框恢复正常高度。
 
 ### 验证码输入
 
-[OtpInputField](../../app/src/main/kotlin/moe/kirakira/ui/components/form/OtpInputField.kt) 的六个格子只是视觉呈现，底层是**一个** `BasicTextField(state = …)`。
+[KiraOtpInputField](../../app/src/main/kotlin/moe/kirakira/ui/components/form/KiraOtpInputField.kt) 的六个格子只是视觉呈现，底层是**一个** `BasicTextField(state = …)`。
 
 - 完整的编辑器保留布局范围和语义，整个输入组是一个编辑目标，六格内容不重复提供语义。粘贴、退格、全选替换和 IME 操作因此都正常。
 - 点击已填的格子会选中对应的字符，点击空格则定位到已有代码的末端。
@@ -476,19 +476,19 @@ Box {
 
 | 图形 | 用在哪里 | 来源 |
 | --- | --- | --- |
-| `SearchHistoryEmptyLogo`、`SearchVideosEmptyLogo` | 主搜索的空历史和空结果 | 前者复用历史时钟的绘制；后者的放大镜采用 Material Icons `search` 的路径比例 |
-| `HistorySearchLogo` | 历史页的空记录、搜索无匹配和游客登录提示 | 参考 Android L Clock，见 [Android Classic Icons](../../third_party/android-classic-icons/README.md) |
-| `SettingsSearchLogo` | 设置搜索无匹配、双栏设置的空详情 | 移植 Cerasus 的齿轮，见 [Cerasus 图标说明](../../third_party/cerasus-icons/README.md#设置搜索空结果-logo) |
-| `FavoritesLogo` | 收藏占位页 | Cerasus 的星形轮廓 |
-| `FollowingLogo` | “关注”标签页的占位 | 复用底栏关注图标的路径 |
+| `SearchHistoryEmptyIllustration`、`SearchVideosEmptyIllustration` | 主搜索的空历史和空结果 | 前者复用历史时钟的绘制；后者的放大镜采用 Material Icons `search` 的路径比例 |
+| `HistorySearchIllustration` | 历史页的空记录、搜索无匹配和游客登录提示 | 参考 Android L Clock，见 [Android Classic Icons](../../third_party/android-classic-icons/README.md) |
+| `SettingsSearchIllustration` | 设置搜索无匹配、双栏设置的空详情 | 移植 Cerasus 的齿轮，见 [Cerasus 图标说明](../../third_party/cerasus-icons/README.md#设置搜索空结果-logo) |
+| `FavoritesIllustration` | 收藏占位页 | Cerasus 的星形轮廓 |
+| `FollowingIllustration` | “关注”标签页的占位 | 复用底栏关注图标的路径 |
 
 这些图形是参照 Material Design 1 产品图标的纸层、光向与层次原则做的应用设计，不是 Google 官方的产品图标。
 
 **纸层投影**都走共享的 `elevationShadow`，按“阴影只能压暗它落到的面”选色：
 
-- 落在页面背景上的彩色纸层投自身颜色：`FavoritesLogo` 的星形、`FollowingLogo` 的圆形纸、历史时钟的表盘、放大镜手柄和视频胶片。
-- 落在另一层彩色纸上的部件投那层纸压暗后的颜色：`FollowingLogo` 的信号弧取纸色压暗 50%，历史箭头取边框色压暗 45%（比表盘的 24% 更深）；“压暗”都用 `shadowShade` 降低 HCT tone、保留色相与彩度，不混入黑色。浅色部件投灰色会把彩纸弄脏，投自身的亮色则会在深色纸上发光。
-- 中性色部件用主题中性阴影：`SettingsSearchLogo` 近灰的齿轮、视频搜索的灰色放大镜。齿轮上的强调色圆盘投齿轮色压暗 50% 的阴影，浅色主题下齿轮比圆盘深，投强调色会变成一圈亮边。
+- 落在页面背景上的彩色纸层投自身颜色：`FavoritesIllustration` 的星形、`FollowingIllustration` 的圆形纸、历史时钟的表盘、放大镜手柄和视频胶片。
+- 落在另一层彩色纸上的部件投那层纸压暗后的颜色：`FollowingIllustration` 的信号弧取纸色压暗 50%，历史箭头取边框色压暗 45%（比表盘的 24% 更深）；“压暗”都用 `shadowShade` 降低 HCT tone、保留色相与彩度，不混入黑色。浅色部件投灰色会把彩纸弄脏，投自身的亮色则会在深色纸上发光。
+- 中性色部件用主题中性阴影：`SettingsSearchIllustration` 近灰的齿轮、视频搜索的灰色放大镜。齿轮上的强调色圆盘投齿轮色压暗 50% 的阴影，浅色主题下齿轮比圆盘深，投强调色会变成一圈亮边。
 
 **入场动画**由 [IllustrationEntrance](../../app/src/main/kotlin/moe/kirakira/ui/components/illustration/IllustrationEntrance.kt) 统一提供：
 
@@ -498,7 +498,7 @@ Box {
 
 各图形文件里带有终态预览和按固定时刻采样的动画预览，可以用 Android CLI 导出 PNG 检查路径和裁切，命令见[Compose 布局预览](../development.md#compose-布局预览)。
 
-**长阴影的画法**（`FollowingLogo`）：把路径轮廓按弧长采样，将相邻的边沿光向扫掠成四边形，缓存整条投影轮廓。几份投影先用不透明的黑色合成，再统一施加透明度，重叠的地方才不会越叠越深。
+**长阴影的画法**（`FollowingIllustration`）：把路径轮廓按弧长采样，将相邻的边沿光向扫掠成四边形，缓存整条投影轮廓。几份投影先用不透明的黑色合成，再统一施加透明度，重叠的地方才不会越叠越深。
 
 ## 系统状态栏回顶
 

@@ -123,7 +123,7 @@
 - 侧栏沿用同一个返回栈：从主界面进入一级子页时压栈，一级子页之间互切时替换栈顶，重复选择当前子页不改动栈。
 - 侧栏的点击按图标的上下顺序决定页面的纵移方向。`MainScreen` 不依赖侧栏的定义，这个顺序由导航图通过 `tabOrder` 参数传入。
 
-侧栏的选中标记复用底栏与 `Segmented` 的 `SlidingSelection`，图标动效复用[底栏图标](#主界面切换与底栏动效)的选中时钟。
+侧栏的选中标记复用底栏与 `KiraSegmentedControl` 的 `SlidingSelection`，图标动效复用[底栏图标](#主界面切换与底栏动效)的选中时钟。
 
 ## 主界面切换与底栏动效
 
@@ -142,11 +142,11 @@
 
 底栏的完整高度反馈给 Scaffold 的内容留白和播放小窗的定位。
 
-`SlidingSelection` 的边缘动画、拖动吸附与松手弹簧由底栏、侧栏和 `Segmented` 共用（侧栏不可拖动，只用到边缘动画），见 [SlidingSelection.kt](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SlidingSelection.kt)。
+`SlidingSelection` 的边缘动画、拖动吸附与松手弹簧由底栏、侧栏和 `KiraSegmentedControl` 共用（侧栏不可拖动，只用到边缘动画），见 [SlidingSelection.kt](../../app/src/main/kotlin/moe/kirakira/ui/components/selection/SlidingSelection.kt)。
 
 ### 图标动效
 
-图标动画与页面切换相互独立，由 [TabIconMotion](../../app/src/main/kotlin/moe/kirakira/ui/components/navigation/TabIconMotion.kt) 统一驱动：每次新选中把一个线性时钟从 0 推到 1，各属性的关键帧经样条插值，终点回到原始姿态。取消选中时冻结时钟并把振幅衰减到零；快速重新选中时先收起残余形变，再开始新一轮。变换只在 `graphicsLayer` 或绘制阶段读取。
+图标动画与页面切换相互独立，由 [NavigationIconMotion](../../app/src/main/kotlin/moe/kirakira/ui/components/navigation/NavigationIconMotion.kt) 统一驱动：每次新选中把一个线性时钟从 0 推到 1，各属性的关键帧经样条插值，终点回到原始姿态。取消选中时冻结时钟并把振幅衰减到零；快速重新选中时先收起残余形变，再开始新一轮。变换只在 `graphicsLayer` 或绘制阶段读取。
 
 重复点击当前标签不重播动画，首次显示与状态恢复直接呈现最终形态。未选中的图标保持实心样式，首页与“我”在动画期间也保持 Cerasus 的实心轮廓。
 

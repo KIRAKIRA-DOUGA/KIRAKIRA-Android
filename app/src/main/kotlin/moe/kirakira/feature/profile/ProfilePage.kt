@@ -38,16 +38,16 @@ import moe.kirakira.data.content.FollowListKind
 import moe.kirakira.data.image.ImageSource
 import moe.kirakira.data.settings.RuleCategory
 import moe.kirakira.feature.imageviewer.ViewerImage
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
+import moe.kirakira.ui.components.scaffold.KiraScaffold
 import moe.kirakira.ui.components.scaffold.LocalPageBackButtonVisible
-import moe.kirakira.ui.components.scaffold.appTopAppBarColors
+import moe.kirakira.ui.components.scaffold.KiraTopAppBarDefaults
 import moe.kirakira.ui.components.scaffold.rememberTabChangeHandler
 import moe.kirakira.ui.components.scaffold.smoothScrollToTop
 import moe.kirakira.ui.components.scaffold.topAppBarContentWidth
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.status.messageRes
 import moe.kirakira.ui.content.ContentMutation
 import moe.kirakira.ui.content.ContentState
@@ -118,7 +118,7 @@ internal fun ProfilePage(
     }
     val value = profile.data
     if (value == null || blocked) {
-        FrostedScaffold(
+        KiraScaffold(
             modifier, snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 TopAppBar(
@@ -142,7 +142,7 @@ internal fun ProfilePage(
                             }
                         }
                     },
-                    colors = appTopAppBarColors(),
+                    colors = KiraTopAppBarDefaults.colors(),
                     modifier = Modifier.topAppBarContentWidth(),
                     navigationIcon = {
                         if (LocalPageBackButtonVisible.current) IconButton(onClick = onBack) {
@@ -156,7 +156,7 @@ internal fun ProfilePage(
             },
         ) { padding ->
             if (blocked) {
-                ContentUnavailableView(
+                ContentUnavailable(
                     state = ContentUnavailableState.EMPTY,
                     title = stringResource(R.string.profile_blocked),
                     description = details.error?.let { stringResource(it.messageRes()) },

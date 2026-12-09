@@ -4,11 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MinimumInteractiveLeftAlignmentLine
 import androidx.compose.material3.MinimumInteractiveTopAlignmentLine
 import androidx.compose.runtime.Composable
@@ -32,8 +29,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import moe.kirakira.R
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
-import moe.kirakira.ui.components.status.IndeterminateLinearProgressIndicator
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
+import moe.kirakira.ui.components.status.KiraLinearProgressIndicator
 
 @Composable
 internal fun ButtonLoadingIndicator(
@@ -46,7 +43,7 @@ internal fun ButtonLoadingIndicator(
     loading = loading,
     shape = shape,
     modifier = modifier,
-    indicator = { IndeterminateLinearProgressIndicator(it, color, Color.Transparent) },
+    indicator = { KiraLinearProgressIndicator(it, color, Color.Transparent) },
     button = button,
 )
 
@@ -137,32 +134,12 @@ internal fun CircularButtonContent(
         }
         if (loading) {
             Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-                IndeterminateCircularProgressIndicator(
+                KiraCircularProgressIndicator(
                     modifier = Modifier.size(24.dp).clearAndSetSemantics {},
                     color = color,
                     strokeWidth = 2.dp,
                 )
             }
         }
-    }
-}
-
-@Composable
-internal fun LoadingIconButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    loading: Boolean = false,
-    indicatorColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    content: @Composable () -> Unit,
-) {
-    val interactive = enabled && !loading
-    IconButton(
-        onClick = { if (interactive) onClick() },
-        modifier = modifier.buttonLoadingSemantics(loading),
-        enabled = interactive,
-        colors = IconButtonDefaults.iconButtonColors().withEnabledAppearance(loading),
-    ) {
-        CircularButtonContent(loading, indicatorColor, content)
     }
 }

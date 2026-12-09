@@ -39,8 +39,8 @@ private val searchPaperLensColor = Color(0xFFEEEEEE)
 
 /** A paper clock whose dial forms the lens of a magnifier. */
 @Composable
-internal fun SearchHistoryEmptyLogo(modifier: Modifier = Modifier, isActive: Boolean = true) {
-    val colors = historySearchLogoColors()
+internal fun SearchHistoryEmptyIllustration(modifier: Modifier = Modifier, isActive: Boolean = true) {
+    val colors = historySearchIllustrationColors()
     val handle = remember {
         Path().apply {
             addRoundRect(RoundRect(Rect(-7f, -7f, 55f, 7f), CornerRadius(7f)))
@@ -55,7 +55,7 @@ internal fun SearchHistoryEmptyLogo(modifier: Modifier = Modifier, isActive: Boo
             elevation = 2f,
             shadowColor = colors.frame,
         )
-        HistorySearchLogo(
+        HistorySearchIllustration(
             modifier = Modifier.graphicsLayer {
                 // Leave room for the handle within the same 128-unit artwork.
                 scaleX = 0.72f
@@ -71,7 +71,7 @@ internal fun SearchHistoryEmptyLogo(modifier: Modifier = Modifier, isActive: Boo
 
 /** A paper video frame under a magnifying glass; the open lens carries no failure mark. */
 @Composable
-internal fun SearchVideosEmptyLogo(modifier: Modifier = Modifier, isActive: Boolean = true) {
+internal fun SearchVideosEmptyIllustration(modifier: Modifier = Modifier, isActive: Boolean = true) {
     val filmColor = MaterialTheme.colorScheme.primary
     val upperColor = lerp(filmColor, Color.Black, 0.08f)
     val frame = remember { videoFilmPath() }
@@ -167,12 +167,12 @@ private fun videoFilmPath(): Path {
 
 @Preview(name = "Search history paper", showBackground = false)
 @Composable
-private fun SearchHistoryEmptyLogoPreview() {
-    KIRAKIRATheme { SearchHistoryEmptyLogo() }
+private fun SearchHistoryEmptyIllustrationPreview() {
+    KIRAKIRATheme { SearchHistoryEmptyIllustration() }
 }
 
 @Preview(name = "Video search paper", showBackground = false)
 @Composable
-private fun SearchVideosEmptyLogoPreview() {
-    KIRAKIRATheme { SearchVideosEmptyLogo() }
+private fun SearchVideosEmptyIllustrationPreview() {
+    KIRAKIRATheme { SearchVideosEmptyIllustration() }
 }

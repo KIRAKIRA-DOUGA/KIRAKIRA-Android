@@ -34,14 +34,14 @@ import moe.kirakira.R
 import moe.kirakira.data.auth.VerificationCodeFormat
 import moe.kirakira.ui.components.form.AccountFlowDefaults
 import moe.kirakira.ui.components.form.AccountFlowSection
-import moe.kirakira.ui.components.form.FilledTextField
+import moe.kirakira.ui.components.form.KiraTextField
 import moe.kirakira.ui.components.form.FormButtonEdge
 import moe.kirakira.ui.components.form.FormTextButton
 import moe.kirakira.ui.components.form.LocalTextFieldEdits
 import moe.kirakira.ui.components.form.ObserveTextFieldBinding
-import moe.kirakira.ui.components.form.OtpInputField
-import moe.kirakira.ui.components.form.OtpInputType
-import moe.kirakira.ui.components.form.PasswordTextField
+import moe.kirakira.ui.components.form.KiraOtpInputField
+import moe.kirakira.ui.components.form.KiraOtpInputType
+import moe.kirakira.ui.components.form.KiraPasswordTextField
 import moe.kirakira.ui.components.form.TextFieldBinding
 import moe.kirakira.ui.components.form.accountFlowCodeTextStyle
 import moe.kirakira.ui.components.form.rememberBoundTextField
@@ -229,7 +229,7 @@ internal fun AuthForm(
                             } else {
                                 R.string.auth_verification_code
                             }
-                            OtpInputField(
+                            KiraOtpInputField(
                                 state = codeBinding.editor,
                                 label = stringResource(codeLabel),
                                 enabled = state.canEdit && isActive,
@@ -238,9 +238,9 @@ internal fun AuthForm(
                                     .testTag("auth_field_$codeLabel"),
                                 error = state.fieldErrors[AuthField.CODE]?.let { stringResource(it) },
                                 inputType = if (state.step == AuthStep.LOGIN_TOTP) {
-                                    OtpInputType.ALPHANUMERIC
+                                    KiraOtpInputType.ALPHANUMERIC
                                 } else {
-                                    OtpInputType.NUMERIC
+                                    KiraOtpInputType.NUMERIC
                                 },
                                 allowRecoveryCode = allowRecoveryCode,
                                 onDone = onSubmit,
@@ -304,7 +304,7 @@ private fun AuthTextField(
     if (secret) {
         var visible by remember { mutableStateOf(false) }
         LaunchedEffect(enabled) { visible = false }
-        PasswordTextField(
+        KiraPasswordTextField(
             state = editor,
             passwordVisible = visible,
             onPasswordVisibilityChange = { visible = !visible },
@@ -316,7 +316,7 @@ private fun AuthTextField(
             label = { Text(stringResource(label)) },
         )
     } else {
-        FilledTextField(
+        KiraTextField(
             state = editor,
             modifier = fieldModifier,
             label = { Text(stringResource(label)) },

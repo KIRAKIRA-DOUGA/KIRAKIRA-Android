@@ -59,14 +59,14 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import moe.kirakira.R
 import moe.kirakira.feature.settings.SettingsDefaults
-import moe.kirakira.ui.components.form.FilledTextField
-import moe.kirakira.ui.components.form.FilledTextFieldDefaults
+import moe.kirakira.ui.components.form.KiraTextField
+import moe.kirakira.ui.components.form.KiraTextFieldDefaults
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
-import moe.kirakira.ui.components.selection.AppChipDefaults
-import moe.kirakira.ui.components.selection.Segmented
+import moe.kirakira.ui.components.selection.KiraChipDefaults
+import moe.kirakira.ui.components.selection.KiraSegmentedControl
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
+import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.theme.ThemeColorDefaults
 import moe.kirakira.ui.theme.interactiveCardShadow
 
@@ -143,7 +143,7 @@ internal fun IconLibraryContent(
     val direction = LocalLayoutDirection.current
     val minTileWidth = 104.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     val pageBackgroundColor = ThemeColorDefaults.settingsBackgroundColor()
-    val chipColors = AppChipDefaults.filterColors(pageBackgroundColor)
+    val chipColors = KiraChipDefaults.filterColors(pageBackgroundColor)
     val colors = MaterialTheme.colorScheme
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -166,11 +166,11 @@ internal fun IconLibraryContent(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "search", span = { GridItemSpan(maxLineSpan) }, contentType = "search") {
-                FilledTextField(
+                KiraTextField(
                     state = queryState,
                     modifier = Modifier.fillMaxWidth(),
                     lineLimits = TextFieldLineLimits.SingleLine,
-                    colors = FilledTextFieldDefaults.colors(pageBackgroundColor),
+                    colors = KiraTextFieldDefaults.colors(pageBackgroundColor),
                     placeholder = { Text("按名称筛选图标") },
                     leadingIcon = {
                         Icon(
@@ -234,7 +234,7 @@ internal fun IconLibraryContent(
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.onSurfaceVariant,
                     )
-                    Segmented(
+                    KiraSegmentedControl(
                         items = IconPreviewSize.entries,
                         selected = previewSize,
                         onSelectedChange = { previewSize = it },
@@ -246,7 +246,7 @@ internal fun IconLibraryContent(
             }
             if (grouped.isEmpty()) {
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
-                    ContentUnavailableView(
+                    ContentUnavailable(
                         state = ContentUnavailableState.EMPTY,
                         title = "未找到匹配的图标",
                         description = null,

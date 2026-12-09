@@ -49,7 +49,7 @@ internal fun Modifier.menuHazeSource(state: HazeState): Modifier =
  * Outsets preserve the menu's measured size, anchor position and outside-click bounds.
  */
 @Composable
-fun MenuPopup(
+internal fun KiraDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
@@ -115,30 +115,32 @@ fun MenuPopup(
 }
 
 @Composable
-internal fun MenuDivider() {
+internal fun KiraMenuDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(4.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
     )
 }
 
-@Composable
-internal fun menuItemShapes(): MenuItemShapes {
-    val shape = MaterialTheme.shapes.small
-    return MenuDefaults.itemShapes(shape = shape, selectedShape = shape)
-}
+internal object KiraMenuDefaults {
+    @Composable
+    fun itemShapes(): MenuItemShapes {
+        val shape = MaterialTheme.shapes.small
+        return MenuDefaults.itemShapes(shape = shape, selectedShape = shape)
+    }
 
-@Composable
-internal fun menuItemColors(
-    textColor: Color = Color.Unspecified,
-    leadingIconColor: Color = Color.Unspecified,
-) = MenuDefaults.selectableItemColors(
-    textColor = textColor,
-    leadingIconColor = leadingIconColor,
-    containerColor = Color.Transparent,
-    disabledContainerColor = Color.Transparent,
-    selectedContainerColor = MaterialTheme.colorScheme.primary,
-    selectedTextColor = MaterialTheme.colorScheme.onPrimary,
-    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
-    selectedTrailingContentColor = MaterialTheme.colorScheme.onPrimary,
-)
+    @Composable
+    fun itemColors(
+        textColor: Color = Color.Unspecified,
+        leadingIconColor: Color = Color.Unspecified,
+    ) = MenuDefaults.selectableItemColors(
+        textColor = textColor,
+        leadingIconColor = leadingIconColor,
+        containerColor = Color.Transparent,
+        disabledContainerColor = Color.Transparent,
+        selectedContainerColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.onPrimary,
+        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
+        selectedTrailingContentColor = MaterialTheme.colorScheme.onPrimary,
+    )
+}

@@ -16,10 +16,10 @@ import moe.kirakira.core.network.ApiFailure
 import moe.kirakira.data.auth.SessionState
 import moe.kirakira.ui.components.button.DestructiveActionIcon
 import moe.kirakira.ui.components.button.DestructiveTextButton
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
 import moe.kirakira.ui.components.icon.ErrorIcon
-import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
 import moe.kirakira.ui.components.status.messageRes
 
 @Composable
@@ -34,13 +34,13 @@ internal fun SessionFeedback(
     val isConnectionFailure = error == ApiFailure.NETWORK || error == ApiFailure.TIMEOUT
     var confirmingReset by remember(error) { mutableStateOf(false) }
     if (confirmingReset) {
-        ActionDialog(
+        KiraAlertDialog(
             onDismissRequest = { confirmingReset = false },
             icon = { DestructiveActionIcon(R.drawable.ic_icon_delete) },
             title = { Text(stringResource(R.string.account_reset_local)) },
             text = { Text(stringResource(R.string.account_reset_local_message)) },
             actions = {
-                ShadowButton(
+                KiraButton(
                     onClick = {
                         confirmingReset = false
                         onDismissError()
@@ -50,7 +50,7 @@ internal fun SessionFeedback(
                 ) {
                     Text(stringResource(R.string.account_remove))
                 }
-                FlatTextButton(
+                KiraTextButton(
                     contentPadding = ButtonDefaults.ContentPadding,
                     onClick = { confirmingReset = false },
                 ) { Text(stringResource(R.string.account_cancel)) }
@@ -58,7 +58,7 @@ internal fun SessionFeedback(
         )
         return
     }
-    ActionDialog(
+    KiraAlertDialog(
         onDismissRequest = onDismissError,
         icon = { ErrorIcon() },
         title = {
@@ -94,7 +94,7 @@ internal fun SessionFeedback(
                 onRetry()
             }
             if (needsLogin) {
-                ShadowButton(
+                KiraButton(
                     onClick = {
                         val email = state.accounts.find { it.profile.uuid == state.failedAccountUuid }
                             ?.profile?.email.orEmpty()
@@ -102,14 +102,14 @@ internal fun SessionFeedback(
                         onLogin(email)
                     },
                 ) { Text(stringResource(R.string.auth_sign_in)) }
-                FlatTextButton(
+                KiraTextButton(
                     onClick = retry,
                     contentPadding = ButtonDefaults.ContentPadding,
                 ) {
                     Text(stringResource(R.string.auth_retry))
                 }
             } else {
-                ShadowButton(onClick = retry) {
+                KiraButton(onClick = retry) {
                     Text(stringResource(R.string.auth_retry))
                 }
             }
@@ -119,7 +119,7 @@ internal fun SessionFeedback(
                     onClick = { confirmingReset = true },
                 ) { Text(stringResource(R.string.account_reset_local)) }
             }
-            FlatTextButton(
+            KiraTextButton(
                 onClick = onDismissError,
                 contentPadding = ButtonDefaults.ContentPadding,
             ) {

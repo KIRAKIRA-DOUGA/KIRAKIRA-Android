@@ -30,9 +30,9 @@ import moe.kirakira.core.color.ColorValueFormat
 import moe.kirakira.ui.components.form.ColorEditorControls
 import moe.kirakira.ui.components.form.ColorEditorInput
 import moe.kirakira.ui.components.form.ColorEditorState
-import moe.kirakira.ui.components.form.FilledTextFieldDefaults
+import moe.kirakira.ui.components.form.KiraTextFieldDefaults
 import moe.kirakira.ui.components.scaffold.PagerTabRow
-import moe.kirakira.ui.components.selection.AppChipDefaults
+import moe.kirakira.ui.components.selection.KiraChipDefaults
 
 @Composable
 internal fun ColorPickerSample(parentContainerColor: Color, modifier: Modifier = Modifier) {
@@ -49,7 +49,7 @@ internal fun ColorPickerSample(parentContainerColor: Color, modifier: Modifier =
             )
         },
         inputContent = { onColorChanged ->
-            val colors = AppChipDefaults.filterColors(parentContainerColor)
+            val colors = KiraChipDefaults.filterColors(parentContainerColor)
             SampleRow {
                 ColorValueFormat.entries.forEach { format ->
                     FilterChip(
@@ -62,7 +62,7 @@ internal fun ColorPickerSample(parentContainerColor: Color, modifier: Modifier =
                     )
                 }
             }
-            ColorEditorInput(state, onColorChanged, colors = FilledTextFieldDefaults.colors(parentContainerColor))
+            ColorEditorInput(state, onColorChanged, colors = KiraTextFieldDefaults.colors(parentContainerColor))
         },
     )
 }

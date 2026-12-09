@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import moe.kirakira.R
-import moe.kirakira.ui.components.illustration.SearchVideosEmptyLogo
-import moe.kirakira.ui.components.scaffold.FrostedScaffold
+import moe.kirakira.ui.components.illustration.SearchVideosEmptyIllustration
+import moe.kirakira.ui.components.scaffold.KiraScaffold
 import moe.kirakira.ui.components.scaffold.StatusBarScrollToTopEffect
 import moe.kirakira.ui.components.scaffold.smoothScrollToTop
 import moe.kirakira.ui.components.search.TagSearchDialog
@@ -203,7 +203,7 @@ private fun SearchScreenContent(
                             empty = state.videos.data.isNullOrEmpty(),
                             emptyTitle = stringResource(R.string.search_videos_empty),
                             emptyDescription = null,
-                            emptyIcon = { SearchVideosEmptyLogo(isActive = !state.pickerOpen) },
+                            emptyIcon = { SearchVideosEmptyIllustration(isActive = !state.pickerOpen) },
                             emptyIconRes = R.drawable.ic_icon_search,
                         )
                     }
@@ -266,7 +266,7 @@ private fun SearchResultCount(state: SearchUiState, modifier: Modifier = Modifie
 private fun SearchPreview() {
     KIRAKIRATheme(dynamicColor = false) {
         val state = SearchUiState(ready = true)
-        FrostedScaffold(topBar = { SearchTopBar(state, {}) }) { padding ->
+        KiraScaffold(topBar = { SearchTopBar(state, {}) }) { padding ->
             SearchScreen(state, {}, {}, contentPadding = padding)
         }
     }

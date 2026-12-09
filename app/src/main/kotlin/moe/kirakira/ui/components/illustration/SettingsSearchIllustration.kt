@@ -29,7 +29,7 @@ import moe.kirakira.ui.theme.shadowShade
 
 /** Cerasus LogoSettings: one opposing quarter-turn on entry. */
 @Composable
-internal fun SettingsSearchLogo(isActive: Boolean, modifier: Modifier = Modifier) {
+internal fun SettingsSearchIllustration(isActive: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val darkTheme = colors.surface.luminance() < colors.onSurface.luminance()
     val accent = colors.primary

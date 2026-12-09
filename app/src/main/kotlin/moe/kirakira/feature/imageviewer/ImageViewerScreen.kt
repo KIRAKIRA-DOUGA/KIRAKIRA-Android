@@ -64,12 +64,12 @@ import me.saket.telephoto.zoomable.ZoomableImageSource
 import me.saket.telephoto.zoomable.ZoomableImageState
 import me.saket.telephoto.zoomable.rememberZoomableImageState
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.LoadingIconButton
-import moe.kirakira.ui.components.button.ShadowFilledIconButton
+import moe.kirakira.ui.components.button.KiraIconButton
+import moe.kirakira.ui.components.button.KiraFilledIconButton
 import moe.kirakira.ui.components.status.ContentUnavailablePresentation
 import moe.kirakira.ui.components.status.ContentUnavailableState
-import moe.kirakira.ui.components.status.ContentUnavailableView
-import moe.kirakira.ui.components.status.IndeterminateCircularProgressIndicator
+import moe.kirakira.ui.components.status.ContentUnavailable
+import moe.kirakira.ui.components.status.KiraCircularProgressIndicator
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
 /** Stateless navigation/operation surface; zoom state and image requests can be shared by callers. */
@@ -226,7 +226,7 @@ fun ImageViewerScreen(
             }
         }
         if (loadFailed) {
-            ContentUnavailableView(
+            ContentUnavailable(
                 state = ContentUnavailableState.ERROR,
                 title = stringResource(R.string.image_load_failed),
                 description = null,
@@ -239,7 +239,7 @@ fun ImageViewerScreen(
                     .padding(top = 80.dp, bottom = 96.dp),
             )
         } else if (!imageState.isImageDisplayed && !transitioning) {
-            IndeterminateCircularProgressIndicator()
+            KiraCircularProgressIndicator()
         }
         AnimatedVisibility(
             visible = controlsVisible,
@@ -250,7 +250,7 @@ fun ImageViewerScreen(
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    ShadowFilledIconButton(
+                    KiraFilledIconButton(
                         onClick = onBack,
                         enabled = controlsVisible && !transitioning && !dismiss.active,
                         shapes = IconButtonShapes(CircleShape, CircleShape),
@@ -291,7 +291,7 @@ fun ImageViewerScreen(
                 ),
                 modifier = Modifier.onFocusChanged { toolbarFocused = it.hasFocus }.focusGroup(),
             ) {
-                LoadingIconButton(
+                KiraIconButton(
                     onClick = onSave,
                     enabled = controlsVisible && available,
                     loading = saving,
@@ -299,7 +299,7 @@ fun ImageViewerScreen(
                 ) {
                     Icon(painterResource(R.drawable.ic_icon_download), saveLabel)
                 }
-                LoadingIconButton(
+                KiraIconButton(
                     onClick = onCopy,
                     enabled = controlsVisible && available,
                     loading = copying,

@@ -5,9 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import moe.kirakira.R
-import moe.kirakira.ui.components.button.FlatTextButton
-import moe.kirakira.ui.components.button.ShadowButton
-import moe.kirakira.ui.components.overlay.ActionDialog
+import moe.kirakira.ui.components.button.KiraTextButton
+import moe.kirakira.ui.components.button.KiraButton
+import moe.kirakira.ui.components.overlay.KiraAlertDialog
 
 @Composable
 internal fun PublicationRetryDialog(
@@ -17,16 +17,16 @@ internal fun PublicationRetryDialog(
     onResend: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ActionDialog(
+    KiraAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.publication_unconfirmed_title)) },
         text = { Text(stringResource(R.string.publication_unconfirmed_message)) },
         modifier = modifier,
         actions = {
-            ShadowButton(onClick = onCheck, enabled = !busy) {
+            KiraButton(onClick = onCheck, enabled = !busy) {
                 Text(stringResource(R.string.publication_check))
             }
-            FlatTextButton(onClick = onResend, enabled = !busy) {
+            KiraTextButton(onClick = onResend, enabled = !busy) {
                 Text(stringResource(R.string.publication_resend))
             }
         },
