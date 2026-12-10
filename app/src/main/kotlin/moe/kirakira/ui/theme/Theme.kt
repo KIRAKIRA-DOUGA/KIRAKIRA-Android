@@ -19,7 +19,7 @@ import com.materialkolor.dynamicColorScheme
 import com.materialkolor.dynamiccolor.ColorSpec
 
 @Immutable
-data class ElevationShadowStyle(val range: Float = 1f, val offset: Float = 1f, val intensity: Float = 0.9f)
+data class ElevationShadowStyle(val range: Float = 1f, val offset: Float = 1f, val intensity: Float = 0.7f)
 
 private val DefaultElevationShadowStyle = ElevationShadowStyle()
 
