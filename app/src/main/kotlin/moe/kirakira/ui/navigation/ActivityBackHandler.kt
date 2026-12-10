@@ -144,7 +144,9 @@ internal fun <T : Any> ActivityBackHandler(
                     // The dispatcher can still deliver the terminal event to an in-flight handler.
                     // Keep the retired attempt so that callback cannot become a fresh back request.
                     attempt?.invalidate()
-                    motion.reset()
+                    // Popping to the root disables this handler before NavDisplay reads the pop
+                    // spec, so a completed pop must survive to skip the ordinary return slide.
+                    if (motion.completedPop == null) motion.reset()
                 }
             }
         }
