@@ -81,6 +81,7 @@ import moe.kirakira.ui.components.status.ContentUnavailable
 import moe.kirakira.ui.components.video.FeedVideoCard
 import moe.kirakira.ui.components.video.VideoCardLayout
 import moe.kirakira.ui.components.video.VideoCardRowSpacing
+import moe.kirakira.ui.components.video.VideoCardTimestamp
 import moe.kirakira.ui.components.video.VideoFeedGrid
 import moe.kirakira.ui.components.video.videoZoomSourceGroup
 import moe.kirakira.ui.content.ContentState
@@ -277,7 +278,7 @@ internal fun MainScreen(
                                                 FeedVideoCard(
                                                     video, videosLayout, onOpenVideo,
                                                     modifier = Modifier.fillMaxWidth().padding(bottom = rowSpacing),
-                                                    showUploadTime = false,
+                                                    timestamp = VideoCardTimestamp.HIDDEN,
                                                 )
                                             }
                                         }

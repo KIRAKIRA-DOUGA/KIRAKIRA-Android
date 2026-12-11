@@ -22,7 +22,7 @@
 - `translate` 用于设置中的语言入口与语言页底纹，为文字字形，不随 RTL 镜像。
 - `autoplay` 用于播放设置。`arrow_up`／`arrow_down` 用于评论投票，搜索排序方向旋转复用 `arrow_down`。回复、发送和退出登录分别使用 `reply`、`send` 和 `logout`。
 - 应用外小窗图标 `ic_custom_pip` 将 `autoplay` 的圆角三角箭头旋转为右下方向并接上圆头直杆，窗框沿用 [Material Symbols 的 `pip`](../material-symbols/README.md#设置子页面图标)。
-- 返回箭头 `arrow_left`、列表尖括号 `chevron_right`、发送和退出登录沿用 Android 的 RTL 自动镜像。弹幕设置和样式面板共用四个 `danmaku_*` 方向图标，按绝对方向绘制。
+- 返回箭头 `arrow_left`、列表尖括号 `chevron_right`、发送和退出登录沿用 Android 的 RTL 自动镜像。用户简介的 `chevron_down` 随展开状态朝下或朝上，不随 RTL 镜像。弹幕设置和样式面板共用四个 `danmaku_*` 方向图标，按绝对方向绘制。
 - 拖动和双击跳转反馈共用 `fast_forward`／`fast_rewind`。双击动效从靠近画面中心的箭头开始，见[播放器控制与设置](../../docs/implementation/media.md#播放器控制与设置)。
 
 - 应用内小窗使用 `ic_custom_in_app_pip`，以与应用外小窗配对的圆角线框和实心小窗表达窗口层级。

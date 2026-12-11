@@ -31,9 +31,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import java.text.DateFormat
 import java.time.Instant
 import moe.kirakira.R
 import moe.kirakira.data.content.VideoSummary
+import moe.kirakira.ui.components.text.dateOnlyText
 import moe.kirakira.ui.theme.KIRAKIRATheme
 
 @Composable
@@ -209,6 +211,12 @@ private fun VideoCardMetadata(
     }
 }
 
+internal enum class VideoCardTimestamp {
+    HIDDEN,
+    DATE,
+    DATE_TIME,
+}
+
 @Composable
 internal fun VideoCardRow(
     videos: List<VideoSummary>,
@@ -216,13 +224,13 @@ internal fun VideoCardRow(
     onOpenVideo: (Int) -> Unit,
     modifier: Modifier = Modifier,
     showUploader: Boolean = true,
-    showUploadTime: Boolean = true,
+    timestamp: VideoCardTimestamp = VideoCardTimestamp.DATE_TIME,
     columns: Int = layout.columns,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         videos.forEach { video ->
             key(video.id) {
-                FeedVideoCard(video, layout, onOpenVideo, Modifier.weight(1f), showUploader, showUploadTime)
+                FeedVideoCard(video, layout, onOpenVideo, Modifier.weight(1f), showUploader, timestamp)
             }
         }
         repeat((columns - videos.size).coerceAtLeast(0)) {
@@ -238,14 +246,20 @@ internal fun FeedVideoCard(
     onOpenVideo: (Int) -> Unit,
     modifier: Modifier = Modifier,
     showUploader: Boolean = true,
-    showUploadTime: Boolean = true,
+    timestamp: VideoCardTimestamp = VideoCardTimestamp.DATE_TIME,
 ) {
     VideoCard(
         title = video.title,
         uploader = if (showUploader) video.author.ifBlank { stringResource(R.string.content_unknown_author) } else null,
         viewCount = video.views?.let { stringResource(R.string.video_views, it) } ?: "—",
         duration = durationText(video.durationMs),
-        uploadTime = if (showUploadTime) dateText(video.uploadedAt) else null,
+        uploadTime = when (timestamp) {
+            VideoCardTimestamp.HIDDEN -> null
+            VideoCardTimestamp.DATE -> video.uploadedAt?.takeIf { it >= 0 }?.let {
+                dateOnlyText(it, DateFormat.SHORT)
+            } ?: "—"
+            VideoCardTimestamp.DATE_TIME -> dateText(video.uploadedAt)
+        },
         layout = layout,
         image = video.image,
         videoId = video.id,
@@ -256,22 +270,22 @@ internal fun FeedVideoCard(
 
 @Preview(name = "Grid", group = "Video cards", widthDp = 360)
 @Composable
-private fun VideoCardGridPreview() = VideoCardRowsPreview(VideoCardLayout.GRID, showUploadTime = true)
+private fun VideoCardGridPreview() = VideoCardRowsPreview(VideoCardLayout.GRID)
 
 @Preview(name = "List", group = "Video cards", widthDp = 360)
 @Composable
-private fun VideoCardListPreview() = VideoCardRowsPreview(VideoCardLayout.LIST, showUploadTime = true)
+private fun VideoCardListPreview() = VideoCardRowsPreview(VideoCardLayout.LIST)
 
 @Preview(name = "Home · Grid", group = "Video cards", widthDp = 360)
 @Composable
-private fun HomeVideoCardGridPreview() = VideoCardRowsPreview(VideoCardLayout.GRID, showUploadTime = false)
+private fun HomeVideoCardGridPreview() = VideoCardRowsPreview(VideoCardLayout.GRID, VideoCardTimestamp.HIDDEN)
 
 @Preview(name = "Home · List", group = "Video cards", widthDp = 360)
 @Composable
-private fun HomeVideoCardListPreview() = VideoCardRowsPreview(VideoCardLayout.LIST, showUploadTime = false)
+private fun HomeVideoCardListPreview() = VideoCardRowsPreview(VideoCardLayout.LIST, VideoCardTimestamp.HIDDEN)
 
 @Composable
-private fun VideoCardRowsPreview(layout: VideoCardLayout, showUploadTime: Boolean) {
+private fun VideoCardRowsPreview(layout: VideoCardLayout, timestamp: VideoCardTimestamp = VideoCardTimestamp.DATE_TIME) {
     val uploadedAt = Instant.parse("2025-01-15T12:30:00Z").toEpochMilli()
     val videos = listOf(
         VideoSummary(
@@ -304,7 +318,7 @@ private fun VideoCardRowsPreview(layout: VideoCardLayout, showUploadTime: Boolea
                         layout = layout,
                         onOpenVideo = {},
                         modifier = Modifier.fillMaxWidth(),
-                        showUploadTime = showUploadTime,
+                        timestamp = timestamp,
                     )
                 }
             }

@@ -104,7 +104,7 @@ internal fun ProfileScreen(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val background = ThemeColorDefaults.pageBackgroundColor()
-    val coverHeight = 160.dp + WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val coverHeight = 144.dp + WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val headerState = rememberCollapsingTabState()
     val tabsPinned = headerState.isCollapsed
     var tabRowHeight by remember { mutableIntStateOf(0) }

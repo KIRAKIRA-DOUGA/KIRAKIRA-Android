@@ -52,6 +52,7 @@ import moe.kirakira.ui.components.text.LocalNumberAnimationIdentity
 import moe.kirakira.ui.components.video.VideoCardLayout
 import moe.kirakira.ui.components.video.VideoCardRow
 import moe.kirakira.ui.components.video.VideoCardRowSpacing
+import moe.kirakira.ui.components.video.VideoCardTimestamp
 import moe.kirakira.ui.components.video.videoZoomSourceGroup
 import moe.kirakira.ui.content.ContentState
 import moe.kirakira.ui.navigation.imageSharedBounds
@@ -131,8 +132,8 @@ internal fun ProfileInfoContent(
             onOpenFollowList = onOpenFollowList,
             onOpenAvatar = onOpenAvatar,
             onOpenBanner = onOpenBanner,
-            modifier = Modifier.fillMaxWidth(),
             coverRemainderHeight = coverRemainderHeight,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
     if (profileError != null) {
@@ -219,6 +220,7 @@ internal fun ProfileTabPage(
                                 onOpenVideo = onOpenVideo,
                                 modifier = Modifier.fillMaxWidth(),
                                 showUploader = false,
+                                timestamp = VideoCardTimestamp.DATE,
                                 columns = columns,
                             )
                         }

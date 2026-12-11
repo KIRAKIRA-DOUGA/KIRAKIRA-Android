@@ -8,13 +8,16 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +56,8 @@ internal fun ExpandableText(
     modifier: Modifier = Modifier,
     collapsedMaxLines: Int = 3,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
+    buttonColors: ButtonColors = ButtonDefaults.textButtonColors(),
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     require(collapsedMaxLines > 0)
     val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
@@ -122,12 +127,17 @@ internal fun ExpandableText(
                     modifier = Modifier
                         .defaultMinSize(minWidth = 48.dp)
                         .semantics { stateDescription = stateLabel },
+                    colors = buttonColors,
                     contentPadding = buttonContentPadding,
                 ) {
                     Text(
                         text = if (expanded) collapseLabel else expandLabel,
                         modifier = Modifier.animateContentSize(spatial),
                     )
+                    if (trailingIcon != null) {
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        trailingIcon()
+                    }
                 }
             }
         }

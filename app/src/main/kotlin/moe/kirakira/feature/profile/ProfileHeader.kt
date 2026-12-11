@@ -10,8 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,36 +20,41 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButtonSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import moe.kirakira.R
 import moe.kirakira.core.image.deliveryImageUrl
 import moe.kirakira.data.content.FollowListKind
 import moe.kirakira.ui.components.avatar.AccountAvatar
-import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.button.FollowButton
 import moe.kirakira.ui.components.button.KiraButton
-import moe.kirakira.ui.components.button.pressToRoundButtonShapes
+import moe.kirakira.ui.components.button.KiraTextButton
 import moe.kirakira.ui.components.text.AnimatedCountLabel
 import moe.kirakira.ui.components.text.ExpandableText
 import moe.kirakira.ui.components.text.UsernameText
@@ -84,8 +89,8 @@ internal fun ProfileHeader(
     onOpenFollowList: (FollowListKind) -> Unit,
     onOpenAvatar: () -> Unit,
     onOpenBanner: () -> Unit,
+    coverRemainderHeight: Dp,
     modifier: Modifier = Modifier,
-    coverRemainderHeight: Dp = 96.dp,
 ) {
     val profile = state.profile
     val name = profile.name.ifBlank { stringResource(R.string.content_unknown_author) }
@@ -93,38 +98,75 @@ internal fun ProfileHeader(
     val background = ThemeColorDefaults.pageBackgroundColor()
     val avatarDescription = stringResource(R.string.profile_view_avatar, name)
     val bannerDescription = stringResource(R.string.profile_view_banner, name)
+    val avatarBorder = 4.dp
+    val avatarBelowCover = 56.dp
+    val avatarAboveCover = profileAvatarSize - avatarBelowCover
+    val showStats = state.statsLoading || (state.followingCount != null && state.followerCount != null)
     Column(modifier) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(coverRemainderHeight + 56.dp),
+                .zIndex(1f)
+                .semantics { isTraversalGroup = true },
         ) {
-            // The image is in the scrolling background; keep its hit target in the header.
+            Column(Modifier.fillMaxWidth()) {
+                // The image is in the scrolling background; keep its hit target in the header.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(coverRemainderHeight)
+                        .clickable(onClickLabel = bannerDescription, onClick = onOpenBanner)
+                        .semantics {
+                            contentDescription = bannerDescription
+                            traversalIndex = 0f
+                        },
+                )
+                // Align the bottom of the touch target with the avatar rim, leaving room for larger text.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = avatarBelowCover + avatarBorder)
+                        .background(background)
+                        .padding(
+                            start = 16.dp + profileAvatarSize + 12.dp,
+                            end = 16.dp,
+                            top = 8.dp,
+                        ),
+                    contentAlignment = Alignment.BottomEnd,
+                ) {
+                    val actionModifier = Modifier
+                        .widthIn(min = 120.dp)
+                        .semantics { traversalIndex = 2f }
+                    if (state.isSelf) {
+                        KiraButton(
+                            onClick = onEditProfile,
+                            modifier = actionModifier,
+                        ) {
+                            Text(text = stringResource(R.string.profile_edit))
+                        }
+                    } else {
+                        FollowButton(
+                            following = state.following,
+                            enabled = !state.busy && !state.profile.blockedByOther,
+                            loading = state.followingInProgress,
+                            onFollowingChange = onFollowingChange,
+                            modifier = actionModifier,
+                        )
+                    }
+                }
+            }
             Box(
                 Modifier
-                    .fillMaxWidth()
-                    .height(coverRemainderHeight)
-                    .clickable(onClickLabel = bannerDescription, onClick = onOpenBanner)
-                    .semantics { contentDescription = bannerDescription },
-            )
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(background),
-            )
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 16.dp)
-                    .size(profileAvatarSize),
+                    .align(Alignment.TopStart)
+                    .padding(start = 16.dp, top = (coverRemainderHeight - avatarAboveCover).coerceAtLeast(0.dp))
+                    .size(profileAvatarSize)
+                    .semantics { traversalIndex = 1f },
             ) {
                 Box(
                     Modifier
                         .matchParentSize()
                         .drawBehind {
-                            val strokeWidth = 4.dp.toPx()
+                            val strokeWidth = avatarBorder.toPx()
                             drawCircle(
                                 color = background,
                                 radius = size.minDimension / 2f + strokeWidth / 2f,
@@ -150,15 +192,21 @@ internal fun ProfileHeader(
         }
         Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .background(background)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(
+                    start = 16.dp,
+                    top = 8.dp,
+                    end = 16.dp,
+                    bottom = if (showStats && bio == null) 0.dp else 8.dp,
+                ),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 SelectionContainer {
                     Text(
                         text = name,
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Medium,
                         modifier = Modifier.semantics { heading() },
                     )
                 }
@@ -171,51 +219,43 @@ internal fun ProfileHeader(
                     }
                 }
             }
-            if (bio != null) {
-                ExpandableText(text = bio, expanded = bioExpanded, onExpandedChange = onBioExpandedChange)
-            }
-            if (state.statsLoading || (state.followingCount != null && state.followerCount != null)) {
-                Row(
+            if (showStats) {
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     ProfileStat(
                         count = state.followingCount,
                         label = stringResource(R.string.me_following_count),
                         onClick = { onOpenFollowList(FollowListKind.FOLLOWING) },
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                     ProfileStat(
                         count = state.followerCount,
                         label = stringResource(R.string.me_followers_count),
                         onClick = { onOpenFollowList(FollowListKind.FOLLOWERS) },
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
             }
-            if (state.isSelf) {
-                val buttonHeight = ButtonDefaults.MediumContainerHeight
-                KiraButton(
-                    onClick = onEditProfile,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = buttonHeight),
-                    shapes = pressToRoundButtonShapes(buttonHeight),
-                    contentPadding = ButtonDefaults.contentPaddingFor(buttonHeight),
-                ) {
-                    Text(
-                        text = stringResource(R.string.profile_edit),
-                        style = ButtonDefaults.textStyleFor(buttonHeight),
-                    )
-                }
-            } else {
-                FollowButton(
-                    following = state.following,
-                    enabled = !state.busy && !state.profile.blockedByOther,
-                    loading = state.followingInProgress,
-                    onFollowingChange = onFollowingChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    buttonSize = ToggleButtonSize.Medium,
+            if (bio != null) {
+                ExpandableText(
+                    text = bio,
+                    expanded = bioExpanded,
+                    onExpandedChange = onBioExpandedChange,
+                    modifier = Modifier.padding(top = if (showStats) 4.dp else 12.dp),
+                    collapsedMaxLines = 2,
+                    style = MaterialTheme.typography.bodyMedium,
+                    buttonColors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    trailingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_icon_chevron_down),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(ButtonDefaults.IconSize)
+                                .rotate(if (bioExpanded) 180f else 0f),
+                        )
+                    },
                 )
             }
         }
