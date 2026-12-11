@@ -19,23 +19,23 @@
 
 ### 接口
 
-| 接口 | 用途 |
-| --- | --- |
-| GET `video/home` | 首页；没有分页参数，目前服务端限制 100 条 |
-| GET `video?videoId=` | 详情、分 P、作者、赞踩；登录状态下读取可能由后端更新播放量和历史 |
-| GET `history/filter`；POST `history/merge` | 账号的视频历史，以及首 P 整数秒进度的同步 |
-| GET `video/user?uid=` | 作者作品 |
-| GET `user/info?uid=`、`feed/stats?targetUid=` | 作者资料和统计 |
-| GET `feed/following/list`／`feed/follower/list` | 关注／粉丝列表；`targetUid`、`page`、`pageSize=50` |
-| POST `feed/following`／`feed/unfollowing` | 关注／取消关注 |
-| POST `video/upvote`／`video/downvote`；DELETE 对应路径加 `/cancel` | 视频赞踩及撤销 |
-| GET `video/comment?videoId=&page=&pageSize=20` | 按楼层升序分页的评论 |
-| POST `video/comment/emit` | 发布一级评论 |
-| POST `video/comment/upvote`／`downvote`；DELETE 对应路径加 `/cancel` | 评论赞踩及撤销 |
-| GET `video/danmaku?videoId=`；POST `video/danmaku/emit` | 公共弹幕列表和发布 |
+| 接口                                                                 | 用途                                                             |
+|----------------------------------------------------------------------|------------------------------------------------------------------|
+| GET `video/home`                                                     | 首页；没有分页参数，目前服务端限制 100 条                        |
+| GET `video?videoId=`                                                 | 详情、分 P、作者、赞踩；登录状态下读取可能由后端更新播放量和历史 |
+| GET `history/filter`；POST `history/merge`                           | 账号的视频历史，以及首 P 整数秒进度的同步                        |
+| GET `video/user?uid=`                                                | 作者作品                                                         |
+| GET `user/info?uid=`、`feed/stats?targetUid=`                        | 作者资料和统计                                                   |
+| GET `feed/following/list`／`feed/follower/list`                      | 关注／粉丝列表；`targetUid`、`page`、`pageSize=50`               |
+| POST `feed/following`／`feed/unfollowing`                            | 关注／取消关注                                                   |
+| POST `video/upvote`／`video/downvote`；DELETE 对应路径加 `/cancel`   | 视频赞踩及撤销                                                   |
+| GET `video/comment?videoId=&page=&pageSize=20`                       | 按楼层升序分页的评论                                             |
+| POST `video/comment/emit`                                            | 发布一级评论                                                     |
+| POST `video/comment/upvote`／`downvote`；DELETE 对应路径加 `/cancel` | 评论赞踩及撤销                                                   |
+| GET `video/danmaku?videoId=`；POST `video/danmaku/emit`              | 公共弹幕列表和发布                                               |
 
 - 首页的过滤请求额外发送 `uid`、`uuid` 和 `user-data-bootstrap-hint`；这个 hint 来自登录或 `/user/self`，保存在账号文件的可选字段里，缺失时按游客读取。
-- 普通鉴权使用账号 token 的快照。**媒体与图片的传输使用独立的客户端，不带 Cookie。**
+- 普通鉴权使用账号 token 的快照。 **媒体与图片的传输使用独立的客户端，不带 Cookie。**
 - 评论数量字段在空结果时可能被省略，游客的视频详情可能没有赞踩计数。界面显示“未知”，不编造零。
 - 评论的长度上限是 20,000 字符以内。弹幕颜色是不带井号的六位 RGB，时间单位为秒。
 
@@ -98,7 +98,7 @@
 
 - `Modifier.playerGestures` 超过系统触摸阈值之后才锁定方向，尊重子控件对事件的消费；从左右边缘开始的拖动不接管，留给系统返回手势。
 - **横向拖动只预览，松手才跳转**。预览期间不调用播放器，`previewPositionMs` 同时驱动进度条和时间文字；取消后恢复实际进度。
-- **双击**。左右各三分之一区域双击分别后退和前进；后续同侧的点击使用**累计目标**，否则会因为进度轮询滞后而算错。中间区域双击切换播放与暂停，并取消待执行的单击。
+- **双击**。左右各三分之一区域双击分别后退和前进；后续同侧的点击使用 **累计目标**，否则会因为进度轮询滞后而算错。中间区域双击切换播放与暂停，并取消待执行的单击。
 - 双击反馈的箭头动画由一个协程消费“合并容量为一”的装饰脉冲：当前一拍结束后接最新的一拍，不积压全部点击；业务跳转和水波纹仍然每次立即响应。
 - 首次加载、失败、设置面板打开和触摸探索时禁用手势；未知时长和不可跳转的媒体禁用进度手势。键盘确认和无障碍的显隐动作保留。
 
@@ -120,10 +120,10 @@
 
 - 倍率、无级调速和保持音调由 `PlaybackViewModel` 管理，以非敏感标量存入 SavedState。重建播放器时应用 `PlaybackParameters(speed, pitch)`：保持音调时 pitch 为 1，否则等于 speed。
 - 无级值限制在 0.25–4 并保留两位小数，有级模式吸附到预设倍率。
-- [PlaybackSpeedGauge](../../app/src/main/kotlin/moe/kirakira/feature/player/PlaybackSpeedGauge.kt) 只消费现有的 `PlayerUiState`。指针显示的是**实际**倍率：`playing` 来自 Media3 的 `isPlaying`，未播放时指针回零位；这里不能用 `showPauseIcon`，因为它在缓冲期间仍为真。拖动时临时显示设定倍率。
+- [PlaybackSpeedGauge](../../app/src/main/kotlin/moe/kirakira/feature/player/PlaybackSpeedGauge.kt) 只消费现有的 `PlayerUiState`。指针显示的是 **实际**倍率：`playing` 来自 Media3 的 `isPlaying`，未播放时指针回零位；这里不能用 `showPauseIcon`，因为它在缓冲期间仍为真。拖动时临时显示设定倍率。
 - 倍率在对数刻度上映射到角度，1× 位于中央；零刻度单独设置，不计算 `log2(0)`。关闭保持音调时显示对应的半音变化。
 - 码表只接管在指针或弧线附近开始的单指手势，其他位置留给面板滚动。
-- 无障碍的可调节语义、读数和滑杆都表达**设定**倍率，不受指针动画或归零的影响。
+- 无障碍的可调节语义、读数和滑杆都表达 **设定**倍率，不受指针动画或归零的影响。
 
 ### 设置面板
 
@@ -138,32 +138,32 @@
 
 播放设置和弹幕设置保存在 `kirakira_settings`（参与非敏感设置备份），写入使用 `apply`，不绑定账号。
 
-| 键 | 含义 | 缺省 |
-| --- | --- | --- |
-| `playback_in_app_mini_player` | 应用内小窗 | 开 |
-| `playback_outside_app_mini_player` | 应用外小窗（系统画中画） | 开 |
-| `playback_autoplay` | 自动播放 | 关 |
-| `playback_auto_quality` | 自动画质 | 开 |
-| `playback_video_height` | 首选的视频高度 | 无 |
-| `danmaku_*` | 弹幕显示设置，见[弹幕显示与设置](#弹幕显示与设置) | — |
+| 键                                 | 含义                                              | 缺省 |
+|------------------------------------|---------------------------------------------------|------|
+| `playback_in_app_mini_player`      | 应用内小窗                                        | 开   |
+| `playback_outside_app_mini_player` | 应用外小窗（系统画中画）                          | 开   |
+| `playback_autoplay`                | 自动播放                                          | 关   |
+| `playback_auto_quality`            | 自动画质                                          | 开   |
+| `playback_video_height`            | 首选的视频高度                                    | 无   |
+| `danmaku_*`                        | 弹幕显示设置，见[弹幕显示与设置](#弹幕显示与设置) | —    |
 
 不迁移更早的画中画开关。
 
 ## 全屏与系统栏
 
-视频页的播放器固定在 `VideoPlayerViewport` 的同一个组合位置，只在“嵌入布局”与“满窗布局”之间按**实际的窗口测量结果**切换，不对尺寸、位置或详情的透明度做全屏动画。
+视频页的播放器固定在 `VideoPlayerViewport` 的同一个组合位置，只在“嵌入布局”与“满窗布局”之间按 **实际的窗口测量结果**切换，不对尺寸、位置或详情的透明度做全屏动画。
 
 **为什么不模拟旋转动画**：这个选择保留了 [Media3 推荐优先使用的 SurfaceView](https://developer.android.com/media/media3/ui/surface)，全屏转场交给 Android 默认的窗口旋转（[ROTATION_ANIMATION_ROTATE](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#ROTATION_ANIMATION_ROTATE)），具体效果取决于系统和设备。Compose 的[共享元素转场](https://developer.android.com/develop/ui/compose/animation/shared-elements#current-limitations)目前不支持 View 与 Compose 的互操作，无法用于含 `AndroidView` 的视频输出。
 
 - **进入与退出同步**。全屏入口通过同一个 `requestFullscreen` 回调，立即同步页面目标与 Activity 的方向和系统栏请求；返回按钮和系统返回也经它立即退出。没有动画完成回调，也没有固定延时，快速切换始终使用最新目标。
-- **等待横屏期间固定嵌入布局**。满窗的条件是 Configuration 已横屏**并且**实际布局宽大于高。只看其中一个会误判：键盘会压缩竖屏的视口，Configuration 也可能先于窗口尺寸更新。
+- **等待横屏期间固定嵌入布局**。满窗的条件是 Configuration 已横屏 **并且**实际布局宽大于高。只看其中一个会误判：键盘会压缩竖屏的视口，Configuration 也可能先于窗口尺寸更新。
 - **不是所有窗口都请求旋转**。只有普通的窄窗口全屏时才请求横屏；宽窗口、分屏、有分隔的折叠窗口，以及 Android 16+ 上最小宽度达到 600dp 的窗口，都原地全屏。
 - **详情保留组合**。满窗播放器盖在详情上方时，详情只是停止绘制（画中画同理），标签页、列表位置和草稿都还在；它不可交互时清除语义、拦截触摸并禁止焦点进入，关闭相关弹层，并暂停隐藏评论的相邻页加载。
 - **画中画与全屏**。进入系统画中画时暂时解除方向请求，展开回应用后按进入时记录的方向策略恢复全屏。
 
 ### 系统栏样式
 
-`MainActivity` 复用状态栏和导航栏的两份 `SystemBarStyle.auto`，它们的检测回调在**执行时**读取当前的启动覆盖层、页面、明暗模式和全屏状态。
+`MainActivity` 复用状态栏和导航栏的两份 `SystemBarStyle.auto`，它们的检测回调在 **执行时**读取当前的启动覆盖层、页面、明暗模式和全屏状态。
 
 AndroidX 会保存首次传入的样式，并在视图收到配置变化时重新应用。如果回调捕获的是启动时的固定值，旋转之后视频页黑底上的白色图标会被覆盖成黑色。
 
@@ -175,7 +175,7 @@ Activity 配置变化时先立即更新一次，再通过 `decorView.post` 在�
 
 ### 整页 Zoom 而不是迁移 Surface
 
-播放页与应用内小窗之间的切换是**整页 Zoom**：`PlaybackHost` 持续承载同一棵 `VideoPage`，页面始终按窗口尺寸测量，动画只改变外框的位置、大小、圆角、阴影和整页图层的等比缩放。`PlayerContentFrame` 的位置、实例和视频 Surface 都不因切换而重建或迁移，也不用封面或截图顶替视频输出。
+播放页与应用内小窗之间的切换是 **整页 Zoom**：`PlaybackHost` 持续承载同一棵 `VideoPage`，页面始终按窗口尺寸测量，动画只改变外框的位置、大小、圆角、阴影和整页图层的等比缩放。`PlayerContentFrame` 的位置、实例和视频 Surface 都不因切换而重建或迁移，也不用封面或截图顶替视频输出。
 
 - **曲线按方向选择**。放大进入播放页、从小窗恢复和取消返回手势时，使用与 SwiftUI `.smooth` 相同算法的临界阻尼弹簧，到达全屏时不回弹；返回卡片或收为小窗时使用轻微欠阻尼的弹簧。
 - **转场交接携带速度**。取消动画时，`Animatable` 会清空内部速度，因此由同一驻留页在动画帧中保留速度，由接手的动画读取。动画落定或被强制定位时清零。预测性返回把手势中的位移叠加到未完成的展开上，交接时合成两路速度。手势采样沿用普通预测性返回的时间来源，与点击身份和转场交接的生命周期无关。
@@ -193,7 +193,7 @@ Activity 配置变化时先立即更新一次，再通过 `decorView.post` 在�
 
 - 点击时保留 Painter，导航替换了来源 Scene 之后仍能绘制，不依赖原节点的图层。目的地的图片请求完成前，也用这个 Painter 作为 Coil 的占位，避免重新加载时露出空白。
 - `PlaybackHost` 等当前视频的完整页面完成布局后才开始展开，以播放区域对齐来源封面。
-- 回到卡片期间，确认驻留页已布局且有可绘制的封面后，**只暂停来源封面的绘制**，由动画层独占封面直到回弹结束。否则回弹缩过终点时会露出第二层静止的封面。卡片的布局、文字和触摸范围不受影响。隐藏按来源实例记录，可以同时有多张，因为旧视频还在收回时新视频已经选中了另一张卡片。
+- 回到卡片期间，确认驻留页已布局且有可绘制的封面后， **只暂停来源封面的绘制**，由动画层独占封面直到回弹结束。否则回弹缩过终点时会露出第二层静止的封面。卡片的布局、文字和触摸范围不受影响。隐藏按来源实例记录，可以同时有多张，因为旧视频还在收回时新视频已经选中了另一张卡片。
 - 来源按页面、列表和视频 ID 匹配。历史正文和搜索浮层可以同时显示同一视频，两张卡片各自保留封面、坐标和点击动作。来源卡在 Scene 重建期间也按这个身份隐藏封面，避免新节点尚未布局时短暂画出第二层封面。收回途中找不到封面时沿上一个有效位置继续飞行，避免跳回全屏。卡片滚出视口时沿轨迹淡出，列表被切走时则退出整个飞行。
 - 详情由 `VideoViewModel` 在当前账号首次创建时加载。首次进场、从其他页面返回和从小窗恢复都只恢复交互，不自动重刷。
 
@@ -218,9 +218,14 @@ Activity 配置变化时先立即更新一次，再通过 `decorView.post` 在�
 
 ### 背景的模糊与景深
 
-Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压暗后方的页面；驻留播放器在独立的同级图层绘制，视频、封面和控件保持清晰。强度由 `PlaybackViewportState` 提供，模糊半径以半像素为一级、压暗以 8 位 alpha 为一级，四舍五入量化，同一级别内的进度变化不会让效果图层更新；只有镜像边距依赖缩放：缩放在 `backgroundScale` 里统一量化（每单位 4096 级，手机宽度上每级边缘移动不到半个像素），图层、镜像边距和驻留层的逆变换看到同一个值，边距不会与页面错开；量化级别、模糊级别和尺寸都没变时复用上一个效果，不重建。级别不能按 dp 向上取整：那样只要强度大于零就至少保留 1dp 的模糊，复原曲线的长尾里这层模糊一直停着，最后一帧才整块消失；半像素的最后一级则看不出跳变。
+Android 12+ 上，[视频缩放背景效果](../../app/src/main/kotlin/moe/kirakira/navigation/VideoZoomBackgroundEffect.kt)只处理后方页面和已分离的退场视频。前景播放器在独立的同级图层绘制，视频、封面和控件保持清晰。
 
-“背景景深”开关开启时，Android 13+ 上页面按强度略微缩小。缩小是图层变换（`scaleX`／`scaleY`），而不是着色器里的坐标映射：返回卡片期间页面接受点击，命中测试和坐标必须跟随画面，否则点在屏幕边缘附近的卡片会落空或点到相邻的视频，飞回的视频也会落向未缩小的位置。坐标随之有两条约定：来源卡片的矩形用 `boundsInWindow(clipBounds = false)` 取整块变换后的矩形，不能用变换后的左上角加布局尺寸，否则缩小时目标偏大、中心偏移；窗口矩形进入驻留层之前先撤销驻留层自身的缩小，因为收回途中被下一个视频盖住的旧页面自己也随背景缩小，直接把窗口坐标当作局部坐标会缩两次，换回真实卡片时跳一下。撤销用的是施加缩小的同一个函数（`backgroundScale`）按窗口中心求逆，而不是读 `windowToLocal`：这层效果是在旧页面被摘下时才挂上的，挂上后的几帧里布局坐标仍按错误的变换换算（实测比例约 2.3 倍），飞行会被放到屏幕外，留下的卡片空白就是闪白。缩小后露出的边距由外层图层的 `VideoZoomEdgeMirror` 填充：一个 AGSL `RuntimeShader` 把缩小后的页面沿四边各镜像一次，再链接模糊，只改变绘制。露出的边距是页面边缘的镜像，模糊之后与页面连续，没有接缝、黑边或圆角裁剪。Android 12 不支持 `RuntimeShader`，只有模糊和压暗；开关关闭时只保留压暗。
+强模糊时，背景的离屏图层宽高各取一半，镜像和模糊处理的像素约为原来的四分之一。模糊半径按取整后的实际采样比例换算，镜像按采样图层的尺寸计算。进入低分辨率的阈值高于退出阈值，避免返回手势停在临界点附近时反复改变图层尺寸。缩小只用于绘制，图层引用实时页面，收回期间滚动列表或点击另一张卡片时背景仍能更新。
+
+弱模糊用完整分辨率。模糊半径按屏幕上的半像素四舍五入，压暗按 8 位透明度分级。模糊不能按 dp 向上取整，否则复原曲线的长尾会一直保留至少 1dp 的模糊，最后一帧才整块消失。页面缩放、镜像边距和驻留层的逆变换共用同一个量化后的缩放值，以免边距和落点错位。
+
+“背景景深”开关开启时，Android 13+ 上页面按强度略微缩小。缩小是图层变换（`scaleX`／`scaleY`），而不是着色器里的坐标映射：返回卡片期间页面接受点击，命中测试和坐标必须跟随画面，否则点在屏幕边缘附近的卡片会落空或点到相邻的视频，飞回的视频也会落向未缩小的位置。坐标随之有两条约定：来源卡片的矩形用 `boundsInWindow(clipBounds = false)` 取整块变换后的矩形，不能用变换后的左上角加布局尺寸，否则缩小时目标偏大、中心偏移；窗口矩形进入驻留层之前先撤销驻留层自身的缩小，因为收回途中被下一个视频盖住的旧页面自己也随背景缩小，直接把窗口坐标当作局部坐标会缩两次，换回真实卡片时跳一下。撤销时用施加缩小的同一个值（`backgroundScale`）按窗口中心求逆，而不是读 `windowToLocal`：这层效果是在旧页面被摘下时才挂上的，挂上后的几帧里布局坐标仍按错误的变换换算（实测比例约 2.3 倍），飞行会被放到屏幕外，留下的卡片空白就是闪白。缩小后露出的边距由外层图层的 `VideoZoomEdgeMirror` 填充：一个 AGSL `RuntimeShader` 把缩小后的页面沿四边各镜像一次，再链接模糊，只改变绘制。露出的边距是页面边缘的镜像，模糊之后与页面连续，没有接缝、黑边或圆角裁剪。Android 12 不支持
+`RuntimeShader`，只有模糊和压暗；开关关闭时只保留压暗。
 
 每个视频对背景的推远由 [BackgroundPushMotion](../../app/src/main/kotlin/moe/kirakira/feature/player/BackgroundPushMotion.kt) 持有，分成两路：`strength` 驱动模糊和压暗，上限为进入时的满强度；`depth` 驱动缩放，不会浅于 `strength`。展开和预测性返回时，推远与进度一一对应。
 
@@ -246,7 +251,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 - ViewModelStore 由宿主级的 `RetainedVideoPageViewModel` 按“账号修订加视频 ID”持有，跨 Activity 配置重建保留已加载的数据和内存草稿。路由和小窗都不再引用时清理；账号修订变化时清理旧账号的 Store。
 - 缩为小窗时，页面生命周期限制到 STARTED，详情停用，原播放器的控件层从组合中移除；视频 Surface 继续驻留。
-- 从小窗切换到另一个视频时，旧播放器暂停并退出媒体会话和历史采样，留在原 Surface 里播放退场动画，结束后按**实例**释放。如果原视频路由仍留在栈内，路由只保留页面状态，等退场会话释放后再接管驻留页，避免中途移除负责释放播放器的退场逻辑。
+- 从小窗切换到另一个视频时，旧播放器暂停并退出媒体会话和历史采样，留在原 Surface 里播放退场动画，结束后按 **实例**释放。如果原视频路由仍留在栈内，路由只保留页面状态，等退场会话释放后再接管驻留页，避免中途移除负责释放播放器的退场逻辑。
 
 ### 图片查看器盖在视频上
 
@@ -264,13 +269,13 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 首次加载有三个相互独立的信号：
 
-| 信号 | 含义 | 何时结束 |
-| --- | --- | --- |
-| `artworkPending` | 首次详情尚未返回封面地址，或封面还在加载 | 封面加载成功或失败；没有封面时不保持加载状态 |
-| Media3 的 shutter | 首帧渲染前，用封面盖住视频表面 | 首帧出现后直接撤下，没有淡出动画 |
-| `initialLoading` | 当前分 P 的播放器尚未首次就绪 | 首次进入 `STATE_READY` |
+| 信号              | 含义                                     | 何时结束                                     |
+|-------------------|------------------------------------------|----------------------------------------------|
+| `artworkPending`  | 首次详情尚未返回封面地址，或封面还在加载 | 封面加载成功或失败；没有封面时不保持加载状态 |
+| Media3 的 shutter | 首帧渲染前，用封面盖住视频表面           | 首帧出现后直接撤下，没有淡出动画             |
+| `initialLoading`  | 当前分 P 的播放器尚未首次就绪            | 首次进入 `STATE_READY`                       |
 
-- 封面等待只在**尚未创建媒体播放器**时使用，并且不提前加载媒体；已有详情时的刷新不再设置 `artworkPending`。
+- 封面等待只在 **尚未创建媒体播放器**时使用，并且不提前加载媒体；已有详情时的刷新不再设置 `artworkPending`。
 - `PlayerContentFrame` 把封面插槽交给 Media3 的 `ContentFrame.shutter`。视频表面始终参与组合，初始化和首帧事件才正常。
 - `PlaybackViewModel.artwork` 在内存里保存当前视频的封面地址，供应用内小窗复用；系统画中画不显示封面。
 - `initialLoading` 按分 P 的 ID 记录在内存里，不进 SavedState。内部重建播放器、切换分 P 和重试时保留记录；切换视频、账号、关闭小窗或离开页面且没有转入小窗时清空。
@@ -296,7 +301,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 ### 续播
 
-- 首次的视频详情与续播准备并发执行。续播准备等待已排队的进度提交和 `loadIfNeeded`，**总等待上限 1500 毫秒**；失败或超时按“没有云端位置”处理，迟到的查询结果不用来跳转。
+- 首次的视频详情与续播准备并发执行。续播准备等待已排队的进度提交和 `loadIfNeeded`， **总等待上限 1500 毫秒**；失败或超时按“没有云端位置”处理，迟到的查询结果不用来跳转。
 - 自动播放等待续播快照；手动播放不受历史等待的限制。
 - [PlaybackResumeController](../../app/src/main/kotlin/moe/kirakira/feature/player/PlaybackResumeController.kt) 持有“待决策、已处理、等待实际时长校验”三种状态。已有的播放器、保存的分 P 和本地位置优先；手动播放、切换分 P 或跳转之后，不再应用迟到的续播位置。
 - Media3 给出实际时长之后才检查“距离结尾”的阈值。临近结尾而重新从头播放时，不显示续播提示。
@@ -315,7 +320,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 资料头像、顶部横幅与查看器用 Compose 的 `SharedTransitionLayout` 和 `sharedBounds` 连接（[ImageTransitions.kt](../../app/src/main/kotlin/moe/kirakira/ui/navigation/ImageTransitions.kt)）。
 
 - **共享键**是 `profile/<来源页实例 UUID>/<图片身份>`，横幅用同一实例下的 `banner` 键。带上实例 UUID 是为了在多个资料页并存、头像更新时不会错误配对。
-- **来源图片何时隐藏**。只在匹配的共享动画正在进行、且目标已经能绘制占位或图片时隐藏；动画停止绘制覆盖层的同一帧恢复原位的图片。`isMatchFound` 可能一直持续到查看器出栈销毁，**不能单独用它控制头像的显隐**。
+- **来源图片何时隐藏**。只在匹配的共享动画正在进行、且目标已经能绘制占位或图片时隐藏；动画停止绘制覆盖层的同一帧恢复原位的图片。`isMatchFound` 可能一直持续到查看器出栈销毁， **不能单独用它控制头像的显隐**。
 - 头像的白色圆框留在资料页原位，不参与共享边界动画。圆形的点击与水波纹层和共享图片并列、单独裁剪，不给共享图片的父容器再加圆形裁剪。
 - 共享边界插值时采用 `RemeasureToBounds`，让图片在变化的宽高比里重新排版；横幅在来源的 Crop 与全屏的 Fit 之间按边界尺寸插值填充方式，避免直接切换。
 - 返回时用 Telephoto 当前的内容几何反向补偿缩放，所以手势取消时不需要改它内部的缩放状态。
@@ -326,7 +331,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 ### 返回与拖动退出
 
 - 图片页的跟手返回遵循预测性返回的开关。开启时使用独立的 `NavigationBackHandler`；关闭时由 `ActivityBackHandler` 处理完成，手势进度不传给 `NavDisplay`。处理器随开关的切换重新绑定，避免沿用旧的手势状态。
-- [ImageDismissGesture](../../app/src/main/kotlin/moe/kirakira/feature/imageviewer/ImageDismissGesture.kt) 管理上下拖动退出。只在原图可用、未放大、没有缩放动画和文件操作时，才接管明显纵向的单指拖动；退出距离与速度按当前拖动方向对称判断，无来源位置的图片退场时也沿释放方向继续移出。手势监听放在**静止的容器**上，图片变换放在它的子层，否则图层移动会改变输入坐标。
+- [ImageDismissGesture](../../app/src/main/kotlin/moe/kirakira/feature/imageviewer/ImageDismissGesture.kt) 管理上下拖动退出。只在原图可用、未放大、没有缩放动画和文件操作时，才接管明显纵向的单指拖动；退出距离与速度按当前拖动方向对称判断，无来源位置的图片退场时也沿释放方向继续移出。手势监听放在 **静止的容器**上，图片变换放在它的子层，否则图层移动会改变输入坐标。
 - [ImageDismissNavigation](../../app/src/main/kotlin/moe/kirakira/ui/navigation/ImageDismissNavigation.kt) 用独立的 `DirectNavigationEventInput` 向 Navigation 3 提供“零进度的返回预览”，拖动和恢复期间来源 Scene 因而保留。这个输入不接收系统返回，所以不受预测性返回开关的影响。提交后由同一个共享返回转场接手，不会先复位再退出。
 
 ### 实例身份
@@ -341,7 +346,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 [ViewerImageLoader](../../app/src/main/kotlin/moe/kirakira/feature/imageviewer/ViewerImageLoader.kt) 是应用一侧的 Coil 与 Telephoto 适配器。
 
-- 请求以查看器根布局的**实测视口**为准，而不是共享动画首帧的头像尺寸；预览解码的边长和总面积都有上限。
+- 请求以查看器根布局的 **实测视口**为准，而不是共享动画首帧的头像尺寸；预览解码的边长和总面积都有上限。
 - 正常路径从 Coil 的磁盘快照或本地来源加载原图分块。快照的锁一直持续到解码器和进行中的 tile 操作都释放。
 - 内存预览还在、但磁盘文件已被淘汰时，在同一时限内绕过内存读取补齐一次。
 - 资源检查、快照读取、分块初始化和 tile 解码的普通异常，统一降级到已解码的预览；AVIF 等不能分块的格式直接使用预览。取消继续传播。
@@ -368,7 +373,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 - 已开始的导出不随图片页出栈而取消；结果由导航宿主的 Snackbar 提示，查看器关闭之后仍能看到。系统画中画内不显示。
 - 任务只在宿主的生命周期内保留，不保证在 Activity 结束或进程终止之后完成。
-- 不同查看器实例的图片**复制**共用一个宿主级的 `Mutex`，按发起顺序执行，避免慢的旧任务盖掉后一次复制。保存不受这把锁限制。
+- 不同查看器实例的图片 **复制**共用一个宿主级的 `Mutex`，按发起顺序执行，避免慢的旧任务盖掉后一次复制。保存不受这把锁限制。
 
 ## 弹幕发送样式
 
@@ -401,7 +406,7 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 - 帧查询用二分定位候选的时间窗口，窗口宽度取当前弹幕池的最长显示时长。
 - 同向的弹幕检查共享生命期两端的间距，防止追尾；反向和固定的弹幕不与尚未离开的其他类型共用轨道。
-- 垂直空间按每条文字布局的**实际高度**分配，不按最大字号统一行高。
+- 垂直空间按每条文字布局的 **实际高度**分配，不按最大字号统一行高。
 - 放不下就跳过，不延迟补发。
 
 **滚动时长沿用 Cerasus 的等时长模型**：基准时长与播放器宽度成正比，并限制在 6–8 秒之间，再除以用户设置的滚动倍率。同一画面里所有滚动弹幕的显示时长相同，实际路程是视口宽度加文字宽度，所以长句移动得更快。6–8 秒是本客户端自己的体验参数：延长窄视口的阅读时间，限制宽视口的停留时长。固定弹幕的时长固定。时长都按媒体时间计算。
@@ -421,12 +426,12 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 采用自有的 Compose 绘制，没有引入引擎依赖，也没有移植外部源码。对照过的项目：
 
-| 项目 | 没有采用的原因 |
-| --- | --- |
-| [DanmakuFlameMaster](https://github.com/bilibili/DanmakuFlameMaster) | 四种模式齐全，但需要适配旧的 View 引擎 |
-| [AkDanmaku](https://github.com/KwaiAppTeam/AkDanmaku) | 引入 libGDX 和 ECS |
-| [DanmakuRenderEngine](https://github.com/bytedance/DanmakuRenderEngine) | 默认缺少反向模式 |
-| [tdanmaku](https://github.com/NihilDigit/tdanmaku) | 早期接口把反向滚动降级为普通滚动 |
+| 项目                                                                    | 没有采用的原因                         |
+|-------------------------------------------------------------------------|----------------------------------------|
+| [DanmakuFlameMaster](https://github.com/bilibili/DanmakuFlameMaster)    | 四种模式齐全，但需要适配旧的 View 引擎 |
+| [AkDanmaku](https://github.com/KwaiAppTeam/AkDanmaku)                   | 引入 libGDX 和 ECS                     |
+| [DanmakuRenderEngine](https://github.com/bytedance/DanmakuRenderEngine) | 默认缺少反向模式                       |
+| [tdanmaku](https://github.com/NihilDigit/tdanmaku)                      | 早期接口把反向滚动降级为普通滚动       |
 
 字号与行高参考了 Cerasus（按每条文字的实际高度排布）和上述项目，但取值是本客户端为较小的视频视口做的取舍，不是直接复制 Cerasus 的 CSS 数值。
 
@@ -458,10 +463,10 @@ Android 12+ 上，`AppNavHost` 在 `ActivityNavDisplay` 的图层上模糊并压
 
 `AppDependenciesViewModel` 持有唯一的 [RecentKaomojiStore](../../app/src/main/kotlin/moe/kirakira/data/kaomoji/RecentKaomojiStore.kt)，导航宿主级的 `KaomojiViewModel` 负责读取和写入，各视频条目共享它。
 
-| 项目 | 说明 |
-| --- | --- |
+| 项目 | 说明                                                            |
+|------|-----------------------------------------------------------------|
 | 存储 | 独立的 `kirakira_kaomoji` SharedPreferences；**不参与系统备份** |
-| 容量 | 最多 24 项，去重；只接受目录里存在的值 |
-| 归属 | 设备级，不属于账号私有数据 |
+| 容量 | 最多 24 项，去重；只接受目录里存在的值                          |
+| 归属 | 设备级，不属于账号私有数据                                      |
 
 Store 不创建自己的协程作用域，只提供挂起的读写；读写先取得 Mutex 再切到 IO 调度器，首次读取和后续写入因而串行，连续选择的顺序得以保留。格式损坏的记录回退为空。写入失败时保留内存列表，下次选择时重新提交完整记录。
