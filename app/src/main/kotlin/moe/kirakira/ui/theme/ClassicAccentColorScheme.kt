@@ -18,8 +18,8 @@ internal fun classicAccentColorScheme(seed: Color, darkTheme: Boolean, neutral: 
     val container = accentTone(primary, if (darkTheme) 30.0 else 90.0)
     val fixed = accentTone(primary, 90.0)
     val fixedDim = accentTone(primary, 80.0)
-    val surface = if (darkTheme) neutral.surfaceContainerLow else Color.White
-    val pageBackground = if (darkTheme) neutral.surfaceContainer else Color(0xFFF5F5F5)
+    val surface = if (darkTheme) neutral.surfaceContainer else Color.White
+    val pageBackground = if (darkTheme) neutral.surface else Color(0xFFF5F5F5)
     return neutral.copy(
         primary = primary,
         onPrimary = preferredWhiteOnAccent(primary),

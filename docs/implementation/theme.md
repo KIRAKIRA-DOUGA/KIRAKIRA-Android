@@ -42,7 +42,7 @@
 - **灰阶加强调色**。[MaterialKolor](https://github.com/jordond/MaterialKolor)（MIT，底层 Material Color Utilities 为 Apache-2.0）的 `dynamicColorScheme` 只用来生成 `Monochrome` 灰阶基础；强调色的容器、反色与固定色角色由 HCT 工具另行生成。原色本身不经色调映射，直接作为 `primary`。
 - **次要容器跟随主色**。`secondaryContainer` 与 `onSecondaryContainer` 映射到主色容器及其前景。这样默认 Slider 的未经过轨道、使用次要容器的导航指示器都会自动带上强调色，不需要为每个组件单独配色。
 - **关闭色调高度叠加**。主题通过 `LocalTonalElevationEnabled` 关闭它，并让 `surfaceTint` 与 `surface` 同色，栏面才不会在经典配色下被重新染色。
-- **页面底色**。浅色方案把 `background` 与 `surface` 设为纯白，`surfaceContainer` 保留浅灰。设置页用 `surfaceContainer` 作页面背景，白色的列表项才与背景有层次；如果页面和列表都用 `surface`，两者会融在一起。
+- **页面底色**。浅色模式下，普通页面和列表项都用白底，设置页用浅灰底区分白色分组。深色模式下，普通页面（`background`）和设置页（`surfaceContainer`）共用较暗的底色，卡片、列表项和应用栏（`surface`）略亮，让明暗关系与投影一致，避免带投影的表面看起来向内凹陷。
 - **缓存**。灰阶基础在进程内各生成一次；完整配色按“不透明 ARGB 加明暗模式”放进容量 32 的 `LruCache`。缓存只含颜色值，不持有 Activity，也不写入存储。
 
 [SystemAccentColor](../../app/src/main/kotlin/moe/kirakira/ui/theme/SystemAccentColor.kt) 通过 `colorResource` 读取 Android 12+ 的公开资源 `android.R.color.system_accent1_500`。读取跟随系统资源配置更新，不缓存快照；低版本返回空值，主题回退到保存的手动原色。这个颜色来自系统的配色设置，不一定是壁纸取色。
