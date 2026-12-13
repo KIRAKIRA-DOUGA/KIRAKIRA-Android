@@ -1,11 +1,11 @@
 package moe.kirakira.feature.player
 
 import androidx.compose.ui.unit.IntSize
-import kotlin.math.roundToLong
 import kotlinx.coroutines.yield
 import moe.kirakira.data.content.DanmakuEntry
 import moe.kirakira.data.content.DanmakuMode
 import moe.kirakira.data.settings.DanmakuSettings
+import kotlin.math.roundToLong
 
 private const val FIXED_DURATION_MS = 4_000L
 private const val MIN_BASE_SCROLL_DURATION_MS = 6_000L
@@ -65,8 +65,8 @@ internal suspend fun buildDanmakuTimeline(
     baseScrollSpeedPxPerSecond: Float,
     measure: (DanmakuEntry) -> IntSize,
 ): DanmakuTimeline {
-    if (height <= verticalGap) return DanmakuTimeline(emptyList())
-    val active = mutableListOf<DanmakuFlight>()
+    if (height <= 0f) return DanmakuTimeline(emptyList())
+    val tracks = DanmakuMode.entries.associateWith { DanmakuTracks(it, height, verticalGap) }
     val result = ArrayList<DanmakuFlight>()
     // Keep Cerasus' shared lifetime, but bound the baseline before applying the speed multiplier.
     val baseScrollDurationMs = (width.toDouble() / baseScrollSpeedPxPerSecond * 1000).coerceIn(
@@ -87,40 +87,55 @@ internal suspend fun buildDanmakuTimeline(
         if (start > Long.MAX_VALUE - duration) return@forEachIndexed
         val size = measure(entry)
         val candidate = DanmakuFlight(entry, start, duration, size.width.toFloat(), size.height.toFloat(), 0f)
-        active.removeAll { it.endMs <= start }
-        val blocked = active.filterNot { canShareTrack(it, candidate, width, horizontalGap) }
-        val top = findVerticalSpace(candidate, blocked, height, verticalGap) ?: return@forEachIndexed
-        val flight = candidate.copy(top = top)
-        active += flight
-        result += flight
+        result += tracks.getValue(mode).place(candidate, width, horizontalGap)
     }
     return DanmakuTimeline(result)
 }
 
-/** Pack measured text boxes rather than reserving large-font rows or stretching gaps to fill the viewport. */
-private fun findVerticalSpace(
-    candidate: DanmakuFlight,
-    blocked: List<DanmakuFlight>,
-    viewportHeight: Float,
-    gap: Float,
-): Float? {
-    val edge = gap / 2f
-    val fromBottom = candidate.entry.style.mode == DanmakuMode.BOTTOM
-    var top = if (fromBottom) viewportHeight - edge - candidate.height else edge
-    val ordered = if (fromBottom) blocked.sortedByDescending { it.top + it.height } else blocked.sortedBy { it.top }
-    for (previous in ordered) {
-        val above = top + candidate.height + gap <= previous.top
-        val below = top >= previous.top + previous.height + gap
-        if (!above && !below) {
-            top = if (fromBottom) previous.top - gap - candidate.height else previous.top + previous.height + gap
+/** Measure distances from the mode's starting edge so bottom comments pack upwards. */
+private class DanmakuTracks(mode: DanmakuMode, private val height: Float, private val gap: Float) {
+    private val fromBottom = mode == DanmakuMode.BOTTOM
+    private val active = mutableListOf<DanmakuFlight>()
+    private val edge = gap / 2f
+    private var overflowOffset = edge
+
+    fun place(candidate: DanmakuFlight, width: Float, horizontalGap: Float): DanmakuFlight {
+        active.removeAll { it.endMs <= candidate.startMs }
+        if (active.isEmpty()) overflowOffset = edge
+        val limit = height - edge - candidate.height
+        var offset = edge
+        for (previous in active) {
+            val start = offsetOf(previous)
+            if (offset + candidate.height + gap <= start) break
+            if (offset >= start + previous.height + gap) continue
+            if (!canShareTrack(previous, candidate, width, horizontalGap)) {
+                offset = start + previous.height + gap
+                if (offset > limit) break
+            }
         }
+        if (offset > limit) {
+            // Cycle through the area instead of stacking every overflow comment on the first row.
+            offset = when {
+                limit < edge -> (height - candidate.height) / 2f
+                overflowOffset <= limit -> overflowOffset
+                else -> edge
+            }
+            overflowOffset = offset + candidate.height + gap
+        }
+        val top = if (fromBottom) height - offset - candidate.height else offset
+        val flight = candidate.copy(top = top)
+        val index = active.binarySearchBy(offsetOf(flight)) { offsetOf(it) }
+        active.add(if (index < 0) -index - 1 else index, flight)
+        return flight
     }
-    return top.takeIf { it >= edge && it + candidate.height <= viewportHeight - edge }
+
+    private fun offsetOf(flight: DanmakuFlight): Float =
+        if (fromBottom) height - flight.top - flight.height else flight.top
 }
 
 private fun canShareTrack(previous: DanmakuFlight, next: DanmakuFlight, width: Float, gap: Float): Boolean {
     val mode = next.entry.style.mode
-    if (previous.entry.style.mode != mode || mode == DanmakuMode.TOP || mode == DanmakuMode.BOTTOM) return false
+    if (mode == DanmakuMode.TOP || mode == DanmakuMode.BOTTOM) return false
     // Relative motion is linear. Separation at both ends of the shared lifetime prevents catch-up.
     fun separated(time: Long): Boolean {
         val oldLeft = previous.leftAt(time, width)
