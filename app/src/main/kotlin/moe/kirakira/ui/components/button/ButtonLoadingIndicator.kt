@@ -9,15 +9,19 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MinimumInteractiveLeftAlignmentLine
 import androidx.compose.material3.MinimumInteractiveTopAlignmentLine
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.movableContentOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -56,38 +60,40 @@ internal fun ButtonLoadingIndicator(
     indicator: @Composable (Modifier) -> Unit,
     button: @Composable (Modifier) -> Unit,
 ) {
-    // Keep the original button node and its content state when adding or removing the overlay.
-    val controlContent = remember {
-        movableContentOf { controlModifier: Modifier, content: @Composable (Modifier) -> Unit ->
-            content(controlModifier)
-        }
-    }
-    if (!loading) {
-        controlContent(modifier, button)
-        return
-    }
     val progressSemantics = Modifier.buttonLoadingSemantics(loading)
     Layout(
         modifier = modifier,
         content = {
-            controlContent(progressSemantics, button)
-            Box(
-                Modifier
-                    .clip(shape)
-                    .clearAndSetSemantics {},
-                contentAlignment = Alignment.BottomCenter,
-            ) {
-                indicator(Modifier.fillMaxWidth())
+            button(progressSemantics)
+            if (loading) {
+                Box(
+                    Modifier
+                        .clip(shape)
+                        .clearAndSetSemantics {},
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    indicator(Modifier.fillMaxWidth())
+                }
             }
         },
-    ) { measurables, constraints ->
+        measurePolicy = ButtonLoadingMeasurePolicy,
+    )
+}
+
+private object ButtonLoadingMeasurePolicy : MeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
         val control = measurables[0].measure(constraints)
+        val indicatorMeasurable = measurables.getOrNull(1)
+            ?: return layout(control.width, control.height) { control.place(0, 0) }
         val left = control[MinimumInteractiveLeftAlignmentLine].coerceAtLeast(0)
         val top = control[MinimumInteractiveTopAlignmentLine].coerceAtLeast(0)
         val surfaceWidth = (control.measuredWidth - 2 * left).coerceAtLeast(0)
         val surfaceHeight = (control.measuredHeight - 2 * top).coerceAtLeast(0)
-        val indicator = measurables[1].measure(Constraints.fixed(surfaceWidth, surfaceHeight))
-        layout(control.width, control.height) {
+        val indicator = indicatorMeasurable.measure(Constraints.fixed(surfaceWidth, surfaceHeight))
+        return layout(control.width, control.height) {
             control.place(0, 0)
             indicator.place(
                 left + (control.width - control.measuredWidth) / 2,
@@ -95,6 +101,26 @@ internal fun ButtonLoadingIndicator(
             )
         }
     }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = measurables.firstOrNull()?.minIntrinsicWidth(height) ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ): Int = measurables.firstOrNull()?.maxIntrinsicWidth(height) ?: 0
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ): Int = measurables.firstOrNull()?.minIntrinsicHeight(width) ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ): Int = measurables.firstOrNull()?.maxIntrinsicHeight(width) ?: 0
 }
 
 // Keep Material's disabled interaction handling while drawing the enabled palette.
@@ -135,7 +161,9 @@ internal fun CircularButtonContent(
         if (loading) {
             Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
                 KiraCircularProgressIndicator(
-                    modifier = Modifier.size(24.dp).clearAndSetSemantics {},
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clearAndSetSemantics {},
                     color = color,
                     strokeWidth = 2.dp,
                 )

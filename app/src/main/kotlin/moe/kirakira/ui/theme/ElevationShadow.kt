@@ -41,7 +41,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.ObserverModifierNode
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -379,25 +382,55 @@ private class ElevationShadowNode(
     var layerScale: () -> Float,
     var knockout: Boolean,
     var elevation: () -> Float,
-) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode {
+) : Modifier.Node(), DrawModifierNode, CompositionLocalConsumerModifierNode, ObserverModifierNode {
     private val cache = ElevationShadowCache()
+    private var tmpBounds: Rect? = null
+    private var tmpOutline: Outline? = null
+    private var tmpElevation = 0f
+    private var tmpTint: ShadowTint? = null
+    private var tmpOpacity = 0f
+    private var tmpRotation = 0f
+    private var tmpLayerScale = 1f
+
+    override fun onObservedReadsChanged() {
+        invalidateDraw()
+    }
 
     override fun ContentDrawScope.draw() {
         val shadowTheme = currentValueOf(LocalElevationShadow)
-        val shadowBounds = bounds?.invoke()
-        val shadowSize = shadowBounds?.size ?: size
-        if (!shadowSize.isEmpty()) {
-            val outline = shape().createOutline(shadowSize, layoutDirection, this)
+        observeReads {
+            val resolvedBounds = bounds?.invoke()
+            val resolvedSize = resolvedBounds?.size ?: size
+            tmpBounds = resolvedBounds
+            if (!resolvedSize.isEmpty()) {
+                tmpOutline = shape().createOutline(resolvedSize, layoutDirection, this)
+                tmpElevation = elevation()
+                tmpTint = tint(shadowTheme)
+                tmpOpacity = opacity() * opacityScale
+                tmpRotation = rotation()
+                tmpLayerScale = layerScale()
+            } else {
+                tmpOutline = null
+            }
+        }
+        val shadowBounds = tmpBounds
+        val outline = tmpOutline
+        val shadowTint = tmpTint
+        tmpBounds = null
+        tmpOutline = null
+        tmpTint = null
+        if (outline != null && shadowTint != null) {
+            val shadowSize = shadowBounds?.size ?: size
             val drawShadow: DrawScope.() -> Unit = {
                 drawElevationShadow(
                     outline = outline,
-                    elevation = elevation(),
-                    tint = tint(shadowTheme),
+                    elevation = tmpElevation,
+                    tint = shadowTint,
                     theme = shadowTheme,
-                    opacity = opacity() * opacityScale,
+                    opacity = tmpOpacity,
                     cache = cache,
-                    rotationDegrees = rotation(),
-                    layerScale = layerScale(),
+                    rotationDegrees = tmpRotation,
+                    layerScale = tmpLayerScale,
                     outlineSize = shadowSize,
                     knockout = knockout,
                 )
