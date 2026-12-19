@@ -156,9 +156,6 @@
     <string name="search_sort_duration">再生時間</string>
     <string name="search_sort_ascending">昇順</string>
     <string name="search_sort_descending">降順</string>
-    <plurals name="search_video_count">
-        <item quantity="other">%1$s 本の動画</item>
-    </plurals>
     <string name="me_following_count">フォロー</string>
     <string name="me_followers_count">フォロワー</string>
     <string name="me_profile">プロフィールを見る</string>

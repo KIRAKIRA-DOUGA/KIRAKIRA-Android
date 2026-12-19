@@ -5,19 +5,18 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,7 +46,6 @@ import moe.kirakira.ui.components.search.TagSearchDialog
 import moe.kirakira.ui.components.status.ContentPullToRefresh
 import moe.kirakira.ui.components.status.ContentStatus
 import moe.kirakira.ui.components.status.ContentStatusViewport
-import moe.kirakira.ui.components.text.AnimatedCountLabel
 import moe.kirakira.ui.components.video.FeedVideoCard
 import moe.kirakira.ui.components.video.VideoCardRowSpacing
 import moe.kirakira.ui.components.video.VideoFeedGrid
@@ -186,9 +183,9 @@ private fun SearchScreenContent(
                             .fillMaxWidth()
                             .padding(bottom = sectionSpacing)
                             .onSizeChanged { headerHeightPx = it.height },
+                        horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        SearchResultCount(state, Modifier.weight(1f))
                         SearchResultControls(state, onEvent)
                     }
                 }
@@ -236,29 +233,6 @@ private fun SearchScreenContent(
         )
     }
     ClearSearchHistoryDialog(state, onEvent)
-}
-
-@Composable
-private fun SearchResultCount(state: SearchUiState, modifier: Modifier = Modifier) {
-    val count = state.videos.data?.size
-    if (count == null) {
-        Text(
-            text = "",
-            modifier = modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    } else {
-        key(state.generation) {
-            AnimatedCountLabel(
-                count = count.toLong(),
-                template = pluralStringResource(R.plurals.search_video_count, count),
-                modifier = modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
 }
 
 @Preview(locale = "zh", showBackground = true)

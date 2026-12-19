@@ -156,10 +156,6 @@
     <string name="search_sort_duration">Duration</string>
     <string name="search_sort_ascending">Ascending order</string>
     <string name="search_sort_descending">Descending order</string>
-    <plurals name="search_video_count">
-        <item quantity="one">%1$s video</item>
-        <item quantity="other">%1$s videos</item>
-    </plurals>
     <string name="me_following_count">Following</string>
     <string name="me_followers_count">Followers</string>
     <string name="me_profile">View profile</string>

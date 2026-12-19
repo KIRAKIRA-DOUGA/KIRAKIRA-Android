@@ -156,9 +156,6 @@
     <string name="search_sort_duration">Thời lượng</string>
     <string name="search_sort_ascending">Tăng dần</string>
     <string name="search_sort_descending">Giảm dần</string>
-    <plurals name="search_video_count">
-        <item quantity="other">%1$s video</item>
-    </plurals>
     <string name="me_following_count">Đang theo dõi</string>
     <string name="me_followers_count">Người theo dõi</string>
     <string name="me_profile">Xem hồ sơ</string>

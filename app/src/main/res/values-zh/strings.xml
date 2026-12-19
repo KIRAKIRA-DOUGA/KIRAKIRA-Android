@@ -155,9 +155,6 @@
     <string name="search_sort_duration">时长</string>
     <string name="search_sort_ascending">升序排列</string>
     <string name="search_sort_descending">降序排列</string>
-    <plurals name="search_video_count">
-        <item quantity="other">%1$s 个视频</item>
-    </plurals>
     <string name="me_following_count">关注</string>
     <string name="me_followers_count">粉丝</string>
     <string name="me_profile">个人主页</string>
